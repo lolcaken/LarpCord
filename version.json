@@ -1,32 +1,32 @@
 {
   "version": "4.1.3",
-  "hash": "3a44fe1",
-  "updatedAt": 1795625865185,
-  "date": "2026-11-25T16:57:45.185Z",
+  "hash": "2c7ce61",
+  "updatedAt": 1796416720481,
+  "date": "2026-12-04T20:38:40.481Z",
   "downloadUrl": "https://github.com/lolcaken/LarpCord/releases/latest",
   "bundle": "https://github.com/lolcaken/LarpCord/releases/latest/download/LarpCordFiles.tar.gz",
-  "installerSha256": "0002ae6fa64d3881b0c68fd91185de2e2240f29210aa4195beab3d1a9576dd66",
-  "signature": "MEUCIQD8/529K6IZhD5W27eE+xWYsTL117mvWc1yiS4miJj9EAIgKEr91v2+libX80dVJIuD3prDX9mpo8WIa6NO6Vu/EoQ=",
+  "installerSha256": "d76d7a4f1c614b7fee079301ee54675f33bb5fb44e8ca3cb87bdeddeef961c25",
+  "signature": "MEYCIQDDL7A244QwLl/C2SAMnLL262M0UR14UfU+7Y0QJGFhHgIhAJbF0rZEV7WbpsacS17r5O71emNqKQPnY+NXboIIDJid",
   "assets": [
     {
       "name": "patcher.js",
       "url": "https://raw.githubusercontent.com/lolcaken/LarpCord/main/dist/patcher.js",
-      "sha256": "eac0ae337cd81f4f68e3b7db5d502b8ec8a036e19ded6cce50cd5b1222159382"
+      "sha256": "3b9050b4fe7b8ff68a2030b89517450f07d7b92c752dc1697eeb0dfcdba6cf32"
     },
     {
       "name": "preload.js",
       "url": "https://raw.githubusercontent.com/lolcaken/LarpCord/main/dist/preload.js",
-      "sha256": "96c0ab48000ae6c4690787af29242e5b8846a416948035ba2ef441b22f41b5cb"
+      "sha256": "66cf54b535aa4b866db10d6a347fafd3908cb14300543de0c551d15b9c24276c"
     },
     {
       "name": "renderer.js",
       "url": "https://raw.githubusercontent.com/lolcaken/LarpCord/main/dist/renderer.js",
-      "sha256": "c3ab49d0b3856853fb093f736c1e4bd9d82bd4a828411c881a793c13cb082957"
+      "sha256": "863c534d54855de62331dc7b5d7d470343d7e0a8ee3565749172a7c916ff8726"
     },
     {
       "name": "renderer.css",
       "url": "https://raw.githubusercontent.com/lolcaken/LarpCord/main/dist/renderer.css",
-      "sha256": "a1c1c9a1179eea0289d5faa1c2e97f40d4d8189766d37919b9e34fbd9f2a21d0"
+      "sha256": "678a6e1c215677ca0bb3a186945ced2ec46a7403e2a7d405f3e2dd2000821552"
     }
   ]
 }
