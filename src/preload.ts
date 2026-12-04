@@ -49,7 +49,9 @@ if (location.protocol === "data:") {
         } catch {
             rendererJs = splitRenderer(Buffer.from(sendSync<string>(IpcEvents.PRELOAD_GET_RENDERER_JS), "utf-8"), rendererPath, settings);
         }
-        webFrame.executeJavaScript(rendererJs).catch(err => {
+        // Wrapped so a failure while the renderer starts prints the stack, which an executeJavaScript rejection never carries
+        const source = `try{${rendererJs}}catch(e){console.error("[LarpCord] Renderer failed to start", e && e.stack || e);throw e;}`;
+        webFrame.executeJavaScript(source).catch(err => {
             discardStartupFile(rendererPath);
             throw err;
         });

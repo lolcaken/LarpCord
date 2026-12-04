@@ -518,15 +518,19 @@ export function LarpCordMark({ width = 17, className, asleep }: IconProps & { as
 }
 
 const LETTERS: Record<string, string[]> = {
-    E: ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
-    N: ["#...#", "##..#", "##..#", "#.#.#", "#..##", "#..##", "#...#"],
-    D: ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
+    L: ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
+    A: [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+    R: ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
+    P: ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
     C: [".####", "#....", "#....", "#....", "#....", "#....", ".####"],
     O: [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
-    R: ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"]
+    D: ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."]
 };
 
-const LETTER_ROWS = LETTERS.E.map((_, y) => `${[..."LARPCORD"].map(letter => LETTERS[letter][y]).join(".")}.`);
+// A letter the table doesn't know is drawn as a gap, never as a crash: this runs while the renderer starts
+const letterRow = (letter: string, y: number) => LETTERS[letter]?.[y] ?? ".....";
+
+const LETTER_ROWS = LETTERS.L.map((_, y) => `${[..."LARPCORD"].map(letter => letterRow(letter, y)).join(".")}.`);
 
 // Ice letters with a cobalt pixel to the lower right of each, like the letters in the logo
 const WORDMARK_ROWS = [...LETTER_ROWS, ".".repeat(LETTER_ROWS[0].length)].map((row, y, all) =>

@@ -184,6 +184,17 @@ The desktop app around Discord's web app — *Endcord Desktop* — is developed 
 
 The same applies to the updater: `version.json` is signed, and LarpCord Client ships its own signing public key (`src/main/updater/updateKey.pem`). Release manifests for LarpCord itself come from `lolcaken/LarpCord`; desktop builds keep reading the shell's own signed manifest unless you set `LARPCORD_DESKTOP_MANIFEST_URL`.
 
+### Run your build inside the installed shell
+
+A shell installed from Endcord Desktop ships Endcord's own four files, so launching it shows Endcord, not LarpCord. To point it at this build:
+
+```sh
+pnpm buildStandalone
+pnpm installDesktop
+```
+
+`pnpm installDesktop` finds the shell (`%LOCALAPPDATA%\Programs\Endcord Desktop\resources\app` on Windows; set `LARPCORD_DESKTOP_APP` for another location), backs its four files up to `LarpCord/backups/desktop-app-<time>`, copies the built ones in and drops a stale renderer startup cache. The shell's own `main.js` and `preload.js` are untouched, so uninstalling the shell or running its setup again restores it. Restart Endcord Desktop afterwards — the window then runs LarpCord, with its settings tab, toolbox, themes and plugins.
+
 ---
 
 ## Security

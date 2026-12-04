@@ -26,6 +26,7 @@
         "generatePluginJson": "tsx scripts/generatePluginList.ts",
         "generateTypes": "tspc --emitDeclarationOnly --declaration --outDir packages/larpcord-types --allowJs false",
         "inject": "node scripts/runInstaller.mjs -- --install",
+        "installDesktop": "node scripts/installDesktopLocal.mjs",
         "uninject": "node scripts/runInstaller.mjs -- --uninstall",
         "lint": "eslint",
         "lint-styles": "stylelint \"src/**/*.css\" --ignore-pattern src/userplugins",
