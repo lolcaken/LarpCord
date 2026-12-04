@@ -20,14 +20,14 @@ import { saveFile } from "@utils/web";
 import { showToast, Slider, TextInput, Toasts, useMemo, useState } from "@webpack/common";
 
 import { applyDesign, getThemeCss, saveDesign, settings } from ".";
-import { DISCORD_ACCENT, DISCORD_BACKGROUND, DISCORD_DESIGN, FONTS, fromShareCode, isSameDesign, normalizeDesign, PRESETS, randomDesign, ThemeDesign, toShareCode, toThemeFile } from "./design";
+import { DISCORD_ACCENT, DISCORD_BACKGROUND, DISCORD_DESIGN, FONTS, fromShareCode, isSameDesign, LARPCORD_DESIGN, normalizeDesign, PRESETS, randomDesign, ThemeDesign, toShareCode, toThemeFile } from "./design";
 import { LookPreview } from "./LookPreview";
 
 const cl = classNameFactory("ec-studio-");
 
 const SAVE_DELAY = 400;
 
-function ColorField({ label, hint, value, fallback, onChange }: { label: string; hint: string; value: string; fallback: string; onChange(value: string): void; }) {
+function ColorField({ label, hint, value, fallback, reset, onChange }: { label: string; hint: string; value: string; fallback: string; reset: string; onChange(value: string): void; }) {
     const { t } = useI18n();
 
     return (
@@ -44,7 +44,7 @@ function ColorField({ label, hint, value, fallback, onChange }: { label: string;
                 <div className={cl("label")}>{label}</div>
                 <Paragraph>{hint}</Paragraph>
             </div>
-            {value && <Button variant="secondary" size="small" onClick={() => onChange("")}>{t("Reset")}</Button>}
+            {value !== reset && <Button variant="secondary" size="small" onClick={() => onChange(reset)}>{t("Reset")}</Button>}
         </div>
     );
 }
@@ -161,6 +161,7 @@ function StudioTab() {
                     hint={t("Buttons, links and switches.")}
                     value={design.accent}
                     fallback={DISCORD_ACCENT}
+                    reset={LARPCORD_DESIGN.accent}
                     onChange={accent => change({ ...design, accent })}
                 />
                 <ColorField
@@ -168,6 +169,7 @@ function StudioTab() {
                     hint={t("Applies to Discord's dark themes.")}
                     value={design.background}
                     fallback={DISCORD_BACKGROUND}
+                    reset={LARPCORD_DESIGN.background}
                     onChange={background => change({ ...design, background })}
                 />
             </section>

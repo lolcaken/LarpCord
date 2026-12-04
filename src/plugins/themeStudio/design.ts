@@ -44,13 +44,16 @@ export const DISCORD_BACKGROUND = "#2b2d31";
 
 export const DISCORD_DESIGN: ThemeDesign = { accent: "", background: "", radius: 1, glass: 0, font: "", flat: false, scrollbars: "" };
 
+/** What a fresh install starts with, and what Reset goes back to: crimson on obsidian */
+export const LARPCORD_DESIGN: ThemeDesign = { accent: "#dc2626", background: "#09090c", radius: 1, glass: 10, font: "geometric", flat: false, scrollbars: "" };
+
 export const PRESETS: { name: string; design: ThemeDesign; }[] = ([
     { name: "Discord", design: DISCORD_DESIGN },
     { name: "Midnight", design: { accent: "#7aa2ff", background: "#0d1424", radius: 1, glass: 10 } },
     { name: "Neon", design: { accent: "#ff3d9a", background: "#140b1f", radius: 0.75, glass: 14 } },
     { name: "Forest", design: { accent: "#74d49a", background: "#102018", radius: 1, glass: 8 } },
     { name: "Soft", design: { accent: "#c4a7e7", background: "#232136", radius: 1.4, glass: 12 } },
-    { name: "LarpCord", design: { accent: "#dc2626", background: "#09090c", radius: 1, glass: 10, font: "geometric" } },
+    { name: "LarpCord", design: LARPCORD_DESIGN },
     { name: "Ocean", design: { accent: "#4fc3f7", background: "#0b1a24", radius: 1.2, glass: 12, scrollbars: "accent" } },
     { name: "Sunset", design: { accent: "#ff8a5c", background: "#1f1418", radius: 1, glass: 8 } },
     { name: "Rose", design: { accent: "#f38ba8", background: "#1e1e2e", radius: 1.4, glass: 12 } },

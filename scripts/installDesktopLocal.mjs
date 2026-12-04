@@ -14,8 +14,12 @@
 // up, and the renderer startup cache is dropped so a stale one from another build can't be used. The shell itself is
 // not modified, so uninstalling it or its next setup run puts it back.
 //
+// The shell's own icon files (the ones its "App icon" setting puts on the taskbar, in the tray and on shortcuts) are
+// replaced with this build's crimson LC mark as well, and shortcuts that already point at the exe get the new icon.
+//
 // LARPCORD_DESKTOP_APP points at another shell's resources/app folder.
 
+import { execFileSync } from "child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "fs";
 import { homedir } from "os";
 import { dirname, join, resolve } from "path";
@@ -23,6 +27,8 @@ import { fileURLToPath } from "url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = join(ROOT, "dist");
+const ICON_ICO = join(ROOT, "assets", "app_icon.ico");
+const ICON_PNG = join(ROOT, "assets", "app_icon.png");
 
 const FILES = [
     "endcordDesktopMain.js",
@@ -78,6 +84,36 @@ for (const name of FILES) copyFileSync(join(DIST, name), join(appDir, name));
 // A startup cache made for another build would be ignored anyway; dropping it makes the first start after a swap clean
 const startupCaches = readdirSync(appDir).filter(name => name.startsWith("endcordDesktopRenderer") && name.endsWith(".startup.cache"));
 for (const name of startupCaches) rmSync(join(appDir, name), { force: true });
+
+// The shell reads these two when the "LarpCord logo" app icon is selected
+for (const [from, to] of [[ICON_ICO, "icon.ico"], [ICON_PNG, "icon.png"]]) {
+    if (existsSync(from)) copyFileSync(from, join(appDir, to));
+}
+
+// Shortcuts made by an earlier install still point at the old embedded icon; point them at the file instead
+function refreshShortcuts() {
+    if (process.platform !== "win32") return;
+    const exe = join(dirname(appDir), "..", "EndcordDesktop.exe");
+    const script = `
+$ErrorActionPreference = 'SilentlyContinue'
+$icon = '${ICON_ICO.replace(/'/g, "''")}'
+$exe = '${exe.replace(/'/g, "''")}'
+$shell = New-Object -ComObject WScript.Shell
+$dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('StartMenu')) 'Programs'))
+foreach ($d in $dirs) {
+    Get-ChildItem -LiteralPath $d -Filter *.lnk -Recurse | ForEach-Object {
+        $s = $shell.CreateShortcut($_.FullName)
+        if ($s.TargetPath -ieq $exe) { $s.IconLocation = "$icon,0"; $s.Save() }
+    }
+}`;
+    try {
+        execFileSync("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script], { stdio: "ignore", timeout: 20_000 });
+    } catch {
+        // A shortcut left alone still works, its icon just stays as it was
+    }
+}
+
+refreshShortcuts();
 
 console.log(`LarpCord is now the shell's mod: ${appDir}`);
 console.log("Start Endcord Desktop (or restart it if it is running) to load this build.");

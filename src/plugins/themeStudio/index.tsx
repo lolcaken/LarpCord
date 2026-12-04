@@ -14,7 +14,7 @@ import { createAndAppendStyle } from "@utils/css";
 import { removeFromArray } from "@utils/misc";
 import definePlugin, { OptionType, StartAt } from "@utils/types";
 
-import { ColorScale, DISCORD_DESIGN, DiscordScales, generateThemeCss, isSameDesign, PRESETS, ThemeDesign } from "./design";
+import { ColorScale, DISCORD_DESIGN, DiscordScales, generateThemeCss, isSameDesign, LARPCORD_DESIGN, PRESETS, ThemeDesign } from "./design";
 
 // Brush icon: the handle at low opacity, the bristles solid
 const ThemeStudioTabIcon = pixelIcon([
@@ -40,7 +40,7 @@ const STYLE_ID = "ec-theme-studio";
 export const settings = definePluginSettings({
     design: {
         type: OptionType.CUSTOM,
-        default: DISCORD_DESIGN as ThemeDesign
+        default: LARPCORD_DESIGN as ThemeDesign
     }
 });
 
