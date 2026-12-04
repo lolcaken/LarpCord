@@ -86,10 +86,19 @@ function StudioTab() {
 
     // Discord follows every movement of a slider, the settings file only needs where it ends up
     const save = useMemo(() => debounce(saveDesign, SAVE_DELAY), []);
+    // Pickers and sliders fire on every pixel: only the last value in a frame reaches the stylesheet, so a drag costs
+    // one style write per frame instead of one per event, and the rest of the page doesn't reflow in between
+    const frameState = useMemo(() => ({ frame: 0, pending: null as ThemeDesign | null }), []);
 
     function change(next: ThemeDesign) {
         setDesign(next);
-        applyDesign(next);
+        frameState.pending = next;
+        if (!frameState.frame) {
+            frameState.frame = requestAnimationFrame(() => {
+                frameState.frame = 0;
+                if (frameState.pending) applyDesign(frameState.pending);
+            });
+        }
         save(next);
     }
 

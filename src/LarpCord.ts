@@ -34,7 +34,7 @@ import { debounce } from "@shared/debounce";
 import { resolveLowEnd } from "@shared/lowEndMode";
 import { IS_WINDOWS } from "@utils/constants";
 import { createAndAppendStyle } from "@utils/css";
-import { getFrameRate, installFrameLimiter, setFrameRate } from "@utils/frameLimiter";
+import { installFrameLimiter, setBackgroundFrameRate } from "@utils/frameLimiter";
 import { StartAt } from "@utils/types";
 import { SettingsRouter } from "@webpack/common";
 
@@ -215,38 +215,36 @@ applyPixelStyle();
 SettingsStore.addChangeListener("pixelStyle", applyPixelStyle);
 
 // Low-end mode: the heavier Chromium switches were set before start (see main/patcher.ts). Here the interface drops the
-// effects that cost GPU time, and a window nobody is looking at draws 30 times a second instead of 60. Every control,
-// theme and plugin works exactly the same
-let lowEndFrameCap = false;
+// effects that cost GPU time. Every control, theme and plugin works exactly the same
 const isLowEnd = () => resolveLowEnd(Settings.lowEndMode, LarpCordHardwareLowEnd === true, LarpCordLowEndForced ?? undefined);
-const capFramesWhenUnfocused = () => {
-    const idle = document.hidden || !document.hasFocus();
-    if (!isLowEnd()) {
-        if (lowEndFrameCap) {
-            setFrameRate(0);
-            lowEndFrameCap = false;
-        }
-        return;
-    }
 
-    // A rate someone else set (GameMode) is left alone; only the default 0 is capped
-    if (idle && getFrameRate() === 0) {
-        setFrameRate(30);
-        lowEndFrameCap = true;
-    } else if (!idle && lowEndFrameCap) {
-        setFrameRate(0);
-        lowEndFrameCap = false;
+// A window nobody is looking at draws almost nothing, so a game in the foreground gets the whole GPU. Focused, the page
+// is never capped here: low-end mode and GameMode still set their own rates through setFrameRate, and this background
+// cap is a second layer that only ever slows the page further
+const BACKGROUND_FPS = 4;
+let backgroundCapped = false;
+const applyWindowFocus = () => {
+    const background = document.hidden || !document.hasFocus();
+    document.documentElement?.toggleAttribute("data-lc-unfocused", background);
+
+    if (background && !backgroundCapped) {
+        setBackgroundFrameRate(BACKGROUND_FPS);
+        backgroundCapped = true;
+    } else if (!background && backgroundCapped) {
+        setBackgroundFrameRate(0);
+        backgroundCapped = false;
     }
 };
+
 const applyLowEndMode = () => {
     document.documentElement?.toggleAttribute("data-lc-lowend", isLowEnd());
-    capFramesWhenUnfocused();
 };
 applyLowEndMode();
+applyWindowFocus();
 SettingsStore.addChangeListener("lowEndMode", applyLowEndMode);
-window.addEventListener("blur", capFramesWhenUnfocused);
-window.addEventListener("focus", capFramesWhenUnfocused);
-document.addEventListener("visibilitychange", capFramesWhenUnfocused);
+window.addEventListener("blur", applyWindowFocus);
+window.addEventListener("focus", applyWindowFocus);
+document.addEventListener("visibilitychange", applyWindowFocus);
 startAllPlugins(StartAt.Init);
 init();
 

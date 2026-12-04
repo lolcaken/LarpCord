@@ -1,7 +1,7 @@
 :root {
     /* Body */
-    --vc-toast-notifications-background-color: var(--background-base-lower-alt);
-    --vc-toast-notifications-text-color: var(--text-default);
+    --vc-toast-notifications-background-color: var(--ec-panel, #101015);
+    --vc-toast-notifications-text-color: var(--ec-paper, #f4f4f6);
     --vc-toast-notifications-border-radius: 6px;
     --vc-toast-notifications-width: fit-content;
     --vc-toast-notifications-min-width: 25rem;
@@ -29,7 +29,7 @@
 
     /* Progress bar */
     --vc-toast-notifications-progressbar-height: 0.25rem;
-    --vc-toast-notifications-progressbar-color: var(--brand-500);
+    --vc-toast-notifications-progressbar-color: var(--ec-cobalt, #dc2626);
 
     /* Position offset, shared by every position */
     --vc-toast-notifications-position-offset: 1rem;

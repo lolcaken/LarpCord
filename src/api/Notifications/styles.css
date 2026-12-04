@@ -3,8 +3,9 @@
     all: unset;
     display: flex;
     flex-direction: column;
-    color: var(--text-default);
-    background-color: var(--background-base-low);
+    color: var(--ec-paper, #f4f4f6);
+    background-color: var(--ec-panel, #101015);
+    border: 1px solid var(--ec-line, #2b1116);
     border-radius: 6px;
     overflow: hidden;
     cursor: pointer;
@@ -67,6 +68,9 @@
     height: 0.25rem;
     border-radius: 5px;
     margin-top: auto;
+
+    /* Crimson whatever the caller asked for: yellow and blue bars don't belong on these popups */
+    background-color: var(--ec-cobalt, #dc2626) !important;
 }
 
 .vc-notification-p {

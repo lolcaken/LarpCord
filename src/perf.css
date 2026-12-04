@@ -20,6 +20,23 @@ div[data-list-item-id^="channels___"] {
  * decorative loops. Only cosmetic properties change, so every control, theme, list and plugin keeps working, and voice
  * and video are untouched (this covers LarpCord's own elements, not Discord's page or a theme's rules)
  */
+
+/*
+ * A window nobody is looking at stops animating: a game in the foreground keeps the GPU, and the interface is back at
+ * full speed the moment the window is focused again. Only LarpCord's own elements, never Discord's page or a theme
+ */
+[data-lc-unfocused] [class*="ec-"],
+[data-lc-unfocused] [class*="ec-"]::before,
+[data-lc-unfocused] [class*="ec-"]::after {
+    animation-play-state: paused !important;
+}
+
+/* Plugin cards are painted only when they scroll into view, so opening the tab doesn't lay out all ~480 of them */
+.vc-plugins-grid > * {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 132px;
+}
+
 [data-lc-lowend] [class*="ec-"],
 [data-lc-lowend] [class*="ec-"]::before,
 [data-lc-lowend] [class*="ec-"]::after {

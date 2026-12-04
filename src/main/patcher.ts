@@ -172,14 +172,17 @@ if (!IS_VANILLA) {
         app.commandLine.appendSwitch("enable-features", "CanvasOopRasterization");
     }
 
-    // Low-end laptops (or the setting, or LARPCORD_LOW_END): keep Chromium and V8 inside their memory so a 4 GB machine
-    // never starts swapping. Nothing here turns a feature off: voice, video and screen share keep their processes, and
-    // the V8 limit is a ceiling on growth, not a smaller working set
-    if (lowEnd) {
-        app.commandLine.appendSwitch("js-flags", "--max-old-space-size=768 --optimize-for-size");
-        app.commandLine.appendSwitch("disk-cache-size", String(96 * 1024 * 1024));
-        app.commandLine.appendSwitch("media-cache-size", String(16 * 1024 * 1024));
-    }
+    // Memory, on every machine: a V8 heap ceiling that keeps Chromium out of the pagefile while leaving the JIT at full
+    // speed (no --optimize-for-size, which trades click latency for size), small caches, and one renderer instead of a
+    // spare one kept warm for the next page. Nothing here turns a feature off: voice, video and screen share keep their
+    // processes, and the heap limit is a ceiling on growth, not a smaller working set
+    app.commandLine.appendSwitch("js-flags", "--max-old-space-size=448 --max-semi-space-size=8");
+    app.commandLine.appendSwitch("disk-cache-size", String(20 * 1024 * 1024));
+    app.commandLine.appendSwitch("media-cache-size", String(20 * 1024 * 1024));
+    app.commandLine.appendSwitch("renderer-process-limit", "1");
+    if (process.platform === "linux") app.commandLine.appendSwitch("disable-dev-shm-usage");
+    // Added to Discord's own list by the appendSwitch wrapper above
+    app.commandLine.appendSwitch("disable-features", "BackForwardCache,SpareRendererForSitePerProcess,Translate,OptimizationHints");
 
     // Node keeps the compiled code of the scripts it loads between starts, so Discord's 3 MB main bundle isn't
     // compiled from scratch every time. Node checks each entry against the file's contents, so an update only

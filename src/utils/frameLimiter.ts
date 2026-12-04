@@ -7,7 +7,14 @@
 type FrameHost = Pick<Window, "requestAnimationFrame" | "cancelAnimationFrame" | "setTimeout" | "clearTimeout">;
 
 /** 0 lifts the limit */
-export type SetFrameRate = ((framesPerSecond: number) => void) & { current?(): number; };
+export type SetFrameRate = ((framesPerSecond: number) => void) & {
+    current?(): number;
+    /**
+     * A second, independent cap for a window nobody is looking at. It only ever slows the page down, so a plugin
+     * limiting frames (GameMode) and the background cap can both be in force without one undoing the other.
+     */
+    setBackground?(framesPerSecond: number): void;
+};
 
 /**
  * Chromium has no switch to cap a page's frame rate, but almost everything Discord animates asks for its frames through
@@ -20,6 +27,8 @@ export function createFrameLimiter(host: FrameHost): SetFrameRate {
     const nativeRequest = host.requestAnimationFrame.bind(host);
     const nativeCancel = host.cancelAnimationFrame.bind(host);
 
+    let baseInterval = 0;
+    let backgroundInterval = 0;
     let frameInterval = 0;
     let nextFrame = 0;
     let timer: number | undefined;
@@ -64,8 +73,9 @@ export function createFrameLimiter(host: FrameHost): SetFrameRate {
         else nativeCancel(id);
     };
 
-    const setFrameRate = ((framesPerSecond: number) => {
-        frameInterval = framesPerSecond ? 1000 / framesPerSecond : 0;
+    // The slower of the two caps wins, so lifting one never lifts the other
+    const applyRate = () => {
+        frameInterval = Math.max(baseInterval, backgroundInterval);
         nextFrame = 0;
 
         // Anything held back would otherwise wait for a timer that no longer matters
@@ -74,7 +84,17 @@ export function createFrameLimiter(host: FrameHost): SetFrameRate {
             timer = undefined;
             nativeRequest(runFrame);
         }
+    };
+
+    const setFrameRate = ((framesPerSecond: number) => {
+        baseInterval = framesPerSecond ? 1000 / framesPerSecond : 0;
+        applyRate();
     }) as SetFrameRate;
+
+    setFrameRate.setBackground = framesPerSecond => {
+        backgroundInterval = framesPerSecond ? 1000 / framesPerSecond : 0;
+        applyRate();
+    };
 
     // Lets a second caller (low-end mode) see whether something else, like GameMode, already limits frames
     setFrameRate.current = () => frameInterval ? Math.round(1000 / frameInterval) : 0;
@@ -86,6 +106,9 @@ export let setFrameRate: SetFrameRate = () => { };
 
 /** The limit currently in force, in frames per second; 0 when nothing limits frames */
 export const getFrameRate = () => setFrameRate.current?.() ?? 0;
+
+/** Caps the page while its window is unfocused; 0 lifts it, and the focused page is always uncapped */
+export const setBackgroundFrameRate = (framesPerSecond: number) => setFrameRate.setBackground?.(framesPerSecond);
 
 export function installFrameLimiter() {
     setFrameRate = createFrameLimiter(window);

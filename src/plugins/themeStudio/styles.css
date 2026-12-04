@@ -118,6 +118,17 @@
 
 .ec-studio-hero-preview {
     flex: 0 0 168px;
+
+    /* The preview repaints constantly while a picker is dragged; its own layout stays its own */
+    contain: content;
+}
+
+/* Low-end mode: the preview shows crisp flat colours instead of paying for blur and layered shadows */
+[data-lc-lowend] .ec-studio-hero-preview *,
+[data-lc-lowend] .ec-studio-look * {
+    backdrop-filter: none !important;
+    filter: none !important;
+    box-shadow: none !important;
 }
 
 .ec-studio-hero-text {

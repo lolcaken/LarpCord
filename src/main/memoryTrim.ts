@@ -18,6 +18,10 @@ import { dirname, join } from "path";
 // as the window is used again. Hidden in the tray, the app then shows a few tens of MB in Task Manager
 const WORKING_SET_HELPER = IS_LARPCORD_DESKTOP && process.platform === "win32" ? join(dirname(process.execPath), "EndcordDesktopTrim.exe") : null;
 const SETTLE_TIME = 3_000;
+/** Chromium's own HTTP cache; anything above this is pruned on an idle trim */
+const CACHE_LIMIT = 25 * 1024 * 1024;
+/** After this long without input, a trim can't take a garbage collection pause from a click */
+const INPUT_QUIET = 10_000;
 
 export interface MemoryStats {
     usedMb: number;
@@ -59,6 +63,17 @@ async function trim(win: BrowserWindow, light = false) {
     }
 }
 
+/** The HTTP cache grows back on its own; a prune is only worth it when it has, and never on a window in use */
+async function pruneCache(win: BrowserWindow) {
+    if (win.isDestroyed()) return;
+    try {
+        const { session } = win.webContents;
+        if (await session.getCacheSize() > CACHE_LIMIT) await session.clearCache();
+    } catch {
+        // A trim is best effort, like the rest of this file
+    }
+}
+
 /** The app's processes, the ids Chromium reports, through the helper; skipped where there's no helper */
 function emptyWorkingSets() {
     if (!WORKING_SET_HELPER || !existsSync(WORKING_SET_HELPER)) return Promise.resolve();
@@ -74,6 +89,7 @@ export async function trimAndMeasure(win: BrowserWindow, { workingSets = false, 
     const before = usedKilobytes();
 
     await trim(win, light);
+    await pruneCache(win);
     await new Promise(resolve => setTimeout(resolve, light ? 1_000 : SETTLE_TIME));
     if (workingSets && !win.isDestroyed() && (!win.isVisible() || win.isMinimized())) await emptyWorkingSets();
 
@@ -92,7 +108,11 @@ export function initMemoryTrim(win: BrowserWindow, { lowEnd = false }: MemoryTri
     // Weak laptops get the memory back sooner; a machine with room to spare waits longer so a reappearing window is instant
     const firstDelay = lowEnd ? 20_000 : 60_000;
     const repeatDelay = lowEnd ? 3 * 60_000 : 10 * 60_000;
-    const unfocusedDelay = lowEnd ? 30_000 : 90_000;
+    // Long enough that alt-tabbing to a game never pays for a collection, short enough that idle memory comes back
+    const unfocusedDelay = 15_000;
+    // A window left alone longer than this can afford a full collection, which hands back far more than the light pass
+    const deepDelay = 60_000;
+    let lastInput = Date.now();
 
     let timer: ReturnType<typeof setTimeout> | undefined;
     let unfocusedTimer: ReturnType<typeof setTimeout> | undefined;
@@ -113,11 +133,25 @@ export function initMemoryTrim(win: BrowserWindow, { lowEnd = false }: MemoryTri
 
     // Unfocused but still visible: only a light pass, and never while something is playing, so voice, video and screen
     // share keep their frames. A window back in focus cancels it.
+    // Input is watched so a collection can never land while someone is typing or clicking
+    if (!win.isDestroyed()) win.webContents.on("input-event", () => { lastInput = Date.now(); });
+
     const onBlur = () => {
         clearTimeout(unfocusedTimer);
         unfocusedTimer = setTimeout(async () => {
             if (win.isDestroyed() || win.isFocused() || win.webContents.isCurrentlyAudible()) return;
+            // Recent input means the person is still there, even if the window reports itself unfocused
+            if (Date.now() - lastInput < INPUT_QUIET) return onBlur();
             await trimAndMeasure(win, { light: true });
+            if (win.isDestroyed() || win.isFocused()) return;
+
+            clearTimeout(unfocusedTimer);
+            unfocusedTimer = setTimeout(async () => {
+                if (win.isDestroyed() || win.isFocused() || win.webContents.isCurrentlyAudible()) return;
+                if (Date.now() - lastInput < INPUT_QUIET) return onBlur();
+                await trimAndMeasure(win, { workingSets: true });
+                if (!win.isDestroyed() && !win.isFocused() && !win.webContents.isCurrentlyAudible()) onBlur();
+            }, deepDelay);
         }, unfocusedDelay);
     };
     const onFocus = () => clearTimeout(unfocusedTimer);
