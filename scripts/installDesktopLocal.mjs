@@ -94,9 +94,12 @@ for (const [from, to] of [[ICON_ICO, "icon.ico"], [ICON_PNG, "icon.png"]]) {
 function refreshShortcuts() {
     if (process.platform !== "win32") return;
     const exe = join(dirname(appDir), "..", "EndcordDesktop.exe");
+    // The copy beside the app, not this repository, so moving the checkout doesn't break the shortcut
+    const icon = join(appDir, "icon.ico");
+    if (!existsSync(icon)) return;
     const script = `
 $ErrorActionPreference = 'SilentlyContinue'
-$icon = '${ICON_ICO.replace(/'/g, "''")}'
+$icon = '${icon.replace(/'/g, "''")}'
 $exe = '${exe.replace(/'/g, "''")}'
 $shell = New-Object -ComObject WScript.Shell
 $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('StartMenu')) 'Programs'))
