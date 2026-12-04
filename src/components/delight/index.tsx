@@ -21,7 +21,7 @@ import type { ReactNode } from "react";
 // yawn is triggered by something the user did. The panda's visits are the hidden plugin PandaVisits
 
 const cl = classNameFactory("ec-delight-");
-const logger = new Logger("LarpCord", "#9ccbff");
+const logger = new Logger("LarpCord", "#ef4444");
 
 const PEEK_TIME = 3_200;
 const IDLE_TIME = 90_000;

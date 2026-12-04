@@ -28,21 +28,21 @@ namespace LarpCordInstaller.UI
         Completed = 5
     }
 
-    // Palette and type, taken from the logo: ice-blue pixel letters, a cobalt shade, panda black and white.
+    // Palette and type, taken from the logo: crimson pixel letters, a darker crimson shade, panda black and white.
     static class Ink
     {
-        public static readonly Color Night = Color.FromRgb(0x10, 0x18, 0x2A);
-        public static readonly Color Panel = Color.FromRgb(0x16, 0x21, 0x37);
-        public static readonly Color PanelHi = Color.FromRgb(0x1D, 0x2B, 0x46);
-        public static readonly Color Line = Color.FromRgb(0x25, 0x34, 0x52);
-        public static readonly Color Ice = Color.FromRgb(0x9C, 0xCB, 0xFF);
-        public static readonly Color Cobalt = Color.FromRgb(0x3D, 0x74, 0xE0);
-        public static readonly Color CobaltHi = Color.FromRgb(0x52, 0x88, 0xF0);
-        public static readonly Color Paper = Color.FromRgb(0xF3, 0xF6, 0xFB);
-        public static readonly Color Mist = Color.FromRgb(0x8D, 0x9B, 0xB5);
-        public static readonly Color Dim = Color.FromRgb(0x5A, 0x69, 0x85);
+        public static readonly Color Night = Color.FromRgb(0x09, 0x09, 0x0C);
+        public static readonly Color Panel = Color.FromRgb(0x10, 0x10, 0x15);
+        public static readonly Color PanelHi = Color.FromRgb(0x17, 0x17, 0x1F);
+        public static readonly Color Line = Color.FromRgb(0x2B, 0x11, 0x16);
+        public static readonly Color Ice = Color.FromRgb(0xEF, 0x44, 0x44);
+        public static readonly Color Cobalt = Color.FromRgb(0xDC, 0x26, 0x26);
+        public static readonly Color CobaltHi = Color.FromRgb(0xEF, 0x44, 0x44);
+        public static readonly Color Paper = Color.FromRgb(0xF4, 0xF4, 0xF6);
+        public static readonly Color Mist = Color.FromRgb(0xA1, 0xA1, 0xAA);
+        public static readonly Color Dim = Color.FromRgb(0x52, 0x52, 0x5B);
         public static readonly Color Bamboo = Color.FromRgb(0x74, 0xD4, 0x9A);
-        public static readonly Color Ember = Color.FromRgb(0xF0, 0x77, 0x6B);
+        public static readonly Color Ember = Color.FromRgb(0xF8, 0x71, 0x71);
         public static readonly Color Honey = Color.FromRgb(0xF2, 0xC1, 0x4E);
 
         public static readonly FontFamily Display = new FontFamily("Bahnschrift, Segoe UI");
@@ -1345,7 +1345,7 @@ namespace LarpCordInstaller.UI
         void ShowConflictDialog(string mods, string targets)
         {
             _overlay.Children.Clear();
-            var dim = new Border { Background = Ink.Frozen(Color.FromArgb(200, 0x0A, 0x10, 0x1C)) };
+            var dim = new Border { Background = Ink.Frozen(Color.FromArgb(200, 0x05, 0x05, 0x08)) };
             _overlay.Children.Add(dim);
 
             var card = new Border
@@ -1566,7 +1566,7 @@ namespace LarpCordInstaller.UI
                 ViewportUnits = BrushMappingMode.Absolute,
                 Viewbox = new Rect(0, 0, 24, 24),
                 ViewboxUnits = BrushMappingMode.Absolute,
-                Drawing = new GeometryDrawing(Ink.Frozen(Color.FromArgb(14, 0x9C, 0xCB, 0xFF)), null, new RectangleGeometry(new Rect(0, 0, 2, 2)))
+                Drawing = new GeometryDrawing(Ink.Frozen(Color.FromArgb(20, 0xDC, 0x26, 0x26)), null, new RectangleGeometry(new Rect(0, 0, 2, 2)))
             };
             brush.Freeze();
             var r = new Rectangle { Fill = brush, IsHitTestVisible = false };

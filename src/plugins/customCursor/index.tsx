@@ -39,7 +39,7 @@ const arrowAndHand = (fill: string, stroke: string, defs = ""): Pick<CursorPrese
     pointer: { body: svg(outlined(HAND, fill, stroke), defs), hotspot: [13, 3] }
 });
 
-const PIXEL_PALETTE: Record<string, string> = { K: "#10182a", W: "#f3f6fb", I: "#9ccbff" };
+const PIXEL_PALETTE: Record<string, string> = { K: "#09090c", W: "#f3f6fb", I: "#ef4444" };
 
 // 16x16 pixel grid drawn from rows of characters ("." is transparent), shown at 2px per pixel
 function pixelSvg(rows: string[]) {
@@ -57,7 +57,7 @@ const PRESETS: CursorPreset[] = [
     {
         label: "LarpCord",
         value: "larpcord",
-        ...arrowAndHand("url(#g)", "#f3f6fb", '<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ccbff"/><stop offset="1" stop-color="#3d74e0"/></linearGradient>')
+        ...arrowAndHand("url(#g)", "#f3f6fb", '<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#dc2626"/></linearGradient>')
     },
     {
         label: "Classic Light",
@@ -146,7 +146,7 @@ const PRESETS: CursorPreset[] = [
             hotspot: [16, 16]
         },
         pointer: {
-            body: svg('<circle cx="16" cy="16" r="11" fill="none" stroke="#111318" stroke-width="4"/><circle cx="16" cy="16" r="11" fill="none" stroke="#9ccbff" stroke-width="2"/><circle cx="16" cy="16" r="2.5" fill="#9ccbff" stroke="#111318" stroke-width="1"/>'),
+            body: svg('<circle cx="16" cy="16" r="11" fill="none" stroke="#111318" stroke-width="4"/><circle cx="16" cy="16" r="11" fill="none" stroke="#ef4444" stroke-width="2"/><circle cx="16" cy="16" r="2.5" fill="#ef4444" stroke="#111318" stroke-width="1"/>'),
             hotspot: [16, 16]
         }
     },

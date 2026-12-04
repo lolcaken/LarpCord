@@ -153,6 +153,12 @@ What it changes, with every feature still working:
 - More frequent, faster idle memory trims when minimized or unfocused.
 - Expensive UI compositing (`backdrop-filter` blurs, multi-layer shadows, decorative keyframe animations) disabled on LarpCord's own screens, also applied automatically when the OS asks for `prefers-reduced-motion`. Themes, controls, plugins and voice are untouched.
 
+### Playing a game in the foreground
+
+LarpCord is built to cost a fullscreen game nothing. Chromium's background throttling stays on, so a window that is minimized or fully covered stops producing frames on its own; an unfocused but still visible window is held to a few frames a second by the frame limiter instead of sixty, and its decorative animations pause until it is focused again. The gateway connection, notifications and any call you are in are not throttled: voice, video and screen-share processes keep running at full rate.
+
+That means Minecraft, Roblox or any other borderless game gets the CPU and GPU to itself, and LarpCord is instantly smooth again the moment you alt-tab back.
+
 ### Environment variables
 
 | Variable | Purpose |

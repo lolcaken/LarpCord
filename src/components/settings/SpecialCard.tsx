@@ -90,7 +90,7 @@ export const PANDA_ROWS = [
     ".....wwwwwww.....",
 ];
 // The fur is a shade lighter than the card and the ears have a rim light, so the silhouette reads on dark blue
-export const PANDA_PALETTE = { K: "#232C40", k: "#4A5A80", W: "#F3F6FB", w: "#C9D3E4", E: "#FFFFFF", P: "#F4A6B8" };
+export const PANDA_PALETTE = { K: "#101015", k: "#4A5A80", W: "#F3F6FB", w: "#C9D3E4", E: "#FFFFFF", P: "#F4A6B8" };
 
 // On the logo it's asleep: no shine in the eyes, and a thin line for each lid
 export const SLEEPING_PANDA_ROWS = PANDA_ROWS.map((row, y) => y === 7 ? row.replaceAll("E", "K") : y === 8 ? "WWKEEEKWWWKEEEKWw" : row);

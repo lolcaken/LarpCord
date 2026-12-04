@@ -16,7 +16,7 @@ import type { ComponentType } from "react";
 
 import Plugins from "~plugins";
 
-const logger = new Logger("PluginProfiles", "#9ccbff");
+const logger = new Logger("PluginProfiles", "#ef4444");
 
 export interface StarterPack {
     id: string;

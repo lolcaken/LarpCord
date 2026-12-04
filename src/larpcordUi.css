@@ -1,21 +1,21 @@
-/* Shared by LarpCord's screens: the installer's colors and one set of motion curves */
+/* Shared by LarpCord's screens: obsidian and crimson, and one set of motion curves */
 :root {
-    --ec-night: #10182a;
-    --ec-panel: #162137;
-    --ec-panel-hi: #1d2b46;
-    --ec-line: #253452;
-    --ec-line-strong: #33456a;
-    --ec-ice: #9ccbff;
-    --ec-cobalt: #3d74e0;
-    --ec-cobalt-hi: #5288f0;
-    --ec-paper: #f3f6fb;
-    --ec-mist: #b3bfd4;
+    --ec-night: #09090c;
+    --ec-panel: #101015;
+    --ec-panel-hi: #17171f;
+    --ec-line: #2b1116;
+    --ec-line-strong: #7f1d1d;
+    --ec-ice: #ef4444;
+    --ec-cobalt: #dc2626;
+    --ec-cobalt-hi: #ef4444;
+    --ec-paper: #f4f4f6;
+    --ec-mist: #a1a1aa;
     --ec-bamboo: #74d49a;
     --ec-honey: #f2c14e;
-    --ec-ember: #f0776b;
-    --ec-coral: #ff9a8f;
+    --ec-ember: #f87171;
+    --ec-coral: #fca5a5;
     --ec-night-gradient: linear-gradient(135deg, var(--ec-panel-hi) 0%, var(--ec-panel) 45%, var(--ec-night) 100%);
-    --ec-dots: radial-gradient(rgb(156 203 255 / 11%) 1px, transparent 1.4px);
+    --ec-dots: radial-gradient(rgb(220 38 38 / 14%) 1px, transparent 1.4px);
     --ec-font-display: "Barlow", "Bahnschrift", "Segoe UI", system-ui, sans-serif;
 
     /* Rounded corners; pixel style swaps them for the installer's stepped ones */

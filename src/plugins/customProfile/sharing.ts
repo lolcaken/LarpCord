@@ -40,7 +40,7 @@ const PASSIVE_SPREAD = 3000;
 /** Between pages of the channel, to stay well inside Discord's limits */
 const PAGE_DELAY = 500;
 
-const logger = new Logger("CustomProfile", "#9ccbff");
+const logger = new Logger("CustomProfile", "#ef4444");
 
 interface SharedEntry {
     /** The message it came from; a newer message from the same person replaces it */

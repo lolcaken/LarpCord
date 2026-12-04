@@ -564,7 +564,7 @@
 }
 
 .ec-badge-rarity-celestial {
-    background: linear-gradient(100deg, #10182a, #1d2b46 55%, #241d46);
+    background: linear-gradient(100deg, #09090c, #17171f 55%, #2b1116);
     color: #dceaff;
     text-shadow: 0 0 6px rgb(156 203 255 / 60%);
 }
@@ -575,7 +575,7 @@
     inset: -1px;
     padding: 1px;
     border-radius: inherit;
-    background: conic-gradient(from var(--ec-celestial-turn), #9ccbff, #b69cff, #ff9db3, #f2c14e, #9ccbff);
+    background: conic-gradient(from var(--ec-celestial-turn), #ef4444, #b69cff, #ff9db3, #f2c14e, #ef4444);
     mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0);
     pointer-events: none;
     animation: ec-celestial-turn 6s linear infinite;

@@ -118,6 +118,6 @@ export function frame(pose: Pose, asleep: boolean) {
     ).join(""));
 }
 
-export const FUR: Record<string, string> = { K: "#232C40", k: "#4A5A80", W: "#F3F6FB", w: "#C9D3E4", E: "#FFFFFF", P: "#F4A6B8" };
+export const FUR: Record<string, string> = { K: "#101015", k: "#4A5A80", W: "#F3F6FB", w: "#C9D3E4", E: "#FFFFFF", P: "#F4A6B8" };
 // One visit in GOLDEN_CHANCE (see the plugin)
 export const GOLDEN_FUR: Record<string, string> = { K: "#7A5416", k: "#A97A2A", W: "#FFD66B", w: "#E8B445", E: "#FFF6D8", P: "#F4A6B8" };

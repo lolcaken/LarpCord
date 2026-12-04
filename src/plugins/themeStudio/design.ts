@@ -50,7 +50,7 @@ export const PRESETS: { name: string; design: ThemeDesign; }[] = ([
     { name: "Neon", design: { accent: "#ff3d9a", background: "#140b1f", radius: 0.75, glass: 14 } },
     { name: "Forest", design: { accent: "#74d49a", background: "#102018", radius: 1, glass: 8 } },
     { name: "Soft", design: { accent: "#c4a7e7", background: "#232136", radius: 1.4, glass: 12 } },
-    { name: "LarpCord", design: { accent: "#3d74e0", background: "#10182a", radius: 1, glass: 10, font: "geometric" } },
+    { name: "LarpCord", design: { accent: "#dc2626", background: "#09090c", radius: 1, glass: 10, font: "geometric" } },
     { name: "Ocean", design: { accent: "#4fc3f7", background: "#0b1a24", radius: 1.2, glass: 12, scrollbars: "accent" } },
     { name: "Sunset", design: { accent: "#ff8a5c", background: "#1f1418", radius: 1, glass: 8 } },
     { name: "Rose", design: { accent: "#f38ba8", background: "#1e1e2e", radius: 1.4, glass: 12 } },
@@ -138,7 +138,7 @@ const TEXT_TINT = 0.25;
 
 // Above this, dark text has more contrast on a color than white does
 const DARK_TEXT_LUMINANCE = 0.2;
-const DARK_TEXT = "#10182a";
+const DARK_TEXT = "#09090c";
 
 const clampPercent = (value: number) => Math.min(100, Math.max(0, value));
 

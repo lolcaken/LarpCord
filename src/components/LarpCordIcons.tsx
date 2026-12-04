@@ -482,30 +482,33 @@ export const PatchHelperTabIcon = pixelIcon([
     </>
 )));
 
-// The logo at icon size, as on the app icon: an E in ice with cobalt below it, the panda asleep on top
-const LOGO_ROWS = [
-    "................zzzz",
-    "......KK....KK....z.",
-    "......KWWWWWWK...z..",
-    "......WWWWWWWw..zzzz",
-    "......WKKWWKKw......",
-    "......WKKWWKKw......",
-    "......WWWKKWWw......",
-    "....KKIIIIIIIIKK....",
-    "...IIIIIIIIIIIII....",
-    "...IIIIIIIIIIIIIS...",
-    "...IIISSSSSSSSSSS...",
-    "...IIIS.............",
-    "...IIIIIIIIII.......",
-    "...IIIIIIIIIIS......",
-    "...IIISSSSSSSS......",
-    "...IIIS.............",
-    "...IIIIIIIIIIIII....",
-    "...IIIIIIIIIIIIIS...",
-    "....IIIIIIIIIIISS...",
-    ".....SSSSSSSSSSS...."
+// The logo at icon size, as on the app icon: an L and a C in crimson, the panda asleep on top
+const LC_GLYPHS = [
+    "#......####",
+    "#.....#....",
+    "#.....#....",
+    "#.....#....",
+    "#.....#....",
+    "#.....#....",
+    "######.####"
 ];
-const LOGO_PALETTE = { K: "#232C40", W: "#F3F6FB", w: "#C9D3E4", I: "#9CCBFF", S: "#3D74E0", z: "#9CCBFF" };
+// Doubled, so the two letters together come out 20 pixels wide, like the mark on the app icon
+const LC_ROWS = LC_GLYPHS.map(row => [...row.replaceAll("#", "I")].map(cell => cell + cell).join(""));
+
+const LOGO_WIDTH = 20;
+const LOGO_HEIGHT = Math.max(LC_ROWS.length + 4, PANDA_ROWS.length + 1);
+const LOGO_GRID = Array.from({ length: LOGO_HEIGHT }, () => Array<string>(LOGO_WIDTH).fill("."));
+
+const paintLogo = (rows: string[], x0: number, y0: number) =>
+    rows.forEach((row, y) => [...row].forEach((cell, x) => {
+        // The panda is drawn after the letters and covers whatever it lies over
+        if (cell !== "." && LOGO_GRID[y0 + y]?.[x0 + x] !== undefined) LOGO_GRID[y0 + y][x0 + x] = cell;
+    }));
+paintLogo(LC_ROWS, 0, 4);
+paintLogo(PANDA_ROWS, 2, 0);
+
+const LOGO_ROWS = LOGO_GRID.map(row => row.join(""));
+const LOGO_PALETTE = { K: "#101015", k: "#3F3F46", W: "#F7F7F9", w: "#C7C7CF", E: "#FFFFFF", P: "#F4A6B8", I: "#dc2626", S: "#991b1b" };
 
 /** The logo at icon size. Always in the logo's colors, not currentColor */
 export function LarpCordLogoIcon({ width = 20, className }: IconProps) {
@@ -541,7 +544,7 @@ const WORDMARK_ROWS = [...LETTER_ROWS, ".".repeat(LETTER_ROWS[0].length)].map((r
 export const LarpCordWordmark = ({ className }: { className?: string; }) => (
     <>
         <span className={classes(className, "ec-icon-smooth", "ec-wordmark")}>LarpCord</span>
-        <PixelArt className={classes(className, "ec-icon-pixel")} rows={WORDMARK_ROWS} palette={{ "#": "#9CCBFF", s: "#3D74E0" }} pixel={2} />
+        <PixelArt className={classes(className, "ec-icon-pixel")} rows={WORDMARK_ROWS} palette={{ "#": "#ef4444", s: "#dc2626" }} pixel={2} />
     </>
 );
 
@@ -558,5 +561,5 @@ const SPARK_ROWS = [
 ];
 
 export const LogoSparks = ({ className }: { className?: string; }) => (
-    <PixelArt className={classes(className, "ec-icon-pixel")} rows={SPARK_ROWS} palette={{ "#": "#9CCBFF", c: "#3D74E0", d: "#33456A" }} pixel={2} />
+    <PixelArt className={classes(className, "ec-icon-pixel")} rows={SPARK_ROWS} palette={{ "#": "#ef4444", c: "#dc2626", d: "#7f1d1d" }} pixel={2} />
 );

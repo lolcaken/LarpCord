@@ -14,7 +14,7 @@ const PALETTE: Record<string, string> = {
     s: "#c3ccdb", // white fur in shade
     k: "#262b38", // black fur
     e: "#f3f6fb", // shine in the eyes
-    z: "#9ccbff" // the logo's ice-blue z
+    z: "#ef4444" // the logo's ice-blue z
 };
 
 const FRAMES: Pet["frames"] = {

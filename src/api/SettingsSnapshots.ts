@@ -16,7 +16,7 @@ const MAX_SNAPSHOTS = 14;
 const MAX_DAILY = 7;
 const DAILY_EVERY = 20 * 60 * 60_000;
 
-const logger = new Logger("SettingsSnapshots", "#9ccbff");
+const logger = new Logger("SettingsSnapshots", "#ef4444");
 
 export type SnapshotKind = "daily" | "manual" | "profile" | "pack" | "welcome" | "restore";
 

@@ -508,20 +508,20 @@ HTML = r"""<!DOCTYPE html>
 <title>LarpCord Client Installer</title>
 <style>
   :root {
-    --bg: #0a0b12;
-    --sidebar: #10111c;
-    --card: #17192a;
-    --card-hov: #1f2138;
-    --accent: #6366f1;
-    --accent-light: #818cf8;
+    --bg: #09090c;
+    --sidebar: #101015;
+    --card: #17171f;
+    --card-hov: #1f1f28;
+    --accent: #dc2626;
+    --accent-light: #ef4444;
     --green: #10b981;
     --red: #ef4444;
     --amber: #f59e0b;
     --blue: #3b82f6;
-    --text: #f3f4f6;
-    --dim: #9ca3af;
-    --dark: #4b5563;
-    --border: #1f2937;
+    --text: #f4f4f6;
+    --dim: #a1a1aa;
+    --dark: #52525b;
+    --border: #2b1116;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
@@ -533,15 +533,15 @@ HTML = r"""<!DOCTYPE html>
   }
   .logo {
     width: 28px; height: 28px; border-radius: 50%;
-    background: linear-gradient(135deg, #5865f2, #7289da);
+    background: linear-gradient(135deg, #dc2626, #7f1d1d);
     color: #fff; font-weight: 700; font-size: 14px;
     display: flex; align-items: center; justify-content: center; margin-right: 8px;
   }
   .brand { font-weight: 700; font-size: 16px; }
-  .brand span { font-weight: 400; color: #8c9be6; margin-left: 4px; }
+  .brand span { font-weight: 400; color: #f87171; margin-left: 4px; }
   .winbtns { margin-left: auto; display: flex; }
   .winbtn { width: 44px; height: 44px; border: 0; background: transparent; color: var(--dim); cursor: pointer; font-size: 14px; font-weight: 700; }
-  .winbtn:hover { color: #fff; background: #4b5563; }
+  .winbtn:hover { color: #fff; background: #27272a; }
   .winbtn.close:hover { background: var(--red); }
   #body { display: flex; flex: 1; min-height: 0; }
   #side {
@@ -560,12 +560,12 @@ HTML = r"""<!DOCTYPE html>
   }
   .tab .t { font-size: 13px; font-weight: 650; color: var(--dim); }
   .tab .d { font-size: 11px; color: var(--dark); margin-top: 2px; }
-  .tab:hover { background: rgba(30,33,58,.25); border-color: rgba(129,140,248,.2); }
+  .tab:hover { background: rgba(220,38,38,.10); border-color: rgba(220,38,38,.24); }
   .tab:hover .t { color: #fff; }
   .tab.active {
-    background: linear-gradient(180deg, rgba(99,102,241,.24), rgba(99,102,241,.06));
-    border-color: rgba(129,140,248,.55);
-    box-shadow: 0 0 0 1px rgba(129,140,248,.12), 0 0 18px rgba(99,102,241,.12);
+    background: linear-gradient(180deg, rgba(220,38,38,.24), rgba(220,38,38,.06));
+    border-color: rgba(220,38,38,.55);
+    box-shadow: 0 0 0 1px rgba(220,38,38,.12), 0 0 18px rgba(220,38,38,.12);
     position: relative;
   }
   .tab.active::before {
@@ -587,9 +587,9 @@ HTML = r"""<!DOCTYPE html>
   }
   .card:hover { background: var(--card-hov); }
   .card.sel {
-    background: linear-gradient(135deg, #262a5a, #161936);
+    background: linear-gradient(135deg, #2b1116, #17171f);
     border-color: var(--accent-light);
-    box-shadow: 0 0 16px rgba(129,140,248,.18);
+    box-shadow: 0 0 16px rgba(220,38,38,.18);
   }
   .chk {
     width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--dark);
@@ -608,7 +608,7 @@ HTML = r"""<!DOCTYPE html>
   .badge { font-size: 11px; padding: 4px 10px; border-radius: 6px; border: 1px solid; }
   .b-stable { color: var(--blue); background: rgba(59,130,246,.12); border-color: rgba(59,130,246,.45); }
   .b-canary { color: var(--amber); background: rgba(245,158,11,.12); border-color: rgba(245,158,11,.45); }
-  .b-ptb { color: var(--accent); background: rgba(99,102,241,.12); border-color: rgba(99,102,241,.45); }
+  .b-ptb { color: var(--accent); background: rgba(220,38,38,.12); border-color: rgba(99,102,241,.45); }
   .b-dev { color: var(--red); background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.45); }
   .b-custom { color: var(--dim); background: rgba(156,163,175,.08); border-color: rgba(156,163,175,.35); }
   .b-end { color: var(--green); background: rgba(16,185,129,.1); border-color: rgba(16,185,129,.45); }

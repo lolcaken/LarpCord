@@ -15,7 +15,7 @@
 
 /* LarpCord cards: the installer's night-blue palette, with one accent colour per card */
 .ec-card-root {
-    --ec-card-accent: #9ccbff;
+    --ec-card-accent: #ef4444;
 
     position: relative;
     overflow: hidden;
@@ -25,7 +25,7 @@
     border-radius: 12px;
     background:
         radial-gradient(circle at 1px 1px, rgb(156 203 255 / 7%) 1px, transparent 0) 0 0 / 14px 14px,
-        linear-gradient(135deg, #1d2b46 0%, #162137 45%, #10182a 100%);
+        linear-gradient(135deg, #17171f 0%, #101015 45%, #09090c 100%);
     color: #f3f6fb;
 }
 
@@ -97,7 +97,7 @@
     height: 96px;
     border: 1px solid rgb(156 203 255 / 12%);
     border-radius: 16px;
-    background: #10182a;
+    background: #09090c;
 }
 
 .ec-card-heart {
@@ -148,12 +148,12 @@
 }
 
 .ec-card-button-primary {
-    background: #3d74e0;
+    background: #dc2626;
     color: #fff;
 }
 
 .ec-card-button-primary:hover {
-    background: #5288f0;
+    background: #ef4444;
 }
 
 .ec-card-button-secondary {

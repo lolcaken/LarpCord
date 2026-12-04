@@ -37,7 +37,7 @@ export const DEVELOPER_ICON = pixelArt([
     "...LWWWWWWWWWWWWL...",
     "....LLWWWWWWWWLL....",
     "......LLLLLLLL......"
-], { L: "#9ccbff", K: "#1e2740", W: "#f8fafe", E: "#ffffff", P: "#ff9db3" });
+], { L: "#ef4444", K: "#17171f", W: "#f8fafe", E: "#ffffff", P: "#ff9db3" });
 
 // Contributor badge: a bamboo stalk, 18x18, in LarpCord's bamboo green with a lighter edge and darker rings at the
 // joints
