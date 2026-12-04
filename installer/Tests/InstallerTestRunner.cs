@@ -267,7 +267,7 @@ namespace LarpCordInstaller.Tests
                 Assert(reached == 1, "Progress ends at 100%");
                 using (var key = Registry.CurrentUser.OpenSubKey(regKey))
                 {
-                    Assert(key != null && (string)key.GetValue("DisplayName") == "Endcord Desktop" && (string)key.GetValue("DisplayVersion") == "1.0.0", "It is listed in Settings > Apps");
+                    Assert(key != null && (string)key.GetValue("DisplayName") == "LarpCord Desktop" && (string)key.GetValue("DisplayVersion") == "1.0.0", "It is listed in Settings > Apps");
                     Assert(((string)key.GetValue("UninstallString")).Contains("--uninstall-desktop"), "Settings > Apps removes it through setup");
                 }
 

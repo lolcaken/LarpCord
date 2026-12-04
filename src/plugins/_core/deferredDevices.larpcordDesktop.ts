@@ -104,7 +104,7 @@ for (const name of ["getUserMedia", "getDisplayMedia"] as const) {
 
 export default definePlugin({
     name: "DeferredDevices",
-    description: "Holds back Chromium's video capture service in Endcord Desktop until the page uses media",
+    description: "Holds back Chromium's video capture service in LarpCord Desktop until the page uses media",
     authors: [Devs.rootpoi],
     required: true,
     hidden: true

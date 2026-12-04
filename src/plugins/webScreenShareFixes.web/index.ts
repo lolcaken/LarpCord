@@ -10,7 +10,7 @@ import definePlugin from "@utils/types";
 export default definePlugin({
     name: "WebScreenShareFixes",
     authors: [Devs.rootpoi, Devs.kraethis, Devs.ewlle],
-    description: "Removes the 2500kbps bitrate cap in Chromium browsers and Endcord Desktop.",
+    description: "Removes the 2500kbps bitrate cap in Chromium browsers and LarpCord Desktop.",
     tags: ["Voice"],
     enabledByDefault: true,
 

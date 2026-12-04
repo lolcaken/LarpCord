@@ -99,11 +99,11 @@ function isSignedManifest({ version, hash, updatedAt, installerSha256, assets, s
 }
 
 const NEW_APP_WORDS: Record<string, [title: string, body: string]> = {
-    en: ["A new Endcord Desktop is out", "This one needs a fresh download. Click to get it."],
-    tr: ["Yeni bir Endcord Desktop çıktı", "Bu sürüm yeniden indirilmeli. Almak için tıkla."],
-    es: ["Hay un nuevo Endcord Desktop", "Esta versión hay que descargarla de nuevo. Haz clic para obtenerla."],
-    fr: ["Un nouvel Endcord Desktop est sorti", "Cette version doit être téléchargée à nouveau. Cliquez pour l'obtenir."],
-    ru: ["Вышел новый Endcord Desktop", "Эту версию нужно скачать заново. Нажмите, чтобы получить её."],
+    en: ["A new LarpCord Desktop is out", "This one needs a fresh download. Click to get it."],
+    tr: ["Yeni bir LarpCord Desktop çıktı", "Bu sürüm yeniden indirilmeli. Almak için tıkla."],
+    es: ["Hay un nuevo LarpCord Desktop", "Esta versión hay que descargarla de nuevo. Haz clic para obtenerla."],
+    fr: ["Un nouvel LarpCord Desktop est sorti", "Cette version doit être téléchargée à nouveau. Cliquez pour l'obtenir."],
+    ru: ["Вышел новый LarpCord Desktop", "Эту версию нужно скачать заново. Нажмите, чтобы получить её."],
 };
 let announcedApp = "";
 

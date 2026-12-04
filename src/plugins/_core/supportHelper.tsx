@@ -62,7 +62,7 @@ async function generateDebugInfoMessage() {
 
     const client = (() => {
         if (IS_DISCORD_DESKTOP) return `Discord Desktop v${DiscordNative.app.getVersion()}`;
-        if (IS_LARPCORD_DESKTOP) return `Endcord Desktop v${EndcordDesktopNative.app.getVersion()}`;
+        if (IS_LARPCORD_DESKTOP) return `LarpCord Desktop v${EndcordDesktopNative.app.getVersion()}`;
 
         // @ts-expect-error
         const name = typeof unsafeWindow !== "undefined" ? "UserScript" : "Web";
@@ -371,7 +371,7 @@ export function detectClient(): ClientData {
     if (IS_LARPCORD_DESKTOP && EndcordDesktopNative?.app?.getVersion) {
         const hash = tryOrElse(() => EndcordDesktopNative.app.getGitHash?.() ?? null, null);
         return {
-            name: "Endcord Desktop",
+            name: "LarpCord Desktop",
             version: EndcordDesktopNative.app.getVersion(),
             dev: tryOrElse(() => EndcordDesktopNative.app.isDevBuild?.() ?? false, false),
             hash,

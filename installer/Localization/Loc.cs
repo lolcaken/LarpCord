@@ -265,7 +265,7 @@ namespace LarpCordInstaller.Localization
                 "Elige en qué Discord quieres LarpCord.",
                 "Choisissez les Discord qui auront LarpCord.");
 
-            // Under the install list and on Endcord Desktop's setup: what goes over the network (github.com/lolcaken/LarpCord/code-signing-policy)
+            // Under the install list and on LarpCord Desktop's setup: what goes over the network (github.com/lolcaken/LarpCord/code-signing-policy)
             Add("privacy.note",
                 "LarpCord sends nothing to us. It checks GitHub for updates (Settings > Updater decides whether they install on their own), and plugins you turn on may use their own services.",
                 "LarpCord bize hiçbir şey göndermez. Güncellemeler için GitHub'a bakar (kendiliğinden kurulup kurulmayacaklarını Ayarlar > Updater'dan seçersin) ve açtığın eklentiler kendi servislerini kullanabilir.",
@@ -673,34 +673,34 @@ namespace LarpCordInstaller.Localization
                 "Aún no hay copias. Se guarda una automáticamente antes de mover ajustes.",
                 "Pas encore de copie. Une est faite automatiquement avant tout transfert.");
 
-            // Endcord Desktop's setup (UI/DesktopSetupWindow.cs)
+            // LarpCord Desktop's setup (UI/DesktopSetupWindow.cs)
             Add("desktop.tagline", "Discord in LarpCord's own window: lighter than Discord's app, with all of LarpCord's plugins and themes.", "Discord, LarpCord'un kendi penceresinde: Discord uygulamasından hafif, LarpCord'un tüm eklentileri ve temalarıyla.", "Discord в собственном окне LarpCord: легче приложения Discord, со всеми плагинами и темами LarpCord.", "Discord en la ventana propia de LarpCord: más ligero que la app de Discord, con todos los plugins y temas de LarpCord.", "Discord dans la fenêtre d'LarpCord : plus léger que l'appli Discord, avec tous les plugins et thèmes d'LarpCord.");
             Add("desktop.note", "Windows 10 and 11, 64-bit. A 140 MB download. Your LarpCord settings come along.", "Windows 10 ve 11, 64 bit. 140 MB'lık bir indirme. LarpCord ayarların da gelir.", "Windows 10 и 11, 64 бит. Загрузка 140 МБ. Настройки LarpCord переносятся.", "Windows 10 y 11, 64 bits. Una descarga de 140 MB. Tus ajustes de LarpCord vienen contigo.", "Windows 10 et 11, 64 bits. Un téléchargement de 140 Mo. Vos réglages LarpCord suivent.");
-            Add("desktop.btn.install", "Install Endcord Desktop", "Endcord Desktop'ı kur", "Установить Endcord Desktop", "Instalar Endcord Desktop", "Installer Endcord Desktop");
-            Add("desktop.btn.update", "Update Endcord Desktop", "Endcord Desktop'ı güncelle", "Обновить Endcord Desktop", "Actualizar Endcord Desktop", "Mettre à jour Endcord Desktop");
-            Add("desktop.btn.remove", "Remove Endcord Desktop", "Endcord Desktop'ı kaldır", "Удалить Endcord Desktop", "Quitar Endcord Desktop", "Supprimer Endcord Desktop");
-            Add("desktop.btn.open", "Open Endcord Desktop", "Endcord Desktop'ı aç", "Открыть Endcord Desktop", "Abrir Endcord Desktop", "Ouvrir Endcord Desktop");
+            Add("desktop.btn.install", "Install LarpCord Desktop", "LarpCord Desktop'ı kur", "Установить LarpCord Desktop", "Instalar LarpCord Desktop", "Installer LarpCord Desktop");
+            Add("desktop.btn.update", "Update LarpCord Desktop", "LarpCord Desktop'ı güncelle", "Обновить LarpCord Desktop", "Actualizar LarpCord Desktop", "Mettre à jour LarpCord Desktop");
+            Add("desktop.btn.remove", "Remove LarpCord Desktop", "LarpCord Desktop'ı kaldır", "Удалить LarpCord Desktop", "Quitar LarpCord Desktop", "Supprimer LarpCord Desktop");
+            Add("desktop.btn.open", "Open LarpCord Desktop", "LarpCord Desktop'ı aç", "Открыть LarpCord Desktop", "Abrir LarpCord Desktop", "Ouvrir LarpCord Desktop");
             Add("desktop.btn.close", "Close", "Kapat", "Закрыть", "Cerrar", "Fermer");
             Add("desktop.btn.retry", "Try again", "Tekrar dene", "Повторить", "Reintentar", "Réessayer");
             Add("desktop.btn.cancel", "Cancel", "Vazgeç", "Отмена", "Cancelar", "Annuler");
-            Add("desktop.done.title", "Endcord Desktop is ready", "Endcord Desktop hazır", "Endcord Desktop готов", "Endcord Desktop está listo", "Endcord Desktop est prêt");
+            Add("desktop.done.title", "LarpCord Desktop is ready", "LarpCord Desktop hazır", "LarpCord Desktop готов", "LarpCord Desktop está listo", "LarpCord Desktop est prêt");
             Add("desktop.done.body", "It's in the Start menu and updates itself from now on.", "Başlat menüsünde. Bundan sonra kendini kendisi günceller.", "Он в меню «Пуск» и дальше обновляется сам.", "Está en el menú Inicio y a partir de ahora se actualiza solo.", "Il est dans le menu Démarrer et se met à jour tout seul désormais.");
-            Add("desktop.remove.title", "Remove Endcord Desktop?", "Endcord Desktop kaldırılsın mı?", "Удалить Endcord Desktop?", "¿Quitar Endcord Desktop?", "Supprimer Endcord Desktop ?");
+            Add("desktop.remove.title", "Remove LarpCord Desktop?", "LarpCord Desktop kaldırılsın mı?", "Удалить LarpCord Desktop?", "¿Quitar LarpCord Desktop?", "Supprimer LarpCord Desktop ?");
             Add("desktop.remove.body", "The app and its shortcuts go. LarpCord in Discord's own app stays as it is.", "Uygulama ve kısayolları silinir. Discord uygulamasındaki LarpCord olduğu gibi kalır.", "Приложение и его ярлыки будут удалены. LarpCord в приложении Discord останется как есть.", "Se borran la app y sus accesos directos. LarpCord en la app de Discord se queda como está.", "L'appli et ses raccourcis sont supprimés. LarpCord dans l'appli Discord reste tel quel.");
             Add("desktop.remove.data", "Also delete its sign-in, settings and themes", "Oturumunu, ayarlarını ve temalarını da sil", "Удалить также вход, настройки и темы", "Borrar también la sesión, los ajustes y los temas", "Supprimer aussi la connexion, les réglages et les thèmes");
-            Add("desktop.removed.title", "Endcord Desktop was removed", "Endcord Desktop kaldırıldı", "Endcord Desktop удалён", "Endcord Desktop se ha quitado", "Endcord Desktop a été supprimé");
+            Add("desktop.removed.title", "LarpCord Desktop was removed", "LarpCord Desktop kaldırıldı", "LarpCord Desktop удалён", "LarpCord Desktop se ha quitado", "LarpCord Desktop a été supprimé");
             Add("desktop.err.title", "Couldn't finish", "Tamamlanamadı", "Не удалось завершить", "No se pudo terminar", "Impossible de terminer");
             Add("desktop.status.checking", "Checking the release…", "Sürüm denetleniyor…", "Проверка выпуска…", "Comprobando la versión…", "Vérification de la version…");
-            Add("desktop.status.downloading", "Downloading Endcord Desktop…", "Endcord Desktop indiriliyor…", "Загрузка Endcord Desktop…", "Descargando Endcord Desktop…", "Téléchargement d'Endcord Desktop…");
+            Add("desktop.status.downloading", "Downloading LarpCord Desktop…", "LarpCord Desktop indiriliyor…", "Загрузка LarpCord Desktop…", "Descargando LarpCord Desktop…", "Téléchargement d'LarpCord Desktop…");
             Add("desktop.status.unpacking", "Unpacking…", "Dosyalar çıkarılıyor…", "Распаковка…", "Descomprimiendo…", "Décompression…");
             Add("desktop.status.files", "Getting the newest LarpCord…", "En yeni LarpCord alınıyor…", "Получение новейшего LarpCord…", "Obteniendo el LarpCord más reciente…", "Récupération du dernier LarpCord…");
-            Add("desktop.status.closing", "Closing Endcord Desktop…", "Endcord Desktop kapatılıyor…", "Закрытие Endcord Desktop…", "Cerrando Endcord Desktop…", "Fermeture d'Endcord Desktop…");
+            Add("desktop.status.closing", "Closing LarpCord Desktop…", "LarpCord Desktop kapatılıyor…", "Закрытие LarpCord Desktop…", "Cerrando LarpCord Desktop…", "Fermeture d'LarpCord Desktop…");
             Add("desktop.status.installing", "Installing…", "Kuruluyor…", "Установка…", "Instalando…", "Installation…");
             Add("desktop.status.shortcuts", "Adding it to the Start menu…", "Başlat menüsüne ekleniyor…", "Добавление в меню «Пуск»…", "Añadiéndolo al menú Inicio…", "Ajout au menu Démarrer…");
             Add("desktop.status.done", "Done", "Bitti", "Готово", "Listo", "Terminé");
             Add("desktop.status.removing", "Removing…", "Kaldırılıyor…", "Удаление…", "Quitando…", "Suppression…");
             Add("desktop.status.removed", "Removed", "Kaldırıldı", "Удалено", "Quitado", "Supprimé");
-            Add("desktop.err.offline", "Couldn't reach GitHub, where Endcord Desktop is downloaded from. Check your connection and try again.", "Endcord Desktop'ın indirildiği GitHub'a ulaşılamadı. Bağlantını kontrol edip tekrar dene.", "Не удалось связаться с GitHub, откуда загружается Endcord Desktop. Проверьте подключение и повторите.", "No se pudo conectar con GitHub, desde donde se descarga Endcord Desktop. Revisa la conexión y reintenta.", "Impossible de joindre GitHub, d'où Endcord Desktop est téléchargé. Vérifiez la connexion et réessayez.");
+            Add("desktop.err.offline", "Couldn't reach GitHub, where LarpCord Desktop is downloaded from. Check your connection and try again.", "LarpCord Desktop'ın indirildiği GitHub'a ulaşılamadı. Bağlantını kontrol edip tekrar dene.", "Не удалось связаться с GitHub, откуда загружается LarpCord Desktop. Проверьте подключение и повторите.", "No se pudo conectar con GitHub, desde donde se descarga LarpCord Desktop. Revisa la conexión y reintenta.", "Impossible de joindre GitHub, d'où LarpCord Desktop est téléchargé. Vérifiez la connexion et réessayez.");
             Add("desktop.err.unsigned", "The release on GitHub isn't signed with LarpCord's key, so nothing was installed.", "GitHub'daki sürüm LarpCord'un anahtarıyla imzalı değil, bu yüzden hiçbir şey kurulmadı.", "Выпуск на GitHub не подписан ключом LarpCord, поэтому ничего не установлено.", "La versión de GitHub no está firmada con la clave de LarpCord, así que no se instaló nada.", "La version sur GitHub n'est pas signée avec la clé d'LarpCord, rien n'a été installé.");
             Add("desktop.err.badDownload", "The download doesn't match the signed release, so nothing was installed. Try again.", "İndirilen dosya imzalı sürümle eşleşmiyor, bu yüzden hiçbir şey kurulmadı. Tekrar dene.", "Загруженный файл не совпадает с подписанным выпуском, поэтому ничего не установлено. Повторите.", "La descarga no coincide con la versión firmada, así que no se instaló nada. Reintenta.", "Le téléchargement ne correspond pas à la version signée, rien n'a été installé. Réessayez.");
             Add("desktop.err.failed", "Something went wrong: {0}", "Bir sorun çıktı: {0}", "Что-то пошло не так: {0}", "Algo salió mal: {0}", "Un problème est survenu : {0}");

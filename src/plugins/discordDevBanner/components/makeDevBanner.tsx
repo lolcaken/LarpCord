@@ -15,7 +15,7 @@ import { ChromiumIcon, ClientIcon, DevBannerIcon, DiscordIcon, ElectronIcon, Lar
 function getPlatformLabel() {
     if (IS_DEV) return "Dev";
     if (IS_WEB) return "Web";
-    if (IS_LARPCORD_DESKTOP) return "Endcord Desktop";
+    if (IS_LARPCORD_DESKTOP) return "LarpCord Desktop";
     if (IS_STANDALONE) return "Standalone";
     return "Desktop";
 }

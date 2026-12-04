@@ -16,7 +16,7 @@ const ownButtons = !navigator.userAgent.includes("Macintosh");
 
 export default definePlugin({
     name: "DesktopWindow",
-    description: "Discord's own title bar, window buttons and back/forward in Endcord Desktop",
+    description: "Discord's own title bar, window buttons and back/forward in LarpCord Desktop",
     authors: [Devs.rootpoi],
     required: true,
 

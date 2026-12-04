@@ -11,7 +11,6 @@ import { isPluginEnabled, plugins } from "@api/PluginManager";
 import { BadgeDateFormat, useSettings } from "@api/Settings";
 import { boop, floatHearts, tapVersion } from "@components/delight";
 import { FormSwitch } from "@components/FormSwitch";
-import { Heart } from "@components/Heart";
 import { GithubIcon } from "@components/Icons";
 import { CodeIcon, FolderPixelIcon, LarpCordMark, LarpCordWordmark, ListIcon, RestartPixelIcon } from "@components/LarpCordIcons";
 import { HEART_PALETTE, HEART_ROWS, PANDA_PALETTE, PANDA_ROWS, PixelArt, SpecialCard } from "@components/settings/SpecialCard";
@@ -277,7 +276,7 @@ function DesktopApp() {
     };
 
     return (
-        <Group title="Endcord Desktop">
+        <Group title="LarpCord Desktop">
             <Row title={t("App icon")} description={t("On the taskbar, in the tray and on the shortcuts. The app's file keeps the LarpCord logo.")} wide>
                 <Select
                     options={[{ label: t("LarpCord logo"), value: "larpcord" }, { label: t("Discord logo"), value: "discord" }]}
@@ -328,7 +327,7 @@ function Advanced() {
     );
 }
 
-/** Contributor and donate cards at the top of the tab */
+/** Contributor and support cards at the top of the tab */
 function Cards() {
     const { t } = useI18n();
     const user = UserStore?.getCurrentUser();
@@ -353,19 +352,13 @@ function Cards() {
                 accent="honey"
                 title={t("Support LarpCord")}
                 subtitle={t("Free and open source, always")}
-                description={t("LarpCord is built in our spare time. If it makes Discord better for you, a donation helps us keep testing, translating and shipping new features.")}
+                description={t("LarpCord is free and open source. If it makes Discord better for you, starring the repository on GitHub helps support the project.")}
                 art={<span className="ec-card-heart" onClick={event => floatHearts(event.currentTarget)}><PixelArt rows={HEART_ROWS} palette={HEART_PALETTE} pixel={7} /></span>}
                 actions={
-                    <>
-                        <button className="ec-card-button ec-card-button-primary" onClick={() => LarpCordNative.native.openExternal(REPO_URL)}>
-                            <Heart />
-                            {t("Donate")}
-                        </button>
-                        <button className="ec-card-button ec-card-button-secondary" onClick={() => LarpCordNative.native.openExternal(REPO_URL)}>
-                            <GithubIcon />
-                            {t("Star on GitHub")}
-                        </button>
-                    </>
+                    <button className="ec-card-button ec-card-button-primary" onClick={() => LarpCordNative.native.openExternal(REPO_URL)}>
+                        <GithubIcon />
+                        {t("Star on GitHub")}
+                    </button>
                 }
             />
         </>

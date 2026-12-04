@@ -307,7 +307,7 @@ namespace LarpCordInstaller.Core
             {
                 if (key == null) return;
                 string setup = Path.Combine(InstallDir, SetupName);
-                key.SetValue("DisplayName", "Endcord Desktop");
+                key.SetValue("DisplayName", "LarpCord Desktop");
                 key.SetValue("DisplayVersion", version ?? "");
                 key.SetValue("Publisher", "LarpCord");
                 key.SetValue("DisplayIcon", Exe + ",0");

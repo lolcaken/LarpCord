@@ -148,10 +148,10 @@ function ExcludedPluginsList({ search }: { search: string; }) {
         : [];
 
     const ExcludedReasons: Record<"web" | "discordDesktop" | "larpcordDesktop" | "desktop" | "dev", string> = {
-        desktop: t("Discord Desktop app or Endcord Desktop"),
+        desktop: t("Discord Desktop app or LarpCord Desktop"),
         discordDesktop: t("Discord Desktop app"),
-        larpcordDesktop: t("Endcord Desktop app"),
-        web: t("Endcord Desktop app and the Web version of Discord"),
+        larpcordDesktop: t("LarpCord Desktop app"),
+        web: t("LarpCord Desktop app and the Web version of Discord"),
         dev: t("Developer version of LarpCord")
     };
 
