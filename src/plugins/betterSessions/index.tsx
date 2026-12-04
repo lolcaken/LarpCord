@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -166,7 +166,7 @@ export default definePlugin({
     flux: {
         USER_SETTINGS_ACCOUNT_RESET_AND_CLOSE_FORM() {
             // Discord keeps this store in the code of its settings, which loads only when they're opened, so it's looked
-            // up now that they're closing rather than when Endcord starts
+            // up now that they're closing rather than when LarpCord starts
             const AuthSessionsStore = findStore("AuthSessionsStore");
             if (!AuthSessionsStore) return;
             const lastFetchedHashes: string[] = AuthSessionsStore.getSessions().map((session: SessionInfo["session"]) => session.id_hash);

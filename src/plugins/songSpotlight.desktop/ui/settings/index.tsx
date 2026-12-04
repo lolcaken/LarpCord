@@ -1,15 +1,15 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { BaseText } from "@components/BaseText";
 import { Button } from "@components/Button";
-import { EndcordModal } from "@components/EndcordModal";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Flex } from "@components/Flex";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { apiConstants, deleteData, getData, saveData } from "@plugins/songSpotlight.desktop/lib/api";
 import { presentOAuth2Modal } from "@plugins/songSpotlight.desktop/lib/oauth2";
 import { useAuthorizationStore } from "@plugins/songSpotlight.desktop/lib/stores/AuthorizationStore";
@@ -225,11 +225,11 @@ export default function Settings({ templateData }: SettingsProps) {
 export function SettingsModal({ modalProps, ...props }: SettingsProps & { modalProps: RenderModalProps; }) {
     return (
         <ErrorBoundary>
-            <EndcordModal {...modalProps} size="lg" title={t("Song Spotlight")}>
+            <LarpCordModal {...modalProps} size="lg" title={t("Song Spotlight")}>
                 <div style={{ marginBottom: "20px" }}>
                     <Settings {...props} />
                 </div>
-            </EndcordModal>
+            </LarpCordModal>
         </ErrorBoundary>
     );
 }

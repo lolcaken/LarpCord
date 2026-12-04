@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -8,10 +8,10 @@ import { generateId } from "@api/Commands";
 import { Settings } from "@api/Settings";
 import { Button } from "@components/Button";
 import { Card } from "@components/Card";
-import { EndcordModal } from "@components/EndcordModal";
 import { HeadingPrimary } from "@components/Heading";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { Paragraph } from "@components/Paragraph";
-import { User } from "@endcord/discord-types";
+import { User } from "@larpcord/discord-types";
 import type { Theme, ThemeLikeProps } from "@plugins/themeLibrary/types";
 import { useI18n } from "@utils/i18n";
 import { proxyLazy } from "@utils/lazy";
@@ -67,7 +67,7 @@ export const ThemeCard: React.FC<ThemeCardProps> = ({ theme, themeLinks, likedTh
 
         if (requiresThemeAttributes && !Settings.plugins.ThemeAttributes.enabled) {
             openModal(modalProps => (
-                <EndcordModal
+                <LarpCordModal
                     {...modalProps}
                     size="sm"
                     title={t("Hold on!")}
@@ -92,7 +92,7 @@ export const ThemeCard: React.FC<ThemeCardProps> = ({ theme, themeLinks, likedTh
                         <p>{t("This theme requires the ThemeAttributes plugin to work properly!")}</p>
                         <p>{t("Do you want to enable it?")}</p>
                     </Paragraph>
-                </EndcordModal>
+                </LarpCordModal>
             ));
         } else {
             handleAddRemoveTheme();
@@ -105,9 +105,9 @@ export const ThemeCard: React.FC<ThemeCardProps> = ({ theme, themeLinks, likedTh
         const source = metadata.match(/@source\s+(.+)/)?.[1] || "";
 
         if (source) {
-            EndcordNative.native.openExternal(source);
+            LarpCordNative.native.openExternal(source);
         } else {
-            EndcordNative.native.openExternal(`${apiUrl}/${theme.id}`);
+            LarpCordNative.native.openExternal(`${apiUrl}/${theme.id}`);
         }
     };
 

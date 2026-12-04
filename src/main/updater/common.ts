@@ -1,22 +1,25 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-export const ENDCORD_FILES = [
+export const LARPCORD_FILES = [
     IS_DISCORD_DESKTOP ? "patcher.js" : "endcordDesktopMain.js",
     IS_DISCORD_DESKTOP ? "preload.js" : "endcordDesktopPreload.js",
     IS_DISCORD_DESKTOP ? "renderer.js" : "endcordDesktopRenderer.js",
     IS_DISCORD_DESKTOP ? "renderer.css" : "endcordDesktopRenderer.css",
-    // Endcord Desktop's own two files update with Endcord (desktop/src)
+    // Endcord Desktop's own two files update with LarpCord (desktop/src)
     ...(IS_DISCORD_DESKTOP ? [] : ["main.js", "preload.js"]),
 ];
 
-/** The release manifest this build reads: Endcord Desktop has its own, signed the same way, in its own repository */
+/**
+ * The release manifest this build reads. Endcord Desktop is upstream's own app and keeps its own signed manifest in its
+ * own repository; a fork that republishes the desktop build points this elsewhere with LARPCORD_DESKTOP_MANIFEST_URL
+ */
 export const MANIFEST_URL = IS_DISCORD_DESKTOP
-    ? "https://raw.githubusercontent.com/Endcord/Endcord/main/version.json"
-    : "https://raw.githubusercontent.com/Endcord/EndcordDesktop/main/version.json";
+    ? "https://raw.githubusercontent.com/lolcaken/LarpCord/main/version.json"
+    : process.env.LARPCORD_DESKTOP_MANIFEST_URL ?? "https://raw.githubusercontent.com/Endcord/EndcordDesktop/main/version.json";
 
 /** What the updater has actually checked, for the settings page. Nothing here is assumed */
 export interface UpdateTrust {

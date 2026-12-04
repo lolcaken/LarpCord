@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { Message } from "@endcord/discord-types";
+import { Message } from "@larpcord/discord-types";
 import { t } from "@utils/i18n";
 import { Parser, useEffect, useState } from "@webpack/common";
 
@@ -32,7 +32,7 @@ export function TranslationAccessory({ message }: { message: Message; }) {
 
     useEffect(() => {
         // Ignore MessageLinkEmbeds messages
-        if ((message as any).endcordEmbeddedBy) return;
+        if ((message as any).larpcordEmbeddedBy) return;
 
         TranslationSetters.set(message.id, setTranslation);
 

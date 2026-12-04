@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -42,7 +42,7 @@ function patchLatest() {
 
         if (!existsSync(origAsar) || statSync(origAsar).isDirectory()) return;
 
-        console.info("[Endcord] Detected Host Update. Repatching...");
+        console.info("[LarpCord] Detected Host Update. Repatching...");
 
         renameSync(origAsar, backupAsar);
         if (existsSync(appDir)) {
@@ -56,7 +56,7 @@ function patchLatest() {
         }));
         writeFileSync(join(appDir, "index.js"), `require(${JSON.stringify(join(__dirname, "patcher.js"))});`);
     } catch (err) {
-        console.error("[Endcord] Failed to repatch latest host update", err);
+        console.error("[LarpCord] Failed to repatch latest host update", err);
     }
 }
 

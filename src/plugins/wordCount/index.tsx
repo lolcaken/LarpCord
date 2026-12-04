@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -10,9 +10,33 @@ import { t } from "@utils/i18n";
 import definePlugin from "@utils/types";
 import { Text } from "@webpack/common";
 
+/** Whitespace as JS defines it, checked per character: no array of split pieces for every message rendered */
+function isWhitespace(code: number) {
+    return code === 32 || (code >= 9 && code <= 13) || code === 0xA0 || code === 0x1680
+        || (code >= 0x2000 && code <= 0x200A) || code === 0x2028 || code === 0x2029
+        || code === 0x202F || code === 0x205F || code === 0x3000 || code === 0xFEFF;
+}
+
+/** The same count `split(/\\s+/).filter(Boolean)` gives, without allocating the pieces */
+function countWords(text: string) {
+    let words = 0;
+    let inWord = false;
+
+    for (let i = 0; i < text.length; i++) {
+        if (isWhitespace(text.charCodeAt(i))) {
+            inWord = false;
+        } else if (!inWord) {
+            inWord = true;
+            words++;
+        }
+    }
+
+    return words;
+}
+
 function WordCount({ messageContent }: { messageContent: string; }) {
-    const words = messageContent.split(/\s+/).filter((word: string) => word.length > 0);
-    if (words.length <= 5) return null;
+    const words = countWords(messageContent);
+    if (words <= 5) return null;
     const characters = messageContent.length;
 
     return (
@@ -21,7 +45,7 @@ function WordCount({ messageContent }: { messageContent: string; }) {
                 variant="text-xs/normal"
                 style={{ color: "var(--text-muted)" }}
             >
-                {words.length}{" "}{t("words,")}{" "}{characters} characters
+                {words}{" "}{t("words,")}{" "}{characters} characters
             </Text>
         </div>
     );

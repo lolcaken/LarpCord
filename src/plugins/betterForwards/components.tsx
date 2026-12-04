@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -7,7 +7,7 @@
 import { BaseText } from "@components/BaseText";
 import { Flex } from "@components/Flex";
 import { AtIcon, DiscordIconSizes, RightArrow, TextIcon } from "@components/Icons";
-import { BasicGuild, Channel, Guild, GuildProfile, Message, MessageAttachment } from "@endcord/discord-types";
+import { BasicGuild, Channel, Guild, GuildProfile, Message, MessageAttachment } from "@larpcord/discord-types";
 import { iconsModule } from "@plugins/_core/concatenatedModules";
 import { getGuildAcronym, getIntlMessage } from "@utils/discord";
 import { t } from "@utils/i18n";

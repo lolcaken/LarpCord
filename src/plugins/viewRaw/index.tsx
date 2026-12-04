@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -9,11 +9,11 @@ import "./style.css";
 import { findGroupChildrenByChildId, NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { definePluginSettings } from "@api/Settings";
 import { CodeBlock } from "@components/CodeBlock";
-import { EndcordModal } from "@components/EndcordModal";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { HeadingSecondary } from "@components/Heading";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { Margins } from "@components/margins";
-import { Message } from "@endcord/discord-types";
+import { Message } from "@larpcord/discord-types";
 import { Devs } from "@utils/constants";
 import { copyWithToast, getCurrentGuild, getIntlMessage } from "@utils/discord";
 import { isTruthy } from "@utils/guards";
@@ -65,7 +65,7 @@ function cleanMessage(msg: Message) {
 function openViewRawModal(json: string, type: string, msgContent?: string) {
     openModal(props => (
         <ErrorBoundary>
-            <EndcordModal
+            <LarpCordModal
                 {...props}
                 title={`Raw ${type} Data`}
                 size="xl"
@@ -90,7 +90,7 @@ function openViewRawModal(json: string, type: string, msgContent?: string) {
                     </>
                 )}
                 <CodeBlock className="vc-viewRaw-codeBlock" content={json} lang="json" />
-            </EndcordModal>
+            </LarpCordModal>
         </ErrorBoundary >
     ));
 }

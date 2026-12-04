@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import type { RenderModalProps } from "@endcord/discord-types";
+import type { RenderModalProps } from "@larpcord/discord-types";
 import { filters, mapMangledModuleLazy } from "@webpack";
 import { closeAllModals, closeModal, openMediaModal, openModal, openModalLazy } from "@webpack/common";
 import type { ComponentType } from "react";

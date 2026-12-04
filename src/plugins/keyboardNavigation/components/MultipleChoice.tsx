@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import "./style.css";
 
-import { EndcordModal } from "@components/EndcordModal";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { ButtonAction } from "@plugins/keyboardNavigation/commands";
 import { classNameFactory } from "@utils/css";
 import { t } from "@utils/i18n";
@@ -101,7 +101,7 @@ export function MultipleChoice({ modalProps, onSelect, choices }: MultipleChoice
     }, [queryEh]);
 
     return (
-        <EndcordModal {...modalProps} size="md" title={t("Multiple Choice")}>
+        <LarpCordModal {...modalProps} size="md" title={t("Multiple Choice")}>
             <div className={cl("root")} onKeyDown={handleKeyDown} onWheel={handleWheel}>
                 <TextInput
                     value={queryEh}
@@ -124,7 +124,7 @@ export function MultipleChoice({ modalProps, onSelect, choices }: MultipleChoice
                     ))}
                 </div>
             </div>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

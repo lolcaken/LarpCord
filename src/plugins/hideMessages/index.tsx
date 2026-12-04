@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -11,7 +11,7 @@ import { isPluginEnabled } from "@api/PluginManager";
 import { definePluginSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { EyeIcon } from "@components/Icons";
-import { Channel, Message } from "@endcord/discord-types";
+import { Channel, Message } from "@larpcord/discord-types";
 import pinDms from "@plugins/pinDms";
 import { isPinned } from "@plugins/pinDms/data";
 import { Devs } from "@utils/constants";

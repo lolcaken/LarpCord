@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -332,7 +332,7 @@ export default definePlugin({
         {
             find: '"UserProfilePopout");',
             replacement: {
-                match: /userId:\i\.id,guild:\i\}\)(?=(?:,Endcord\.Plugins\.plugins\[[^\]]+\]\.\w+\(arguments\[0\]\))*])/,
+                match: /userId:\i\.id,guild:\i\}\)(?=(?:,LarpCord\.Plugins\.plugins\[[^\]]+\]\.\w+\(arguments\[0\]\))*])/,
                 replace: "$&,$self.profilePopoutComponent(arguments[0])"
             }
         }

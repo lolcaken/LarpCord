@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -48,7 +48,7 @@ function getGlobalBadges(userId: string): ProfileBadge[] {
                 era: mod,
                 label: t("Global Badge"),
                 text: t("GlobalBadges collects the badges other client mods give out. This one comes from {mod}.", { mod }),
-                notice: t("Only people who use Endcord with GlobalBadges can see this badge."),
+                notice: t("Only people who use LarpCord with GlobalBadges can see this badge."),
                 action: badges.length > 1
                     ? {
                         text: t("See all {count}", { count: badges.length }),

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-namespace EndcordInstaller.Core
+namespace LarpCordInstaller.Core
 {
     /// <summary>Settings on disk that belong to another client.</summary>
     public sealed class SettingsSource
@@ -57,7 +57,7 @@ namespace EndcordInstaller.Core
     {
         public List<DiscordInstall> Installs { get; set; }
         public List<DetectedClient> Clients { get; set; }
-        public bool EndcordHasSettings { get; set; }
+        public bool LarpCordHasSettings { get; set; }
 
         public DetectionResult()
         {
@@ -65,9 +65,9 @@ namespace EndcordInstaller.Core
             Clients = new List<DetectedClient>();
         }
 
-        public bool EndcordInstalled
+        public bool LarpCordInstalled
         {
-            get { foreach (var i in Installs) if (i.HasEndcord) return true; return false; }
+            get { foreach (var i in Installs) if (i.HasLarpCord) return true; return false; }
         }
 
         public List<DetectedClient> MigrationSources
@@ -150,7 +150,7 @@ namespace EndcordInstaller.Core
             DetectedClient unknown;
             if (byId.TryGetValue(ModCatalog.Unknown.Id, out unknown)) result.Clients.Add(unknown);
 
-            result.EndcordHasSettings = File.Exists(paths.SettingsFile);
+            result.LarpCordHasSettings = File.Exists(paths.SettingsFile);
             return result;
         }
 
@@ -216,7 +216,7 @@ namespace EndcordInstaller.Core
         }
     }
 
-    /// <summary>Installer preferences persisted in %APPDATA%\Endcord\installer\prefs.ini.</summary>
+    /// <summary>Installer preferences persisted in %APPDATA%\LarpCord\installer\prefs.ini.</summary>
     public sealed class Prefs
     {
         readonly string _file;

@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { Command } from "@endcord/discord-types";
-export { ApplicationCommandInputType, ApplicationCommandOptionType, ApplicationCommandType } from "@endcord/discord-types/enums";
+import { Command } from "@larpcord/discord-types";
+export { ApplicationCommandInputType, ApplicationCommandOptionType, ApplicationCommandType } from "@larpcord/discord-types/enums";
 
-export interface EndcordCommand extends Command {
-    isEndcordCommand?: boolean;
+export interface LarpCordCommand extends Command {
+    isLarpCordCommand?: boolean;
 }

@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { definePluginSettings } from "@api/Settings";
-import { Message } from "@endcord/discord-types";
+import { Message } from "@larpcord/discord-types";
 import { Devs } from "@utils/constants";
 import definePlugin, { OptionType } from "@utils/types";
 import { RelationshipStore, SelectedChannelStore } from "@webpack/common";
@@ -65,7 +65,7 @@ export default definePlugin({
             if (Date.now() - lastOpened < COOLDOWN_MS) return;
 
             lastOpened = Date.now();
-            EndcordNative.native.openExternal(settings.store.url);
+            LarpCordNative.native.openExternal(settings.store.url);
         }
     }
 });

@@ -1,14 +1,14 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { isPluginEnabled } from "@api/PluginManager";
 import { Settings, useSettings } from "@api/Settings";
-import { CodeIcon, FolderPixelIcon, RestartPixelIcon } from "@components/EndcordIcons";
 import { Flex } from "@components/Flex";
 import { PencilIcon, PlusIcon } from "@components/Icons";
+import { CodeIcon, FolderPixelIcon, RestartPixelIcon } from "@components/LarpCordIcons";
 import { Link } from "@components/Link";
 import { Paragraph } from "@components/Paragraph";
 import { QuickAction, QuickActionCard } from "@components/settings/QuickAction";
@@ -58,7 +58,7 @@ async function onFileUpload(e: SyntheticEvent<HTMLInputElement>) {
         return new Promise<void>((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = () => {
-                EndcordNative.themes.uploadTheme(name, reader.result as string)
+                LarpCordNative.themes.uploadTheme(name, reader.result as string)
                     .then(resolve)
                     .catch(reject);
             };
@@ -82,7 +82,7 @@ export function LocalThemesTab() {
     }, []);
 
     async function refreshLocalThemes() {
-        const themes = await EndcordNative.themes.getThemesList();
+        const themes = await LarpCordNative.themes.getThemesList();
         setUserThemes(themes);
     }
 
@@ -113,7 +113,7 @@ export function LocalThemesTab() {
                             ) : (
                                 <QuickAction
                                     text={t("Open Themes Folder")}
-                                    action={() => EndcordNative.themes.openFolder()}
+                                    action={() => LarpCordNative.themes.openFolder()}
                                     Icon={FolderPixelIcon}
                                 />
                             )}
@@ -124,7 +124,7 @@ export function LocalThemesTab() {
                         />
                         <QuickAction
                             text={t("Edit QuickCSS")}
-                            action={() => EndcordNative.quickCss.openEditor()}
+                            action={() => LarpCordNative.quickCss.openEditor()}
                             Icon={CodeIcon}
                         />
 
@@ -150,7 +150,7 @@ export function LocalThemesTab() {
                             onChange={enabled => onLocalThemeChange(theme.fileName, enabled)}
                             onDelete={async () => {
                                 onLocalThemeChange(theme.fileName, false);
-                                await EndcordNative.themes.deleteTheme(theme.fileName);
+                                await LarpCordNative.themes.deleteTheme(theme.fileName);
                                 refreshLocalThemes();
                             }}
                             theme={theme}

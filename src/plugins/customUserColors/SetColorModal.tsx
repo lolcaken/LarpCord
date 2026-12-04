@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { set } from "@api/DataStore";
-import { EndcordModal } from "@components/EndcordModal";
 import { HeadingSecondary } from "@components/Heading";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { classNameFactory } from "@utils/css";
 import { t } from "@utils/i18n";
 import { Margins } from "@utils/margins";
@@ -46,7 +46,7 @@ export function SetColorModal({ id, modalProps }: { id: string, modalProps: Rend
     }
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...modalProps}
             size="sm"
             title={t("Custom Color")}
@@ -74,6 +74,6 @@ export function SetColorModal({ id, modalProps }: { id: string, modalProps: Rend
                     />
                 </section>
             </div>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }

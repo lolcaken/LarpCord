@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { ProfilePreset } from "@endcord/discord-types";
+import { ProfilePreset } from "@larpcord/discord-types";
 import { deletePreset, movePreset, renamePreset, updatePresetField } from "@plugins/profileSets/utils/actions";
 import { getCurrentProfile } from "@plugins/profileSets/utils/profile";
 import { PresetSection, type ProfilePresetEx } from "@plugins/profileSets/utils/storage";

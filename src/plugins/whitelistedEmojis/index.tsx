@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -9,7 +9,7 @@ import "./style.css";
 import { addContextMenuPatch, NavContextMenuPatchCallback, removeContextMenuPatch } from "@api/ContextMenu";
 import { DataStore } from "@api/index";
 import { definePluginSettings } from "@api/Settings";
-import { CustomEmoji, UnicodeEmoji } from "@endcord/discord-types";
+import { CustomEmoji, UnicodeEmoji } from "@larpcord/discord-types";
 import { Devs } from "@utils/constants";
 import { t } from "@utils/i18n";
 import definePlugin, { OptionType } from "@utils/types";
@@ -285,7 +285,7 @@ const exportEmojis = async () => {
     const emojis = await getAllowedList();
     const json = JSON.stringify({ emojis }, null, 4);
 
-    if (IS_WEB || IS_ENDCORD_DESKTOP) {
+    if (IS_WEB || IS_LARPCORD_DESKTOP) {
         saveFile(new File([json], fileName, { type: "application/json" }));
     } else {
         DiscordNative.fileManager.saveWithDialog(new TextEncoder().encode(json), fileName);
@@ -297,7 +297,7 @@ const exportEmojis = async () => {
 const uploadEmojis = async () => {
     let data: string;
 
-    if (IS_WEB || IS_ENDCORD_DESKTOP) {
+    if (IS_WEB || IS_LARPCORD_DESKTOP) {
         const file = await chooseFile("application/json");
         if (!file) return;
         data = await file.text();

@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 nin0
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -79,7 +79,7 @@ function UserPluginsTab() {
     return (
         <STab
             // @ts-ignore
-            title={`UserPlugins${pluginsLoaded ? ` (${plugins.length}, ${plugins.filter(p => Endcord.Settings.plugins[p.name].enabled).length} enabled)` : ""}`}
+            title={`UserPlugins${pluginsLoaded ? ` (${plugins.length}, ${plugins.filter(p => LarpCord.Settings.plugins[p.name].enabled).length} enabled)` : ""}`}
         >
             <div className={cl("update-check-container")}>
                 {isObjectEmpty(pluginsWithUpdates) ? (
@@ -200,7 +200,7 @@ function UserPluginsTab() {
                             })
                             .map(plugin => {
 
-                                const pl = Endcord.Plugins.plugins[
+                                const pl = LarpCord.Plugins.plugins[
                                     plugin.name
                                 ];
                                 return <AddonCard
@@ -234,7 +234,7 @@ function UserPluginsTab() {
                                         <DeleteIcon />
                                     </button>}
                                     setEnabled={t => {
-                                        Endcord.Settings.plugins[pl.name].enabled = t;
+                                        LarpCord.Settings.plugins[pl.name].enabled = t;
                                         if (pluginRequiresRestart(pl)) {
                                             Toasts.show({
                                                 id: Toasts.genId(),
@@ -310,7 +310,7 @@ function UserPluginsTab() {
                                                 size="small"
                                                 disabled={plugin.remote === ""}
                                                 onClick={() =>
-                                                    EndcordNative.native.openExternal(
+                                                    LarpCordNative.native.openExternal(
                                                         plugin.remote,
                                                     )
                                                 }

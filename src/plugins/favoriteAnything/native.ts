@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { MessageAttachment } from "@endcord/discord-types";
+import { MessageAttachment } from "@larpcord/discord-types";
 import { DISCORD_CDN_HOSTS, parseAllowedUrl, readBody } from "@main/utils/http";
 
 const MAX_ATTACHMENT_BYTES = 512 * 1024 * 1024;

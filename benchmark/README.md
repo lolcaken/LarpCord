@@ -1,18 +1,18 @@
-# Endcord performance benchmark
+# LarpCord performance benchmark
 
 How much does a client mod cost you? This folder holds a reproducible, head-to-head measurement of
-**Endcord**, **Vencord** and **Equicord** against **unmodified Discord**, on the same machine and
+**LarpCord**, **Vencord** and **Equicord** against **unmodified Discord**, on the same machine and
 the same Discord build.
 
 ## Results
 
-Endcord ships **500 plugins** in five languages, nearly three times as many as Vencord (178) and more
+LarpCord ships **500 plugins** in five languages, nearly three times as many as Vencord (178) and more
 than Equicord (381). Every count is the full list a mod registers, including the internal API plugins
 it uses to build its other plugins. With all of that on board it runs in **the same memory as
 Vencord** (within 2%, inside the run-to-run noise), uses **less memory than Equicord** on every
 measure, and has the **lowest idle CPU** of the three mods.
 
-| Metric | Endcord | Vencord | Equicord | Vanilla Discord |
+| Metric | LarpCord | Vencord | Equicord | Vanilla Discord |
 |---|---:|---:|---:|---:|
 | Plugins shipped | **500** | 178 | 381 | – |
 | Total RAM (MB) | 698 | **687** | 727 | 672 |
@@ -36,13 +36,13 @@ Medians of 6 cold launches per variant; bold marks the best mod in each row. Eve
 
 ### Reading the numbers
 
-- **Memory:** Endcord adds about 26 MB over vanilla Discord, Vencord about 15 MB and Equicord about
-  55 MB. The spread between single runs of the same variant is larger than the gap between Endcord
-  and Vencord (Endcord ranged from 631 to 727 MB, Vencord from 633 to 708 MB).
+- **Memory:** LarpCord adds about 26 MB over vanilla Discord, Vencord about 15 MB and Equicord about
+  55 MB. The spread between single runs of the same variant is larger than the gap between LarpCord
+  and Vencord (LarpCord ranged from 631 to 727 MB, Vencord from 633 to 708 MB).
 - **Idle CPU:** all three mods are within a few tenths of a percent of each other. Most idle work
   comes from Discord itself (animated name styles, activity cards), not from the mods.
-- **Startup:** Endcord's renderer bundle is 5.1 MB, against 3.1 MB for Equicord and 0.7 MB for
-  Vencord: 500 plugins and five full translations are code that has to be read. That costs Endcord
+- **Startup:** LarpCord's renderer bundle is 5.1 MB, against 3.1 MB for Equicord and 0.7 MB for
+  Vencord: 500 plugins and five full translations are code that has to be read. That costs LarpCord
   roughly 0.3 s of launch time against Vencord. Plugins are only evaluated when they are turned on,
   so the bundle size does not grow memory at the same rate. (This describes the 23 October build.
   Since 4.1.0 the plugin code sits after the core script in `renderer.js`, and only the core, about
@@ -63,7 +63,7 @@ Medians of 6 cold launches per variant; bold marks the best mod in each row. Eve
 | Runner | Node.js 22.14.0 |
 | Date | 23 October 2026 |
 
-Bundle sizes as installed: Endcord `renderer.js` 5,112 KB, Equicord 3,061 KB, Vencord 693 KB. Full
+Bundle sizes as installed: LarpCord `renderer.js` 5,112 KB, Equicord 3,061 KB, Vencord 693 KB. Full
 details, including file hashes, are in [`results/system.json`](results/system.json).
 
 ## Method
@@ -112,7 +112,7 @@ node benchmark/summarize.mjs
 
 Close Discord first and leave the PC alone while it runs, about 2 minutes per launch. The original
 loader and every mod's settings are restored when the script finishes, also when it fails. Pass
-`--mods endcord,vanilla` to compare a subset.
+`--mods larpcord,vanilla` to compare a subset.
 
 ## Caveats
 
@@ -132,7 +132,7 @@ node benchmark/run-benchmark.mjs --mods desktop --rounds 6 --duration 120 --desk
 node benchmark/summarize.mjs benchmark/results-desktop
 ```
 
-The profile is an `ENDCORD_DESKTOP_DATA_DIR` that you sign in to once and start a few times, so the
+The profile is an `LARPCORD_DESKTOP_DATA_DIR` that you sign in to once and start a few times, so the
 runs see the app as on any day after the first. Leave its window maximized on the Friends page. The
 script only starts, counts and stops the processes of that app folder, and leaves Discord and every
 mod's settings alone. The runs of 15 November 2026 are in [`results-desktop/`](results-desktop), and

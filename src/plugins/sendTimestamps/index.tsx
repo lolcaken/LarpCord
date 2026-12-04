@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -8,8 +8,8 @@ import "./styles.css";
 
 import { ChatBarButton, ChatBarButtonFactory } from "@api/ChatButtons";
 import { definePluginSettings } from "@api/Settings";
-import { EndcordModal } from "@components/EndcordModal";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { getTheme, insertTextIntoChatInputBox, Theme } from "@utils/discord";
@@ -56,7 +56,7 @@ function PickerModal(props: RenderModalProps) {
     }, [time, format]);
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...props}
             title={t("Timestamp Picker")}
             actions={[{
@@ -103,7 +103,7 @@ function PickerModal(props: RenderModalProps) {
             <Forms.FormText className={cl("preview-text")}>
                 {rendered} ({formatted})
             </Forms.FormText>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

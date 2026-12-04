@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -22,7 +22,7 @@ function BackupAndRestoreTab() {
         <SettingsTab>
             <Flex flexDirection="column" gap="0.5em">
                 <Text variant="text-md/normal" className={Margins.bottom8}>
-                    {t("You can import and export your Endcord settings as a JSON file. This allows you to easily transfer your settings to another device, or recover your settings after reinstalling Endcord or Discord.")}
+                    {t("You can import and export your LarpCord settings as a JSON file. This allows you to easily transfer your settings to another device, or recover your settings after reinstalling LarpCord or Discord.")}
                 </Text>
 
                 <Heading tag="h4">{t("Settings Export contains:")}</Heading>

@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordModal } from "@components/EndcordModal";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { t } from "@utils/i18n";
 import { React } from "@webpack/common";
 
@@ -39,7 +39,7 @@ async function closeModal(closeFunc: () => void, save?: boolean) {
 
 export default function RemixModal({ modalProps, close, url }: Props) {
     return (
-        <EndcordModal
+        <LarpCordModal
             {...modalProps}
             size="lg"
             title={t("Remix")}
@@ -60,6 +60,6 @@ export default function RemixModal({ modalProps, close, url }: Props) {
             ]}
         >
             <Editor url={url} />
-        </EndcordModal>
+        </LarpCordModal>
     );
 }

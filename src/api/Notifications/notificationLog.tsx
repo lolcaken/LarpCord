@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import * as DataStore from "@api/DataStore";
 import { Settings } from "@api/Settings";
-import { openNotificationSettingsModal } from "@components/settings/tabs/endcord/NotificationSettings";
-import { RenderModalProps } from "@endcord/discord-types";
+import { openNotificationSettingsModal } from "@components/settings/tabs/larpcord/NotificationSettings";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { classNameFactory } from "@utils/css";
 import { useI18n } from "@utils/i18n";
 import { useAwaiter } from "@utils/react";
@@ -54,7 +54,8 @@ export async function persistNotification(notification: NotificationData) {
             id: nanoid()
         });
 
-        if (log.length > limit && limit !== 200)
+        // The cap applies to every limit, including the default 200: a log past it was unbounded before
+        if (log.length > limit)
             log.length = limit;
 
         return log;

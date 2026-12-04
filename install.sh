@@ -1,21 +1,21 @@
 #!/bin/sh
-# Endcord installer for macOS and Linux.
+# LarpCord installer for macOS and Linux.
 #
-#   sh -c "$(curl -fsSL https://endcord.com/install.sh)"
+#   sh -c "$(curl -fsSL https://raw.githubusercontent.com/lolcaken/LarpCord/main/install.sh)"
 #
 # Options (all optional; without them you get a menu):
 #   --install | --repair | --uninstall   choose the action
 #   --all                                 use every Discord install found, no prompt
-#   --local DIR                           install the Endcord files in DIR instead of downloading them
+#   --local DIR                           install the LarpCord files in DIR instead of downloading them
 #   --allow-unsigned                      without openssl the release signature can't be checked; this trusts the checksums alone
 #
-# Endcord's files go to ~/Library/Application Support/Endcord/dist (macOS) or ~/.config/Endcord/dist (Linux).
+# LarpCord's files go to ~/Library/Application Support/LarpCord/dist (macOS) or ~/.config/LarpCord/dist (Linux).
 # Each Discord install gets a small loader in its resources folder; Discord's own app.asar is kept as _app.asar.
 
 set -eu
 
-VERSION_URL="${ENDCORD_VERSION_URL:-https://raw.githubusercontent.com/Endcord/Endcord/main/version.json}"
-SITE_VERSION_URL="${ENDCORD_SITE_VERSION_URL:-https://endcord.com/version.json}"
+VERSION_URL="${LARPCORD_VERSION_URL:-https://raw.githubusercontent.com/lolcaken/LarpCord/main/version.json}"
+SITE_VERSION_URL="${LARPCORD_SITE_VERSION_URL:-https://raw.githubusercontent.com/lolcaken/LarpCord/main/version.json}"
 FILES="patcher.js preload.js renderer.js renderer.css"
 # Discord's real app.asar is several MB; anything smaller is another mod's loader stub
 ORIGINAL_ASAR_MIN_SIZE=100000
@@ -23,7 +23,7 @@ ORIGINAL_ASAR_MIN_SIZE=100000
 ACTION=""
 PICK=""
 LOCAL_DIR=""
-ALLOW_UNSIGNED="${ENDCORD_ALLOW_UNSIGNED:-}"
+ALLOW_UNSIGNED="${LARPCORD_ALLOW_UNSIGNED:-}"
 while [ $# -gt 0 ]; do
     case "$1" in
         --install) ACTION=install ;;
@@ -52,11 +52,11 @@ ask() {
 
 OS=$(uname -s)
 case "$OS" in
-    Darwin) ENDCORD_DIR="$HOME/Library/Application Support/Endcord" ;;
-    Linux) ENDCORD_DIR="$HOME/.config/Endcord" ;;
-    *) fail "Endcord's installer supports macOS and Linux. On Windows, use EndcordInstaller.exe from https://endcord.com/download" ;;
+    Darwin) LARPCORD_DIR="$HOME/Library/Application Support/LarpCord" ;;
+    Linux) LARPCORD_DIR="$HOME/.config/LarpCord" ;;
+    *) fail "LarpCord's installer supports macOS and Linux. On Windows, use LarpCordInstaller.exe from https://github.com/lolcaken/LarpCord/releases/latest" ;;
 esac
-DIST_DIR="$ENDCORD_DIR/dist"
+DIST_DIR="$LARPCORD_DIR/dist"
 
 if [ "$(id -u)" -eq 0 ]; then
     fail "Run this as your normal user, not root. It asks for your password only if a Discord install needs it."
@@ -65,7 +65,7 @@ if [ "$OS" = Linux ] && grep -qs CHROMEOS_RELEASE_NAME /etc/lsb-release; then
     fail "ChromeOS is not supported."
 fi
 
-TMP=$(mktemp -d 2>/dev/null || mktemp -d -t endcord)
+TMP=$(mktemp -d 2>/dev/null || mktemp -d -t larpcord)
 trap 'rm -rf "$TMP"' EXIT
 trap 'exit 130' INT TERM
 
@@ -116,10 +116,10 @@ fi
 # ---- Choosing what to do --------------------------------------------------------------------------
 
 if [ -z "$ACTION" ]; then
-    say "Endcord installer"
-    say "  1) Install Endcord"
-    say "  2) Repair Endcord"
-    say "  3) Uninstall Endcord"
+    say "LarpCord installer"
+    say "  1) Install LarpCord Client"
+    say "  2) Repair LarpCord Client"
+    say "  3) Uninstall LarpCord Client"
     say "  4) Quit"
     ask "Choice [1]: "
     case "$REPLY" in
@@ -149,7 +149,7 @@ if [ "$PICK" != all ] && ! sed -n "${PICK}p" "$CLIENTS" | grep -q .; then
     fail "There is no Discord install number $PICK"
 fi
 
-# ---- Getting Endcord's files ----------------------------------------------------------------------
+# ---- Getting LarpCord's files ----------------------------------------------------------------------
 
 download() {
     # A release only ever comes over https, redirects included
@@ -162,7 +162,7 @@ download() {
     elif command -v wget >/dev/null 2>&1; then
         wget -q "$1" -O "$2"
     else
-        fail "curl or wget is needed to download Endcord"
+        fail "curl or wget is needed to download LarpCord"
     fi
 }
 
@@ -225,8 +225,8 @@ verify_manifest() {
     manifest_value "$1" version | grep -Eq '^[A-Za-z0-9_.+-]{1,64}$' || fail "The current release is malformed, so it can't be verified. Try again later."
     cat > "$TMP/update-key.pem" <<'EOF'
 -----BEGIN PUBLIC KEY-----
-MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEJi37GlwG/uPNC4oQicUcI1bPlnri
-1pXQGzUzDQwBnxQ1+F7tFtUkOjancC1eScKb9H9eASOz7iUA3CiGgXtHaw==
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEbz1coKXsi7P4Ui0zXRzqkbr7zzmc
+k/36UDfY3WBoMSdDv/0VJBzGnyRAq04KpQGKn1Rt/AFHDfsC4wAyqzFnBQ==
 -----END PUBLIC KEY-----
 EOF
     printf '%s' "$signature" | openssl base64 -d -A > "$TMP/signature" || fail "The release signature is damaged; nothing was installed."
@@ -239,7 +239,7 @@ EOF
 }
 
 fetch_files() {
-    say "Downloading Endcord..."
+    say "Downloading LarpCord..."
     if download "$VERSION_URL?t=$(date +%s)" "$TMP/version.json" && has_checksums "$TMP/version.json"; then
         verify_manifest "$TMP/version.json"
         for f in $FILES; do
@@ -248,12 +248,12 @@ fetch_files() {
         done
     else
         # No verifiable release on GitHub yet: use the site's copy, which ships the same files in one archive
-        download "$SITE_VERSION_URL?t=$(date +%s)" "$TMP/version.json" || fail "Could not reach endcord.com or GitHub. Check your connection and try again."
+        download "$SITE_VERSION_URL?t=$(date +%s)" "$TMP/version.json" || fail "Could not reach github.com/lolcaken/LarpCord or GitHub. Check your connection and try again."
         has_checksums "$TMP/version.json" || fail "The current release has no checksums, so it can't be verified. Try again later."
         verify_manifest "$TMP/version.json"
         bundle=$(sed -n 's/.*"bundle"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$TMP/version.json" | head -n 1)
         [ -n "$bundle" ] || fail "The current release has no download for macOS and Linux. Try again later."
-        download "$bundle" "$TMP/bundle.tar.gz" || fail "Could not download Endcord"
+        download "$bundle" "$TMP/bundle.tar.gz" || fail "Could not download LarpCord"
         mkdir -p "$TMP/bundle"
         # The archive isn't checked yet, so only the four files are taken out of it, by name and as this user's
         # shellcheck disable=SC2086
@@ -286,23 +286,23 @@ install_files() {
     for f in $FILES; do
         mv -f "$DIST_DIR/$f.new" "$DIST_DIR/$f"
     done
-    say "Endcord files are in $DIST_DIR"
+    say "LarpCord files are in $DIST_DIR"
 }
 
 # ---- Patching Discord -----------------------------------------------------------------------------
 
-# Same loader the Windows installer writes; it falls back to plain Discord if Endcord can't load
+# Same loader the Windows installer writes; it falls back to plain Discord if LarpCord can't load
 mkdir -p "$TMP/loader"
 printf '%s\n' '{' '  "name": "discord",' '  "main": "index.js"' '}' > "$TMP/loader/package.json"
 cat > "$TMP/loader/index.js" <<'EOF'
-// Endcord Loader
+// LarpCord Loader
 const { join } = require('path');
 const appData = process.env.APPDATA || (process.platform === 'darwin' ? join(process.env.HOME, 'Library/Application Support') : join(process.env.HOME, '.config'));
-const patcherPath = join(appData, 'Endcord', 'dist', 'patcher.js');
+const patcherPath = join(appData, 'LarpCord', 'dist', 'patcher.js');
 try {
     require(patcherPath);
 } catch (e) {
-    console.error('[Endcord] Failed to load patcher.js, falling back to vanilla _app.asar:', e);
+    console.error('[LarpCord] Failed to load patcher.js, falling back to vanilla _app.asar:', e);
     require(join(__dirname, '..', '_app.asar'));
 }
 EOF
@@ -331,7 +331,7 @@ set -e
 umask 022
 res="$1"; loader="$2"; min="$3"
 asar="$res/app.asar"; backup="$res/_app.asar"; app="$res/app"
-new="$res/app.endcord-new"; prev="$res/app.endcord-prev"
+new="$res/app.larpcord-new"; prev="$res/app.larpcord-prev"
 size() { if [ -f "$1" ]; then wc -c < "$1" | tr -d " "; else echo 0; fi; }
 real=0
 [ "$(size "$asar")" -ge "$min" ] && real=1
@@ -366,7 +366,7 @@ umask 022
 res="$1"; min="$2"
 asar="$res/app.asar"; backup="$res/_app.asar"; app="$res/app"
 size() { if [ -f "$1" ]; then wc -c < "$1" | tr -d " "; else echo 0; fi; }
-if [ -f "$app/index.js" ] && ! grep -q Endcord "$app/index.js"; then
+if [ -f "$app/index.js" ] && ! grep -q LarpCord "$app/index.js"; then
     exit 4
 fi
 if [ -f "$backup" ]; then
@@ -413,19 +413,19 @@ flatpak_access() {
         *) return 0 ;;
     esac
     command -v flatpak >/dev/null 2>&1 || return 0
-    # Read access to load Endcord, write access so Endcord can update itself
-    if flatpak override --user --filesystem="$ENDCORD_DIR" "$id"; then
-        say "  Gave the Flatpak access to $ENDCORD_DIR"
+    # Read access to load LarpCord, write access so LarpCord can update itself
+    if flatpak override --user --filesystem="$LARPCORD_DIR" "$id"; then
+        say "  Gave the Flatpak access to $LARPCORD_DIR"
     else
-        say "  Couldn't give the Flatpak access. Run: flatpak override --user --filesystem=$ENDCORD_DIR $id"
+        say "  Couldn't give the Flatpak access. Run: flatpak override --user --filesystem=$LARPCORD_DIR $id"
     fi
 }
 
 # On macOS a folder can look writable and still be blocked by App Management, so try a real write first
 can_modify() {
     [ "$OS" = Darwin ] || return 0
-    if as_owner "$1" touch "$1/.endcord-write-test" 2>/dev/null; then
-        as_owner "$1" rm -f "$1/.endcord-write-test"
+    if as_owner "$1" touch "$1/.larpcord-write-test" 2>/dev/null; then
+        as_owner "$1" rm -f "$1/.larpcord-write-test"
         return 0
     fi
     explain_mac_permission
@@ -476,16 +476,16 @@ say ""
 if [ "$ACTION" = uninstall ]; then
     still_used=0
     while IFS='|' read -r label res; do
-        grep -qs Endcord "$res/app/index.js" && still_used=1
+        grep -qs LarpCord "$res/app/index.js" && still_used=1
     done < "$CLIENTS"
     if [ "$still_used" = 0 ]; then
         rm -rf "$DIST_DIR"
-        say "Endcord is uninstalled. Your Endcord settings are still in $ENDCORD_DIR in case you come back."
+        say "LarpCord is uninstalled. Your LarpCord settings are still in $LARPCORD_DIR in case you come back."
     else
-        say "Removed Endcord from the selected Discord. Other Discord installs still use it, so its files stay in $DIST_DIR"
+        say "Removed LarpCord from the selected Discord. Other Discord installs still use it, so its files stay in $DIST_DIR"
     fi
 elif [ "$failed" = 0 ]; then
-    say "Done! Open Discord and Endcord loads with it."
+    say "Done! Open Discord and LarpCord loads with it."
     [ "$OS" = Darwin ] && say "When Discord updates itself on macOS, run this installer again and choose Repair."
 fi
 exit "$failed"

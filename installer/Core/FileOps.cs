@@ -4,7 +4,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 
-namespace EndcordInstaller.Core
+namespace LarpCordInstaller.Core
 {
     public enum FailureKind
     {
@@ -94,7 +94,7 @@ namespace EndcordInstaller.Core
         {
             string dir = Path.GetDirectoryName(path);
             if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-            string tmp = path + ".endcord-tmp";
+            string tmp = path + ".larpcord-tmp";
             File.WriteAllText(tmp, content, Utf8);
             if (File.Exists(path))
             {

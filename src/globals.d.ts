@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -29,16 +29,16 @@ declare global {
     export var IS_REPORTER: boolean;
     export var IS_ANTI_CRASH_TEST: boolean;
     export var IS_DISCORD_DESKTOP: boolean;
-    export var IS_ENDCORD_DESKTOP: boolean;
+    export var IS_LARPCORD_DESKTOP: boolean;
     export var VERSION: string;
     export var BUILD_TIMESTAMP: number;
 
-    export var EndcordNative: typeof import("./EndcordNative").default;
-    export var Endcord: typeof import("./Endcord");
-    export var EndcordStyles: Map<string, Style>;
-    export var EndcordPluginStyles: Record<string, string[]> | undefined;
-    /** CSS of Endcord's own screens, or where it is in the desktop build (see enableScreenStyles in @api/Styles) */
-    export var EndcordScreenStyles: Array<string | { k: string; }> | undefined;
+    export var LarpCordNative: typeof import("./LarpCordNative").default;
+    export var LarpCord: typeof import("./LarpCord");
+    export var LarpCordStyles: Map<string, Style>;
+    export var LarpCordPluginStyles: Record<string, string[]> | undefined;
+    /** CSS of LarpCord's own screens, or where it is in the desktop build (see enableScreenStyles in @api/Styles) */
+    export var LarpCordScreenStyles: Array<string | { k: string; }> | undefined;
     export var appSettings: {
         set(setting: string, v: any): void;
     };
@@ -50,6 +50,10 @@ declare global {
      */
     export var DiscordNative: any;
     export var EndcordDesktopNative: any;
+    /** Set by preload.ts: this computer has 6 GB of RAM or less, or 4 threads or less */
+    export var LarpCordHardwareLowEnd: boolean | undefined;
+    /** Set by preload.ts from LARPCORD_LOW_END: true or false force the mode, null follows the setting */
+    export var LarpCordLowEndForced: boolean | null | undefined;
 
     interface Window extends Record<PropertyKey, any> { }
 }

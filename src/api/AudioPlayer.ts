@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordDevs } from "@utils/constants";
+import { LarpCordDevs } from "@utils/constants";
 import { Logger } from "@utils/Logger";
 import definePlugin from "@utils/types";
 import { findLazy } from "@webpack";
@@ -123,19 +123,19 @@ interface DiscordSound {
     name: string;
     _volume: number;
     _playbackRate: number;
-    endcordBaseVolume?: number;
-    endcordVolume?: number;
+    larpcordBaseVolume?: number;
+    larpcordVolume?: number;
 }
 
 /** Runs the audio processors on one of Discord's own sounds and returns the source it should load. */
 function resolveDiscordSound(sound: DiscordSound, getAsset: (path: string) => string) {
     // Discord's volume setter can change _volume too, so only treat it as ours if we set it last
-    if (sound._volume !== sound.endcordVolume) sound.endcordBaseVolume = sound._volume;
+    if (sound._volume !== sound.larpcordVolume) sound.larpcordBaseVolume = sound._volume;
 
     const data: PreprocessAudioData = {
         audio: sound.name,
         type: AudioType.DISCORD,
-        volume: (sound.endcordBaseVolume ?? sound._volume) * 100,
+        volume: (sound.larpcordBaseVolume ?? sound._volume) * 100,
         speed: sound._playbackRate
     };
     for (const [id, processor] of audioProcessors) {
@@ -146,7 +146,7 @@ function resolveDiscordSound(sound: DiscordSound, getAsset: (path: string) => st
         }
     }
 
-    sound._volume = sound.endcordVolume = clamp(data.volume, 0, 100) / 100;
+    sound._volume = sound.larpcordVolume = clamp(data.volume, 0, 100) / 100;
     if (data.audio !== sound.name && identifyAudioType(data.audio) !== AudioType.DISCORD) return data.audio;
     try {
         return getAsset(`./${data.audio}.mp3`);
@@ -271,7 +271,7 @@ export function playAudio(sound: string, options?: AudioPlayerOptions): AudioPla
 export default definePlugin({
     name: "AudioPlayerAPI",
     description: "API to play internal Discord audio files or external audio links.",
-    authors: [EndcordDevs.rootpoi, EndcordDevs.kraethis, EndcordDevs.ewlle],
+    authors: [LarpCordDevs.rootpoi, LarpCordDevs.kraethis, LarpCordDevs.ewlle],
     playAudio,
     createAudioPlayer,
     resolveDiscordSound,

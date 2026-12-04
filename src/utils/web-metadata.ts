@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -14,7 +14,7 @@ export const metaReady = new Promise<void>(res => resolveMetaReady = res);
 if (IS_EXTENSION) {
     const listener = (e: MessageEvent) => {
         // Other frames can post here too, and this decides where the editor loads its code from
-        if (e.source === window && e.data?.type === "endcord:meta") {
+        if (e.source === window && e.data?.type === "larpcord:meta") {
             ({ EXTENSION_BASE_URL, EXTENSION_VERSION, RENDERER_CSS_URL } = e.data.meta);
             window.removeEventListener("message", listener);
             resolveMetaReady();

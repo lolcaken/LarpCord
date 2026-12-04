@@ -1,14 +1,14 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordModal } from "@components/EndcordModal";
 import { Flex } from "@components/Flex";
 import { FormSwitch } from "@components/FormSwitch";
 import { Heading } from "@components/Heading";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { characters } from "@plugins/sekaiStickers/characters";
 import { t } from "@utils/i18n";
 import { ChannelStore, openModal, React, SelectedChannelStore, Slider, TextArea, UploadHandler } from "@webpack/common";
@@ -98,7 +98,7 @@ export default function SekaiStickersModal({ modalProps, settings }: { modalProp
         }
     };
     return (
-        <EndcordModal
+        <LarpCordModal
             {...modalProps}
             size="lg"
             title={t("Sekai Stickers")}
@@ -143,6 +143,6 @@ export default function SekaiStickersModal({ modalProps, settings }: { modalProp
                     <FormSwitch title={t("Enable curve")} value={curve} onChange={val => setCurve(val)} />
                 </div>
             </Flex>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }

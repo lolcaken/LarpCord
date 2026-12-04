@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import "./styles.css";
 
-import { Icon, User } from "@endcord/discord-types";
+import { Icon, User } from "@larpcord/discord-types";
 import { findByPropsLazy, findComponentByCodeLazy, findStoreLazy } from "@webpack";
 import { Button, ChannelActionCreators, ChannelStore, MediaEngineStore, NavigationRouter, PermissionsBits, PermissionStore, Tooltip, UserStore, VoiceStateStore } from "@webpack/common";
 const GuildActions = findByPropsLazy("requestMembers");

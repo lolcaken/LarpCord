@@ -1,15 +1,15 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { PluginNative } from "@utils/types";
 
-const Native = EndcordNative.pluginHelpers.VoiceMessageTranscriber as PluginNative<typeof import("../native")>;
+const Native = LarpCordNative.pluginHelpers.VoiceMessageTranscriber as PluginNative<typeof import("../native")>;
 
 export async function fetchVoiceMessage(src: string): Promise<Blob> {
-    if (IS_DISCORD_DESKTOP || IS_ENDCORD_DESKTOP) {
+    if (IS_DISCORD_DESKTOP || IS_LARPCORD_DESKTOP) {
         const data = await Native.fetchAudio(src);
         return new Blob([new Uint8Array(data)]);
     }

@@ -1,17 +1,17 @@
-# Builds EndcordInstaller.exe from dist/ and runs its self-test. The exe and a zip of it go to dist\Installer, and a copy
+# Builds LarpCordInstaller.exe from dist/ and runs its self-test. The exe and a zip of it go to dist\Installer, and a copy
 # of the exe next to this repo. Releases ship them from GitHub (scripts/githubRelease.mjs), never from the site
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $cscPath = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-$outExe = Join-Path $repoRoot "EndcordInstaller.exe"
+$outExe = Join-Path $repoRoot "LarpCordInstaller.exe"
 # The installer copy sits next to this repo
 $workDir = Split-Path -Parent $repoRoot
-$desktopExe = Join-Path $workDir "EndcordInstaller.exe"
+$desktopExe = Join-Path $workDir "LarpCordInstaller.exe"
 $distInstallerDir = Join-Path $repoRoot "dist\Installer"
 
 try {
-    Get-Process -Name "EndcordInstaller" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Get-Process -Name "LarpCordInstaller" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
     Start-Sleep -Milliseconds 200
 } catch { }
 
@@ -78,7 +78,7 @@ $cscArgs = @(
 )
 $cscArgs += $csFiles
 
-Write-Host "[3/5] Compiling EndcordInstaller.exe..." -ForegroundColor Cyan
+Write-Host "[3/5] Compiling LarpCordInstaller.exe..." -ForegroundColor Cyan
 & $cscPath $cscArgs
 
 if ($LASTEXITCODE -ne 0) {
@@ -90,7 +90,7 @@ Write-Host "  -> Compiled successfully: $outExe" -ForegroundColor Green
 Write-Host "[4/5] Running Automated Installer Self-Tests (--self-test)..." -ForegroundColor Cyan
 $testReport = Join-Path $repoRoot "installer-selftest.log"
 if (Test-Path $testReport) { Remove-Item $testReport -Force }
-$env:ENDCORD_TEST_REPORT = $testReport
+$env:LARPCORD_TEST_REPORT = $testReport
 $proc = Start-Process -FilePath $outExe -ArgumentList "--self-test" -Wait -PassThru -NoNewWindow
 if (Test-Path $testReport) {
     Get-Content $testReport | ForEach-Object { Write-Host "  $_" -ForegroundColor Gray }
@@ -106,13 +106,13 @@ Write-Host "[5/5] Publishing artifacts..." -ForegroundColor Cyan
 if (!(Test-Path $distInstallerDir)) {
     New-Item -ItemType Directory -Path $distInstallerDir -Force | Out-Null
 }
-Copy-Item -Path $outExe -Destination (Join-Path $distInstallerDir "EndcordInstaller.exe") -Force
+Copy-Item -Path $outExe -Destination (Join-Path $distInstallerDir "LarpCordInstaller.exe") -Force
 Copy-Item -Path $outExe -Destination $desktopExe -Force
 # For browsers that block a downloaded .exe: the same installer in a zip
-$zipPath = Join-Path $distInstallerDir "EndcordInstaller.zip"
+$zipPath = Join-Path $distInstallerDir "LarpCordInstaller.zip"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 Compress-Archive -Path $outExe -DestinationPath $zipPath -Force
 
 # What people can check their download against
-Write-Host ("SHA-256 of EndcordInstaller.exe: " + (Get-FileHash -Algorithm SHA256 -LiteralPath $outExe).Hash.ToLowerInvariant()) -ForegroundColor Gray
+Write-Host ("SHA-256 of LarpCordInstaller.exe: " + (Get-FileHash -Algorithm SHA256 -LiteralPath $outExe).Hash.ToLowerInvariant()) -ForegroundColor Gray
 Write-Host "Build & Test complete!" -ForegroundColor Green

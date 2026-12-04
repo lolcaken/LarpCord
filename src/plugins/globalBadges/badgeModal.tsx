@@ -1,14 +1,14 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordModal } from "@components/EndcordModal";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { HeadingTertiary } from "@components/Heading";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { Paragraph } from "@components/Paragraph";
-import { RenderModalProps, User } from "@endcord/discord-types";
+import { RenderModalProps, User } from "@larpcord/discord-types";
 import { openInviteModal } from "@utils/discord";
 import { t } from "@utils/i18n";
 import { openModal, React, Tooltip } from "@webpack/common";
@@ -38,7 +38,7 @@ export function openBadgeModal(user: User) {
     ));
 
     openModal((modalprops: RenderModalProps) => (
-        <EndcordModal
+        <LarpCordModal
             {...modalprops}
             size="sm"
             title={
@@ -78,6 +78,6 @@ export function openBadgeModal(user: User) {
                     )}
                 </div>
             </ErrorBoundary>
-        </EndcordModal>
+        </LarpCordModal>
     ));
 }

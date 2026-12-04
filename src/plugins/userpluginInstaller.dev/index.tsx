@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 nin0
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -22,18 +22,18 @@ import UserpluginInstallButton from "./components/UserpluginInstallButton";
 import { VariableWithCallbacks } from "./VariableWithCallbacks";
 
 // @ts-ignore
-export const Native = EndcordNative.pluginHelpers.UserpluginInstaller as PluginNative<typeof import("./native")>;
+export const Native = LarpCordNative.pluginHelpers.UserpluginInstaller as PluginNative<typeof import("./native")>;
 export const OpenSettingsModule = findByPropsLazy("openUserSettings");
 const AppsIcon = findComponentByCodeLazy("2.95H20a2 2 0");
 
 export const settings = definePluginSettings({
     allowlistedChannels: {
         type: OptionType.STRING,
-        description: "Comma separated list of channels where the Install Plugin button should be displayed. It is always displayed in the Endcord userplugin channels"
+        description: "Comma separated list of channels where the Install Plugin button should be displayed. It is always displayed in the LarpCord userplugin channels"
     },
     notifyIfUpdate: {
         type: OptionType.BOOLEAN,
-        description: "Show an Endcord notification if UserPlugins need to be updated",
+        description: "Show an LarpCord notification if UserPlugins need to be updated",
         default: true
     },
     neverNotifyForPlugins: {
@@ -57,7 +57,7 @@ export default definePlugin({
     tags: ["Developers"],
     settingsAboutComponent: () => (
         <Notice.Warning>
-            Endcord does not moderate userplugins and takes no responsibility for anything that may result from installing them.
+            LarpCord does not moderate userplugins and takes no responsibility for anything that may result from installing them.
             Only install userplugins from developers you trust. Doing so is entirely at your own risk.
         </Notice.Warning>
     ),
@@ -79,14 +79,14 @@ export default definePlugin({
         });
     },
     section: {
-        key: "endcord_userplugins",
+        key: "larpcord_userplugins",
         title: "UserPlugins",
         panelTitle: "UserPlugins",
         Component: SettingsTab,
         Icon: AppsIcon
     },
     async start() {
-        if (!EndcordNative.pluginHelpers.UserpluginInstaller) return void Alerts.show({
+        if (!LarpCordNative.pluginHelpers.UserpluginInstaller) return void Alerts.show({
             title: "UserpluginInstaller not fully loaded",
             body: "You need to restart to allow the native to be loaded :)",
             confirmText: "Restart now",
@@ -112,7 +112,7 @@ export default definePlugin({
                     noPersist: true,
                     permanent: true,
                     onClick() {
-                        OpenSettingsModule.openUserSettings("endcord_userplugins_panel");
+                        OpenSettingsModule.openUserSettings("larpcord_userplugins_panel");
                     },
                 });
         });

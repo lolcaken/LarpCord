@@ -1,19 +1,19 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 rootpoi and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 // @ts-check
 
-// Makes a release's source commit: copies this tree's committed files into the local clone of Endcord/Endcord.
+// Makes a release's source commit: copies this tree's committed files into the local clone of lolcaken/LarpCord.
 //
 //   node scripts/syncPublicRepo.mjs [--commit]
 //
 // Left out (NOT_PUBLISHED): Endcord Desktop's app, which is published from Endcord/EndcordDesktop. Kept as they are
 // (PUBLIC_ONLY): what only the public repository has, the release's update files and manifest, the bundled Node, the
 // badge images and its own two workflows. A file deleted here is deleted there. --commit commits the result as
-// "Endcord <version> source"; uploadRelease.mjs then adds the release commit on top, and pushes both with --push
+// "LarpCord <version> source"; uploadRelease.mjs then adds the release commit on top, and pushes both with --push
 
 import { execFileSync } from "child_process";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "fs";
@@ -22,7 +22,7 @@ import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const PUBLIC_REPO = process.env.ENDCORD_PUBLIC_REPO ?? join(ROOT, "..", "endcord");
+const PUBLIC_REPO = process.env.LARPCORD_PUBLIC_REPO ?? join(ROOT, "..", "larpcord");
 
 const NOT_PUBLISHED = [
     "desktop/",
@@ -34,8 +34,6 @@ const NOT_PUBLISHED = [
 const PUBLIC_ONLY = [
     "dist/",
     "dist_compressed/",
-    "node-v22/",
-    "badge_temp/",
     "version.json",
     ".github/workflows/codeberg-mirror.yml",
     ".github/workflows/publish.yml"
@@ -57,8 +55,8 @@ const commit = process.argv.includes("--commit");
 // The source commit has to match a commit here, so nothing uncommitted may be left out of it or slip into it
 if (git(ROOT, "status", "--porcelain")) fail("commit everything here first, new files included (git status isn't clean)");
 
-if (!existsSync(join(PUBLIC_REPO, ".git"))) fail(`${PUBLIC_REPO} is not a git clone; set ENDCORD_PUBLIC_REPO`);
-if (!/\bEndcord\/Endcord(\.git)?$/i.test(git(PUBLIC_REPO, "remote", "get-url", "origin"))) fail(`${PUBLIC_REPO} doesn't point at Endcord/Endcord`);
+if (!existsSync(join(PUBLIC_REPO, ".git"))) fail(`${PUBLIC_REPO} is not a git clone; set LARPCORD_PUBLIC_REPO`);
+if (!/\bLarpCord\/LarpCord(\.git)?$/i.test(git(PUBLIC_REPO, "remote", "get-url", "origin"))) fail(`${PUBLIC_REPO} doesn't point at lolcaken/LarpCord`);
 if (git(PUBLIC_REPO, "rev-parse", "--abbrev-ref", "HEAD") !== "main") fail(`${PUBLIC_REPO} is not on the main branch`);
 if (git(PUBLIC_REPO, "status", "--porcelain", "--untracked-files=no")) fail(`${PUBLIC_REPO} has uncommitted changes`);
 // Up to date with GitHub first, so the source commit and the release commit after it push without a merge. A change
@@ -70,7 +68,7 @@ const wanted = new Set(published);
 const stale = files(PUBLIC_REPO, "ls-files").filter(path => !wanted.has(path) && !isPublicOnly(path));
 
 // The files as committed, not as the working tree has them (line endings, mostly)
-const tree = mkdtempSync(join(tmpdir(), "endcord-public-"));
+const tree = mkdtempSync(join(tmpdir(), "larpcord-public-"));
 try {
     const archive = join(tree, "HEAD.tar");
     execFileSync("git", ["archive", "--format=tar", "-o", archive, "HEAD"], { cwd: ROOT });
@@ -94,6 +92,6 @@ console.log(`${published.length} files published, ${stale.length} removed there;
 
 if (commit && changes) {
     const { version } = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
-    git(PUBLIC_REPO, "commit", "-q", "-m", `Endcord ${version} source`);
+    git(PUBLIC_REPO, "commit", "-q", "-m", `LarpCord ${version} source`);
     console.log(git(PUBLIC_REPO, "log", "--oneline", "-1"));
 }

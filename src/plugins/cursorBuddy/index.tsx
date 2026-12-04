@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -233,7 +233,7 @@ function load() {
     }
 }
 
-// Not "oneko": that's Endcord's own pet plugin, still here, and taking its settings turned it off for anyone who had it on
+// Not "oneko": that's LarpCord's own pet plugin, still here, and taking its settings turned it off for anyone who had it on
 migratePluginSettings("CursorBuddy", "Oneko");
 export default definePlugin({
     name: "CursorBuddy",

@@ -556,7 +556,7 @@
     color: var(--badge-mythic-text);
 }
 
-/* Celestial, Endcord's own rarity above Mythic: a night-sky fill with a slowly rotating ring */
+/* Celestial, LarpCord's own rarity above Mythic: a night-sky fill with a slowly rotating ring */
 @property --ec-celestial-turn {
     syntax: "<angle>";
     inherits: false;

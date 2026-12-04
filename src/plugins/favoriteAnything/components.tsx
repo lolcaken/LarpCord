@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { BaseText } from "@components/BaseText";
 import { Button } from "@components/Button";
-import { Embed, ListRow, Message, MessageAttachment, ScrollerBaseRef } from "@endcord/discord-types";
-import { ChannelType } from "@endcord/discord-types/enums";
+import { Embed, ListRow, Message, MessageAttachment, ScrollerBaseRef } from "@larpcord/discord-types";
+import { ChannelType } from "@larpcord/discord-types/enums";
 import { t } from "@utils/i18n";
 import { LazyComponentWrapper } from "@utils/lazyReact";
 import { findByCodeLazy, findComponentByCode, findComponentByCodeLazy, findCssClassesLazy, proxyLazyWebpack } from "@webpack";

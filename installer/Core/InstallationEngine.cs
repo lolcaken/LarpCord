@@ -5,7 +5,7 @@ using System.IO;
 using System.Reflection;
 using System.Threading;
 
-namespace EndcordInstaller.Core
+namespace LarpCordInstaller.Core
 {
     public enum InstallOperationKind
     {
@@ -71,7 +71,7 @@ namespace EndcordInstaller.Core
         public List<DiscordInstall> AffectedInstalls { get; private set; }
         public List<KnownMod> ReplacedMods { get; private set; }
         public bool WasUpdate { get; set; }
-        /// <summary>Set when the installed Endcord was newer than this installer's and was kept: its version, then this installer's</summary>
+        /// <summary>Set when the installed LarpCord was newer than this installer's and was kept: its version, then this installer's</summary>
         public string KeptVersion { get; set; }
         public string PayloadVersion { get; set; }
 
@@ -92,7 +92,7 @@ namespace EndcordInstaller.Core
         // Processes are matched by name alone, so the self-tests' fake clients would close the developer's real Discord
         public static bool LeaveProcessesAlone { get; set; }
 
-        /// <summary>Checks which targets have another client mod injected that would conflict with Endcord.</summary>
+        /// <summary>Checks which targets have another client mod injected that would conflict with LarpCord.</summary>
         public static List<ConflictItem> FindConflicts(IEnumerable<DiscordInstall> targets)
         {
             var list = new List<ConflictItem>();
@@ -206,14 +206,14 @@ namespace EndcordInstaller.Core
                 return outcome;
             }
 
-            bool allHadEndcord = true;
+            bool allHadLarpCord = true;
             foreach (var t in targets)
             {
-                if (!t.HasEndcord) allHadEndcord = false;
+                if (!t.HasLarpCord) allHadLarpCord = false;
                 foreach (var fm in t.ForeignMods)
                     if (!outcome.ReplacedMods.Contains(fm)) outcome.ReplacedMods.Add(fm);
             }
-            outcome.WasUpdate = allHadEndcord && !isRepair;
+            outcome.WasUpdate = allHadLarpCord && !isRepair;
 
             // One step to stage, one per payload file, then per target: closing it, patching each app folder, checking it
             int appDirCount = 0;
@@ -271,10 +271,10 @@ namespace EndcordInstaller.Core
                     step++;
                 }
 
-                // Endcord updates itself, so an installer kept in Downloads can be older than the Endcord it finds.
-                // Installing its payload then would take Endcord back to a release that may no longer work on
+                // LarpCord updates itself, so an installer kept in Downloads can be older than the LarpCord it finds.
+                // Installing its payload then would take LarpCord back to a release that may no longer work on
                 // current Discord, so the newer files stay and only Discord is hooked again. But only when the
-                // current signed release says those files are Endcord's own: a file planted in the folder can claim
+                // current signed release says those files are LarpCord's own: a file planted in the folder can claim
                 // any version, and reinstalling has to be able to put it right
                 Version payloadVersion = ReadPayloadVersion(Path.Combine(paths.StagingDir, "patcher.js"));
                 Version installedVersion = ReadPayloadVersion(Path.Combine(paths.Dist, "patcher.js"));
@@ -284,7 +284,7 @@ namespace EndcordInstaller.Core
                 {
                     Report(onProgress, InstallStage.ExtractingPayload, step, totalSteps,
                         "status.checkingRelease", new object[] { installedVersion.ToString() },
-                        "Checking the installed Endcord " + installedVersion + " against the current signed release",
+                        "Checking the installed LarpCord " + installedVersion + " against the current signed release",
                         false, false, false);
                     keepInstalled = ReleaseManifest.MatchesInstalled(ReleaseManifest.Current(), paths.Dist);
                 }
@@ -294,12 +294,12 @@ namespace EndcordInstaller.Core
                     outcome.KeptVersion = installedVersion.ToString();
                     Report(onProgress, InstallStage.ExtractingPayload, step, totalSteps,
                         "status.keepingNewer", new object[] { installedVersion.ToString(), payloadVersion.ToString() },
-                        "Keeping Endcord " + installedVersion + ", which is newer than this installer's " + payloadVersion,
+                        "Keeping LarpCord " + installedVersion + ", which is newer than this installer's " + payloadVersion,
                         true, false, false);
                 }
                 else
                 {
-                    // Swap staged payload into %APPDATA%\Endcord\dist with rollback backup
+                    // Swap staged payload into %APPDATA%\LarpCord\dist with rollback backup
                     if (Directory.Exists(distBackup))
                         FileOps.DeleteDirectory(distBackup, ct);
                     if (Directory.Exists(paths.Dist))
@@ -314,7 +314,7 @@ namespace EndcordInstaller.Core
                     }
                 }
                 FileOps.DeleteDirectory(paths.StagingDir, ct);
-                SyncClientLanguageSetting(paths, EndcordInstaller.Localization.Loc.CurrentLanguage);
+                SyncClientLanguageSetting(paths, LarpCordInstaller.Localization.Loc.CurrentLanguage);
                 step++;
 
                 foreach (var t in targets)
@@ -353,10 +353,10 @@ namespace EndcordInstaller.Core
                     ct.ThrowIfCancellationRequested();
                     Report(onProgress, InstallStage.Verifying, step, totalSteps,
                         "status.verifyingClient", new object[] { t.DisplayName },
-                        "Verifying Endcord loader in " + t.DisplayName, false, false, false);
+                        "Verifying LarpCord loader in " + t.DisplayName, false, false, false);
 
                     var refreshed = DiscordLocator.Refresh(t);
-                    if (refreshed == null || !refreshed.HasEndcord)
+                    if (refreshed == null || !refreshed.HasLarpCord)
                         throw new InstallerException(FailureKind.VerificationFailed, "Verification failed for " + t.DisplayName, t.DisplayName);
 
                     outcome.AffectedInstalls.Add(refreshed);
@@ -495,7 +495,7 @@ namespace EndcordInstaller.Core
                     step++;
                 }
 
-                // Only remove %APPDATA%\Endcord\dist if no remaining Discord installations on the machine use Endcord
+                // Only remove %APPDATA%\LarpCord\dist if no remaining Discord installations on the machine use LarpCord
                 var allAfter = DiscordLocator.FindAll(paths);
                 if (customRoots != null)
                 {
@@ -506,7 +506,7 @@ namespace EndcordInstaller.Core
                     }
                 }
                 bool anyStillInstalled = false;
-                foreach (var d in allAfter) if (d.HasEndcord) anyStillInstalled = true;
+                foreach (var d in allAfter) if (d.HasLarpCord) anyStillInstalled = true;
                 if (!anyStillInstalled && Directory.Exists(paths.Dist))
                     FileOps.DeleteDirectory(paths.Dist, ct);
 
@@ -524,7 +524,7 @@ namespace EndcordInstaller.Core
                 }
 
                 Report(onProgress, InstallStage.Completed, totalSteps, totalSteps,
-                    "status.uninstallComplete", null, "Endcord uninstalled cleanly. User settings preserved.", false, false, true);
+                    "status.uninstallComplete", null, "LarpCord uninstalled cleanly. User settings preserved.", false, false, true);
 
                 outcome.Success = true;
                 return outcome;
@@ -561,16 +561,16 @@ namespace EndcordInstaller.Core
             bool removeInjectorBinaries,
             CancellationToken ct)
         {
-            if (client == null || client.Mod == null || client.Mod.IsEndcord || client.IsStandalone)
+            if (client == null || client.Mod == null || client.Mod.IsLarpCord || client.IsStandalone)
                 return;
 
-            // Remove its discord_desktop_core hooks, but only on installs that now run Endcord.
+            // Remove its discord_desktop_core hooks, but only on installs that now run LarpCord.
             // Other Discord flavours keep whatever the user put on them.
             if (installs != null)
             {
                 foreach (var inst in installs)
                 {
-                    if (!inst.HasEndcord) continue;
+                    if (!inst.HasLarpCord) continue;
                     foreach (var appDir in inst.AppDirs)
                     {
                         foreach (var coreIndex in DiscordLocator.FindDesktopCoreIndices(appDir.Path))
@@ -621,7 +621,7 @@ namespace EndcordInstaller.Core
             public string SavedAppFolder;
             public string SavedStubAsar;
             public Dictionary<string, string> SavedCoreFiles = new Dictionary<string, string>();
-            // resources/app is Endcord's from here on: the user's own was moved aside or there was none
+            // resources/app is LarpCord's from here on: the user's own was moved aside or there was none
             public bool OwnsAppFolder;
             public bool RemovedOriginalAsar;
 
@@ -689,7 +689,7 @@ namespace EndcordInstaller.Core
             // Keep an existing resources/app around in case this has to be rolled back
             if (Directory.Exists(appDir.AppFolder))
             {
-                string prevApp = Path.Combine(appDir.ResourcesPath, "app.endcord-prev");
+                string prevApp = Path.Combine(appDir.ResourcesPath, "app.larpcord-prev");
                 if (Directory.Exists(prevApp)) FileOps.DeleteDirectory(prevApp, ct);
                 FileOps.Move(appDir.AppFolder, prevApp, ct);
                 rb.SavedAppFolder = prevApp;
@@ -699,7 +699,7 @@ namespace EndcordInstaller.Core
             // app.asar can be Discord's real archive, another mod's stub file, or a stub folder
             if (Directory.Exists(appDir.AppAsar))
             {
-                string prevStub = Path.Combine(appDir.ResourcesPath, "app.asar.endcord-prev");
+                string prevStub = Path.Combine(appDir.ResourcesPath, "app.asar.larpcord-prev");
                 if (FileOps.Exists(prevStub)) FileOps.DeletePath(prevStub, ct);
                 FileOps.Move(appDir.AppAsar, prevStub, ct);
                 rb.SavedStubAsar = prevStub;
@@ -724,14 +724,14 @@ namespace EndcordInstaller.Core
                 else
                 {
                     // Foreign stub file (e.g. Vencord/Equicord Stub app.asar)
-                    string prevStub = Path.Combine(appDir.ResourcesPath, "app.asar.endcord-prev");
+                    string prevStub = Path.Combine(appDir.ResourcesPath, "app.asar.larpcord-prev");
                     if (FileOps.Exists(prevStub)) FileOps.DeletePath(prevStub, ct);
                     FileOps.Move(appDir.AppAsar, prevStub, ct);
                     rb.SavedStubAsar = prevStub;
                 }
             }
 
-            // Then Endcord's loader goes into resources/app
+            // Then LarpCord's loader goes into resources/app
             FileOps.Retry(() => Directory.CreateDirectory(appDir.AppFolder), appDir.AppFolder, ct);
 
             string pkgJson = "{\n  \"name\": \"discord\",\n  \"main\": \"index.js\"\n}\n";
@@ -739,14 +739,14 @@ namespace EndcordInstaller.Core
             FileOps.Retry(() => FileOps.WriteAllTextAtomic(pkgPath, pkgJson), pkgPath, ct);
 
             string loaderJs =
-                "// Endcord Loader\n" +
+                "// LarpCord Loader\n" +
                 "const { join } = require('path');\n" +
                 "const appData = process.env.APPDATA || (process.platform === 'darwin' ? join(process.env.HOME, 'Library/Application Support') : join(process.env.HOME, '.config'));\n" +
-                "const patcherPath = join(appData, 'Endcord', 'dist', 'patcher.js');\n" +
+                "const patcherPath = join(appData, 'LarpCord', 'dist', 'patcher.js');\n" +
                 "try {\n" +
                 "    require(patcherPath);\n" +
                 "} catch (e) {\n" +
-                "    console.error('[Endcord] Failed to load patcher.js, falling back to vanilla _app.asar:', e);\n" +
+                "    console.error('[LarpCord] Failed to load patcher.js, falling back to vanilla _app.asar:', e);\n" +
                 "    require(join(__dirname, '..', '_app.asar'));\n" +
                 "}\n";
             string indexPath = Path.Combine(appDir.AppFolder, "index.js");
@@ -928,7 +928,7 @@ namespace EndcordInstaller.Core
 
             try { File.Delete(path); } catch { }
             throw new InstallerException(FailureKind.PayloadMissing,
-                name + " does not match the hash this installer was built with. Download the installer again from https://endcord.com/download", name);
+                name + " does not match the hash this installer was built with. Download the installer again from https://github.com/lolcaken/LarpCord/releases/latest", name);
         }
 
         public static void ExtractPayloadAsset(string name, string dest, CancellationToken ct)
@@ -1037,7 +1037,7 @@ namespace EndcordInstaller.Core
                     try { FileOps.WriteAllTextAtomic(paths.SettingsFile, serialized); } catch { }
                 }
 
-                string stateFile = Path.Combine(paths.EndcordRoot, "installer-state.json");
+                string stateFile = Path.Combine(paths.LarpCordRoot, "installer-state.json");
                 var stateObj = new JsonObject();
                 stateObj["language"] = norm;
                 FileOps.WriteAllTextAtomic(stateFile, Json.Serialize(stateObj) + "\n");

@@ -1,17 +1,17 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { BaseText } from "@components/BaseText";
 import { CodeBlock } from "@components/CodeBlock";
-import { EndcordModal } from "@components/EndcordModal";
 import { Flex } from "@components/Flex";
 import { HeadingSecondary } from "@components/Heading";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { Paragraph } from "@components/Paragraph";
 import { TooltipContainer } from "@components/TooltipContainer";
-import { Icon, RenderModalProps } from "@endcord/discord-types";
+import { Icon, RenderModalProps } from "@larpcord/discord-types";
 import { cssColors, getCssColorKeys, iconSizes, iconSizesInPx } from "@plugins/iconViewer/utils";
 import { copyWithToast, getIntlMessage } from "@utils/discord";
 import { t } from "@utils/i18n";
@@ -233,7 +233,7 @@ function IconModal({ iconName, Icon, onClose, transitionState }: { iconName: str
     };
 
     return (
-        <EndcordModal
+        <LarpCordModal
             transitionState={transitionState}
             onClose={onClose}
             size="md"
@@ -278,7 +278,7 @@ function IconModal({ iconName, Icon, onClose, transitionState }: { iconName: str
             <Clickable className="vc-ic-codeblock-wrapper" onClick={() => copyWithToast(findCode, "Copied!")}>
                 <CodeBlock content={findCode} lang="ts" />
             </Clickable>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

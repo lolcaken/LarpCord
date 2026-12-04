@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { ChatBarButton, ChatBarButtonFactory } from "@api/ChatButtons";
 import { TooltipContainer } from "@components/TooltipContainer";
-import { RenderModalProps } from "@endcord/discord-types";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { t } from "@utils/i18n";
 import { classes } from "@utils/misc";
 import { IconComponent } from "@utils/types";
@@ -37,7 +37,7 @@ function AutoTranslateConfirmModal(props: RenderModalProps) {
     return (
         <ConfirmModal
             {...props}
-            title={t("Endcord Auto-Translate Enabled")}
+            title={t("LarpCord Auto-Translate Enabled")}
             subtitle={t("You just enabled Auto Translate! Any message will automatically be translated before being sent.")}
             confirmText={t("Disable Auto-Translate")}
             onConfirm={() => settings.store.autoTranslate = false}

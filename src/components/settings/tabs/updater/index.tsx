@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -40,13 +40,13 @@ function Updater() {
         <SettingsTab>
             <FormSwitch
                 title={t("Automatically update")}
-                description={t("Automatically update Endcord without confirmation prompt")}
+                description={t("Automatically update LarpCord without confirmation prompt")}
                 value={settings.autoUpdate}
                 onChange={(v: boolean) => settings.autoUpdate = v}
             />
             <FormSwitch
                 title={t("Get notified when an automatic update completes")}
-                description={t("Show a notification when Endcord automatically updates")}
+                description={t("Show a notification when LarpCord automatically updates")}
                 value={settings.autoUpdateNotification}
                 onChange={(v: boolean) => settings.autoUpdateNotification = v}
                 disabled={!settings.autoUpdate}

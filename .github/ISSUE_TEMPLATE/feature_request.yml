@@ -8,8 +8,8 @@ body:
       attributes:
           value: |
             This form is not for any of the following:
-            - Plugin requests — Go to the [Endcord Discord server](https://discord.gg/endcord) for that
-            - Feature requests for plugins — Go to the [Endcord Discord server](https://discord.gg/endcord) for that
+            - Plugin requests — Go to the [LarpCord Discord server](https://discord.gg/larpcord) for that
+            - Feature requests for plugins — Go to the [LarpCord Discord server](https://discord.gg/larpcord) for that
 
     - type: textarea
       id: feature-description

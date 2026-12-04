@@ -66,7 +66,7 @@ importers:
         specifier: ^0.3.1
         version: 0.3.1
     devDependencies:
-      '@endcord/discord-types':
+      '@larpcord/discord-types':
         specifier: link:packages/discord-types
         version: link:packages/discord-types
       '@stylistic/eslint-plugin':
@@ -175,9 +175,9 @@ importers:
         specifier: ^5.7.0
         version: 5.8.0
 
-  packages/endcord-types:
+  packages/larpcord-types:
     dependencies:
-      '@endcord/discord-types':
+      '@larpcord/discord-types':
         specifier: workspace:*
         version: link:../discord-types
       '@types/lodash':

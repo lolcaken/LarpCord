@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordModal } from "@components/EndcordModal";
-import * as t from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import * as t from "@larpcord/discord-types";
 import { Auth } from "@plugins/reviewDB/auth";
 import { ReviewType } from "@plugins/reviewDB/entities";
 import { REVIEWS_PER_PAGE, UserReviewsData } from "@plugins/reviewDB/reviewDbApi";
@@ -34,7 +34,7 @@ function ReviewsModal({ modalProps, modalKey, discordId, name, type }: { modalPr
     const ownReview = data?.reviews.find(r => r.sender.discordID === Auth.user?.discordID);
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...modalProps}
             size="lg"
             title={
@@ -86,7 +86,7 @@ function ReviewsModal({ modalProps, modalKey, discordId, name, type }: { modalPr
                     type={type}
                 />
             </div>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

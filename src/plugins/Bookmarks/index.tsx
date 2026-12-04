@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -7,9 +7,9 @@
 import { get, set } from "@api/DataStore";
 import { updateMessage } from "@api/MessageUpdater";
 import { Flex } from "@components/Flex";
-import { Message, RenderModalProps } from "@endcord/discord-types";
+import { Message, RenderModalProps } from "@larpcord/discord-types";
 import { Devs } from "@utils/constants";
-import { ENDCORD_THEME } from "@utils/css";
+import { LARPCORD_THEME } from "@utils/css";
 import { t } from "@utils/i18n";
 import { ModalCloseButton, ModalContent, ModalHeader, ModalRoot, ModalSize, openModal } from "@utils/modal";
 import definePlugin from "@utils/types";
@@ -90,7 +90,7 @@ function BookmarksModal({ rootProps }: { rootProps: RenderModalProps; }) {
         && (guild === "" || (b.guildId ?? "dm") === guild));
 
     return (
-        <ModalRoot {...rootProps} className={ENDCORD_THEME} size={ModalSize.LARGE}>
+        <ModalRoot {...rootProps} className={LARPCORD_THEME} size={ModalSize.LARGE}>
             <ModalHeader>
                 <Flex style={{ flexDirection: "column", gap: 8, width: "100%" }}>
                     <Flex style={{ alignItems: "center" }}>
@@ -133,7 +133,7 @@ function openBookmarks() {
 
 export default definePlugin({
     name: "Bookmarks",
-    description: "Privately bookmark messages (beyond Discord's 50-pin limit) with a hover button, then view and jump to them from the Endcord Toolbox in the title bar.",
+    description: "Privately bookmark messages (beyond Discord's 50-pin limit) with a hover button, then view and jump to them from the LarpCord Toolbox in the title bar.",
     authors: [Devs.rootpoi, Devs.kraethis, Devs.ewlle],
     tags: ["Utility", "Chat"],
     dependencies: ["MessagePopoverAPI", "MessageUpdaterAPI"],

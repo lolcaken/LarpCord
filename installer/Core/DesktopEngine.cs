@@ -9,7 +9,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using Microsoft.Win32;
 
-namespace EndcordInstaller.Core
+namespace LarpCordInstaller.Core
 {
     /// <summary>Something the setup couldn't do, with the message to show (a Loc key) and what went wrong underneath</summary>
     public sealed class DesktopSetupException : Exception
@@ -24,7 +24,7 @@ namespace EndcordInstaller.Core
 
     /// <summary>
     /// Installs, updates and removes Endcord Desktop (Endcord/EndcordDesktop) for the signed-in Windows user, without
-    /// admin rights. Its runtime (Electron, with Endcord's name and icon) is one zip from a release of Endcord/EndcordDesktop, checked against
+    /// admin rights. Its runtime (Electron, with LarpCord's name and icon) is one zip from a release of Endcord/EndcordDesktop, checked against
     /// the SHA-256 the signed desktop manifest carries. Its six own files come from that repository's dist/, each checked against
     /// the same manifest, so a new install starts on the current release even when the runtime is older.
     /// </summary>
@@ -309,11 +309,11 @@ namespace EndcordInstaller.Core
                 string setup = Path.Combine(InstallDir, SetupName);
                 key.SetValue("DisplayName", "Endcord Desktop");
                 key.SetValue("DisplayVersion", version ?? "");
-                key.SetValue("Publisher", "Endcord");
+                key.SetValue("Publisher", "LarpCord");
                 key.SetValue("DisplayIcon", Exe + ",0");
                 key.SetValue("InstallLocation", InstallDir);
                 key.SetValue("UninstallString", "\"" + setup + "\" --uninstall-desktop");
-                key.SetValue("URLInfoAbout", "https://endcord.com");
+                key.SetValue("URLInfoAbout", "https://github.com/lolcaken/LarpCord");
                 key.SetValue("NoModify", 1, RegistryValueKind.DWord);
                 key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
                 long kb = 0;
@@ -337,7 +337,7 @@ namespace EndcordInstaller.Core
             // Older Windows defaults to TLS 1.0, which GitHub turns away
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             var request = (HttpWebRequest)WebRequest.Create(url);
-            request.UserAgent = "EndcordInstaller";
+            request.UserAgent = "LarpCordInstaller";
             request.Timeout = 30000;
             request.ReadWriteTimeout = 60000;
             // GitHub sends release downloads on to its file host

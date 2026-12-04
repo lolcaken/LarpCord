@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -13,8 +13,8 @@ import { Card } from "@components/Card";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Flex } from "@components/Flex";
 import { openSettingsTabModal, UpdaterTab } from "@components/settings";
-import { Channel, RenderModalProps } from "@endcord/discord-types";
-import { Devs, ENDCORD_GUILD_ID, REPO_URL, SUPPORT_CHANNEL_ID } from "@utils/constants";
+import { Channel, RenderModalProps } from "@larpcord/discord-types";
+import { Devs, LARPCORD_GUILD_ID, REPO_URL, SUPPORT_CHANNEL_ID } from "@utils/constants";
 import { openInviteModal, sendMessage } from "@utils/discord";
 import { t } from "@utils/i18n";
 import { Logger } from "@utils/Logger";
@@ -41,11 +41,11 @@ const ShowCurrentGame = getUserSettingLazy<boolean>("status", "showCurrentGame")
 const isSupportAllowedChannel = (channel: Channel) => channel.id === SUPPORT_CHANNEL_ID;
 
 // Owner accounts: the only ones that can tell every client to check for an update
-const ENDCORD_OWNER_IDS = ["1390609041897554050", "1097880625513496586", "904384828143706164"];
+const LARPCORD_OWNER_IDS = ["1390609041897554050", "1097880625513496586", "904384828143706164"];
 
-// These messages get an update button and a button that runs code in everyone's client, so only Endcord's owners,
-// in Endcord's own server. A plugin developer's stolen account must not be enough
-const isEndcordStaffMessage = ({ channel, message }: Record<string, any>) => channel.guild_id === ENDCORD_GUILD_ID && ENDCORD_OWNER_IDS.includes(message.author?.id);
+// These messages get an update button and a button that runs code in everyone's client, so only LarpCord's owners,
+// in LarpCord's own server. A plugin developer's stolen account must not be enough
+const isLarpCordStaffMessage = ({ channel, message }: Record<string, any>) => channel.guild_id === LARPCORD_GUILD_ID && LARPCORD_OWNER_IDS.includes(message.author?.id);
 
 async function forceUpdate() {
     const outdated = await checkForUpdates();
@@ -62,7 +62,7 @@ async function generateDebugInfoMessage() {
 
     const client = (() => {
         if (IS_DISCORD_DESKTOP) return `Discord Desktop v${DiscordNative.app.getVersion()}`;
-        if (IS_ENDCORD_DESKTOP) return `Endcord Desktop v${EndcordDesktopNative.app.getVersion()}`;
+        if (IS_LARPCORD_DESKTOP) return `Endcord Desktop v${EndcordDesktopNative.app.getVersion()}`;
 
         // @ts-expect-error
         const name = typeof unsafeWindow !== "undefined" ? "UserScript" : "Web";
@@ -70,8 +70,8 @@ async function generateDebugInfoMessage() {
     })();
 
     const info = {
-        Endcord:
-            `v${VERSION} • [${gitHash}](<https://github.com/Endcord/Endcord/commit/${gitHash}>)` +
+        LarpCord:
+            `v${VERSION} • [${gitHash}](<https://github.com/lolcaken/LarpCord/commit/${gitHash}>)` +
             `${SettingsPlugin.additionalInfo} - ${Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(BUILD_TIMESTAMP)}`,
         Client: `${RELEASE_CHANNEL} ~ ${client}`,
         Platform: navigator.platform
@@ -83,7 +83,7 @@ async function generateDebugInfoMessage() {
 
     const commonIssues = {
         "Activity Sharing disabled": tryOrElse(() => !ShowCurrentGame.getSetting(), false),
-        "Endcord DevBuild": !IS_STANDALONE,
+        "LarpCord DevBuild": !IS_STANDALONE,
         "Has UserPlugins": Object.values(PluginMeta).some(m => m.userPlugin),
         "More than two weeks out of date": BUILD_TIMESTAMP < Date.now() - 12096e5,
     };
@@ -124,28 +124,28 @@ const settings = definePluginSettings({}).withPrivateSettings<{
 }>();
 
 // Vanity invite, it doesn't expire
-const ENDCORD_INVITE_CODE = "endcord";
+const LARPCORD_INVITE_CODE = "larpcord";
 const STAR_PROMPT_DELAY = 7 * 24 * 60 * 60 * 1000;
 const UPDATE_COMMAND_COOLDOWN = 10 * 60 * 1000;
 
 let lastUpdateCommand = 0;
 
-// Asks once whether to join the Endcord server. Discord's own invite dialog does the joining, so nothing happens without a click
+// Asks once whether to join the LarpCord server. Discord's own invite dialog does the joining, so nothing happens without a click
 async function promptServerInvite() {
     if (settings.store.invitePromptShown) return;
     settings.store.invitePromptShown = true;
-    if (GuildStore.getGuild(ENDCORD_GUILD_ID)) return;
+    if (GuildStore.getGuild(LARPCORD_GUILD_ID)) return;
 
     try {
-        await openInviteModal(ENDCORD_INVITE_CODE, ENDCORD_GUILD_ID);
+        await openInviteModal(LARPCORD_INVITE_CODE, LARPCORD_GUILD_ID);
     } catch (e) {
         // Most likely offline; ask again on the next connection
         settings.store.invitePromptShown = false;
-        new Logger("SupportHelper").error("Couldn't open the Endcord server invite", e);
+        new Logger("SupportHelper").error("Couldn't open the LarpCord server invite", e);
     }
 }
 
-// Asks for a GitHub star once, after Endcord has been in use for a week
+// Asks for a GitHub star once, after LarpCord has been in use for a week
 function promptStar() {
     const s = settings.store;
     if (s.starPromptShown) return;
@@ -153,9 +153,9 @@ function promptStar() {
     if (Date.now() - s.firstSeenAt < STAR_PROMPT_DELAY) return;
 
     s.starPromptShown = true;
-    showNotice(t("Enjoying Endcord? A star on GitHub helps more people find it."), t("Star on GitHub"), () => {
+    showNotice(t("Enjoying LarpCord? A star on GitHub helps more people find it."), t("Star on GitHub"), () => {
         popNotice();
-        EndcordNative.native.openExternal(REPO_URL);
+        LarpCordNative.native.openExternal(REPO_URL);
     });
 }
 
@@ -201,14 +201,14 @@ export default definePlugin({
 
     commands: [
         {
-            name: "endcord-debug",
-            description: t("Send Endcord debug info"),
+            name: "larpcord-debug",
+            description: t("Send LarpCord debug info"),
             predicate: ctx => isPluginDev(UserStore.getCurrentUser()?.id) || isSupportAllowedChannel(ctx.channel),
             execute: async () => ({ content: await generateDebugInfoMessage() })
         },
         {
-            name: "endcord-plugins",
-            description: t("Send Endcord plugin list"),
+            name: "larpcord-plugins",
+            description: t("Send LarpCord plugin list"),
             predicate: ctx => isPluginDev(UserStore.getCurrentUser()?.id) || isSupportAllowedChannel(ctx.channel),
             execute: () => ({ content: generatePluginList() })
         }
@@ -224,9 +224,9 @@ export default definePlugin({
         },
 
         async MESSAGE_CREATE({ guildId, message }) {
-            if (guildId !== ENDCORD_GUILD_ID || !message || !message.content) return;
+            if (guildId !== LARPCORD_GUILD_ID || !message || !message.content) return;
 
-            if (ENDCORD_OWNER_IDS.includes(message.author?.id) && message.content.trim() === ".endcord-update") {
+            if (LARPCORD_OWNER_IDS.includes(message.author?.id) && message.content.trim() === ".larpcord-update") {
                 // Every client answers this message, so repeating it must not turn them into a flood of requests
                 if (IS_UPDATER_DISABLED || Date.now() - lastUpdateCommand < UPDATE_COMMAND_COOLDOWN) return;
                 lastUpdateCommand = Date.now();
@@ -238,7 +238,7 @@ export default definePlugin({
                     // check sooner: installing and restarting stay with the user, as with the regular update check
                     if (!Settings.autoUpdate) {
                         showNotification({
-                            title: t("An Endcord update is available!"),
+                            title: t("An LarpCord update is available!"),
                             body: t("Click here to view the update"),
                             onClick: () => openSettingsTabModal(UpdaterTab!)
                         });
@@ -247,7 +247,7 @@ export default definePlugin({
 
                     await update();
                     showNotification({
-                        title: t("Endcord has been updated!"),
+                        title: t("LarpCord has been updated!"),
                         body: t("Click here to restart"),
                         onClick: relaunch
                     });
@@ -261,7 +261,7 @@ export default definePlugin({
 
         const shouldAddUpdateButton =
             !IS_UPDATER_DISABLED
-            && isEndcordStaffMessage(props)
+            && isLarpCordStaffMessage(props)
             && props.message.content?.toLowerCase().includes("update");
 
         if (shouldAddUpdateButton) {
@@ -287,27 +287,27 @@ export default definePlugin({
         }
 
         if (props.channel.id === SUPPORT_CHANNEL_ID && PermissionStore.can(PermissionsBits.SEND_MESSAGES, props.channel)) {
-            if (props.message.content.includes("/endcord-debug") || props.message.content.includes("/endcord-plugins")) {
+            if (props.message.content.includes("/larpcord-debug") || props.message.content.includes("/larpcord-plugins")) {
                 buttons.push(
                     <Button
                         key="vc-dbg"
                         color={Button.Colors.PRIMARY}
                         onClick={async () => sendMessage(props.channel.id, { content: await generateDebugInfoMessage() })}
                     >
-                        {t("Run /endcord-debug")}
+                        {t("Run /larpcord-debug")}
                     </Button>,
                     <Button
                         key="vc-plg-list"
                         color={Button.Colors.PRIMARY}
                         onClick={async () => sendMessage(props.channel.id, { content: generatePluginList() })}
                     >
-                        {t("Run /endcord-plugins")}
+                        {t("Run /larpcord-plugins")}
                     </Button>
                 );
             }
         }
 
-        if (isEndcordStaffMessage(props)) {
+        if (isLarpCordStaffMessage(props)) {
             const match = CodeBlockRe.exec(props.message.content ?? "");
             if (match) {
                 buttons.push(
@@ -347,9 +347,9 @@ export default definePlugin({
 
         return (
             <Card variant="warning" className={Margins.top8} defaultPadding>
-                {t("Please do not private message Endcord plugin developers for support!")}
+                {t("Please do not private message LarpCord plugin developers for support!")}
                 <br />
-                {t("Instead, use the Endcord support channel:")}{" "}{Parser.parse(`https://discord.com/channels/${ENDCORD_GUILD_ID}/${SUPPORT_CHANNEL_ID}`)}
+                {t("Instead, use the LarpCord support channel:")}{" "}{Parser.parse(`https://discord.com/channels/${LARPCORD_GUILD_ID}/${SUPPORT_CHANNEL_ID}`)}
                 {!ChannelStore.getChannel(SUPPORT_CHANNEL_ID) && " (Click the link to join)"}
             </Card>
         );
@@ -368,7 +368,7 @@ export function detectClient(): ClientData {
     if (typeof DiscordNative !== "undefined" && DiscordNative?.app?.getVersion) {
         return { name: t("Discord Desktop"), version: DiscordNative.app.getVersion() };
     }
-    if (IS_ENDCORD_DESKTOP && EndcordDesktopNative?.app?.getVersion) {
+    if (IS_LARPCORD_DESKTOP && EndcordDesktopNative?.app?.getVersion) {
         const hash = tryOrElse(() => EndcordDesktopNative.app.getGitHash?.() ?? null, null);
         return {
             name: "Endcord Desktop",

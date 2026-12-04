@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { ConfirmModalProps } from "@endcord/discord-types";
+import { ConfirmModalProps } from "@larpcord/discord-types";
 import { ConfirmModal, openModal } from "@webpack/common";
 
 import { relaunch } from "./native";

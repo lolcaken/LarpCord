@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 // Shared CustomProfiles: bundles src/plugins/customProfile/sharing.ts with Discord stubbed out, then checks what a
 // profile message may carry, how the channel is read and how a profile is published. Another user's message is
-// untrusted input that every Endcord user's client reads, so most checks are about what it must not do
+// untrusted input that every LarpCord user's client reads, so most checks are about what it must not do
 import { createRequire } from "module";
 import { join } from "path";
 
@@ -18,7 +18,7 @@ const CHANNEL = "900000000000000001";
 
 const stubs = {
     "@api/index": "const m = new Map(); export const DataStore = { get: async k => structuredClone(m.get(k)), set: async (k, v) => { m.set(k, structuredClone(v)); } }; globalThis.__store = m;",
-    "@endcord/discord-types/enums": "export const CloudUploadPlatform = { WEB: 1 };",
+    "@larpcord/discord-types/enums": "export const CloudUploadPlatform = { WEB: 1 };",
     "@utils/Logger": "export class Logger { warn() {} error() {} info() {} }",
     "@utils/i18n": "export const t = key => key;",
     "@webpack/common": `
@@ -115,8 +115,8 @@ const PNG = `data:image/png;base64,${Buffer.from("not really a png").toString("b
     check("a shared creation date is taken when it's a day that exists", hostile.createdAt === "2010-01-01" && created("2016-02-29") === "2016-02-29");
     check("a creation date that isn't a real day, or isn't written as one, is refused", [created("2015-02-30"), created("2015-13-01"), created("2015-5-13"), created("2015-05-13T00:00"), created(20150513)].every(date => date === undefined));
     check("numbers out of range or of the wrong type are refused", !("badgeFlags" in hostile) && !("nitroLevel" in hostile) && !("accentColor" in hostile));
-    check("badge ids must be badges Endcord has, once each, and never Object.prototype's names", JSON.stringify(hostile.customBadgeIds) === '["quest","1"]');
-    check("tiers must be Endcord's tiered badges with a level they have", JSON.stringify(hostile.tieredBadges) === '{"account_age":3}');
+    check("badge ids must be badges LarpCord has, once each, and never Object.prototype's names", JSON.stringify(hostile.customBadgeIds) === '["quest","1"]');
+    check("tiers must be LarpCord's tiered badges with a level they have", JSON.stringify(hostile.tieredBadges) === '{"account_age":3}');
     check("paths can't climb out of Discord's asset folders", !("nameplate" in hostile) && !("decorationAsset" in hostile) && !("profileEffectId" in hostile));
     check("nothing lands on Object.prototype", ({}).polluted === undefined && !Object.hasOwn(hostile, "constructor"));
 
@@ -150,9 +150,9 @@ const PNG = `data:image/png;base64,${Buffer.from("not really a png").toString("b
 
 // ---- Hostile input, many times ---------------------------------------------------------------------------------
 // Random profiles built from the characters that break CSS, HTML, JSON and Object lookups: whatever comes out must
-// keep the promises above. ENDCORD_FUZZ_SEED=<seed> replays a failing run
+// keep the promises above. LARPCORD_FUZZ_SEED=<seed> replays a failing run
 {
-    const SEED = Number(process.env.ENDCORD_FUZZ_SEED) || Date.now() % 2 ** 31;
+    const SEED = Number(process.env.LARPCORD_FUZZ_SEED) || Date.now() % 2 ** 31;
     let state = SEED;
     const random = () => {
         state = state + 0x6D2B79F5 | 0;
@@ -298,7 +298,7 @@ const PNG = `data:image/png;base64,${Buffer.from("not really a png").toString("b
     __store.clear();
     await m.startSharing(() => { }, { read: false, mine: () => null });
     __member = false;
-    check("someone outside the Endcord server isn't published", await m.publishProfile("1", { username: "me" }) === "not-member" && __rest.posts.length === 0);
+    check("someone outside the LarpCord server isn't published", await m.publishProfile("1", { username: "me" }) === "not-member" && __rest.posts.length === 0);
     __member = true;
 
     __rest.posts = []; __rest.deletes = []; globalThis.__uploads = [];

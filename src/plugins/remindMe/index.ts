@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -16,7 +16,7 @@ interface Reminder {
     channelId: string;
 }
 
-const KEY = "Endcord_reminders";
+const KEY = "LarpCord_reminders";
 const UNITS: Record<string, number> = {
     m: 60_000,
     h: 3_600_000,

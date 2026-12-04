@@ -1,19 +1,19 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { definePluginSettings } from "@api/Settings";
 import { Paragraph } from "@components/Paragraph";
-import { Activity, ActivityAssets, ActivityButton } from "@endcord/discord-types";
-import { ActivityFlags, ActivityStatusDisplayType, ActivityType } from "@endcord/discord-types/enums";
+import { Activity, ActivityAssets, ActivityButton } from "@larpcord/discord-types";
+import { ActivityFlags, ActivityStatusDisplayType, ActivityType } from "@larpcord/discord-types/enums";
 import { Devs, IS_MAC } from "@utils/constants";
 import { t } from "@utils/i18n";
 import definePlugin, { OptionType, PluginNative, ReporterTestable } from "@utils/types";
 import { ApplicationAssetUtils, FluxDispatcher } from "@webpack/common";
 
-const Native = EndcordNative.pluginHelpers.AppleMusicRichPresence as PluginNative<typeof import("./native")>;
+const Native = LarpCordNative.pluginHelpers.AppleMusicRichPresence as PluginNative<typeof import("./native")>;
 
 export interface TrackData {
     name: string;

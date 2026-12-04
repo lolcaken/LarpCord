@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -11,8 +11,8 @@ export function createAndAppendStyle(id: string, target: HTMLElement) {
     return style;
 }
 
-/** Puts an element and everything inside it, Discord's own components included, in Endcord's colors. See endcordTheme.css */
-export const ENDCORD_THEME = "ec-theme theme-dark";
+/** Puts an element and everything inside it, Discord's own components included, in LarpCord's colors. See larpcordTheme.css */
+export const LARPCORD_THEME = "ec-theme theme-dark";
 
 export const classNameToSelector = (name: string, prefix = "") => name.split(" ").map(n => `.${prefix}${n}`).join("");
 

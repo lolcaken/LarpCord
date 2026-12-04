@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordModal } from "@components/EndcordModal";
 import ErrorBoundary from "@components/ErrorBoundary";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { Paragraph } from "@components/Paragraph";
-import { GuildMember, RenderModalProps } from "@endcord/discord-types";
+import { GuildMember, RenderModalProps } from "@larpcord/discord-types";
 import { classNameFactory } from "@utils/css";
 import { t } from "@utils/i18n";
 import { openModal, Parser, React } from "@webpack/common";
@@ -17,7 +17,7 @@ const cl = classNameFactory("vc-inrole-");
 export function showInRoleModal(members: GuildMember[], roleId: string, channelId: string) {
     openModal((props: RenderModalProps) =>
         <ErrorBoundary>
-            <EndcordModal
+            <LarpCordModal
                 {...props}
                 size="md"
                 title={
@@ -37,7 +37,7 @@ export function showInRoleModal(members: GuildMember[], roleId: string, channelI
                         ) : <Paragraph>{t("Looks like no online cached members with that role were found. Try scrolling down on your member list to cache more users!")}</Paragraph>
                     }
                 </div>
-            </EndcordModal>
+            </LarpCordModal>
         </ErrorBoundary>
     );
 }

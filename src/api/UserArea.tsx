@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordOnly } from "@api/EndcordVisibility";
+import { LarpCordOnly } from "@api/LarpCordVisibility";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Logger } from "@utils/Logger";
 import { findComponentByCodeLazy } from "@webpack";
@@ -75,5 +75,5 @@ function UserAreaButtons({ props }: { props: UserAreaRenderProps; }) {
 }
 
 export function _renderButtons(props: UserAreaRenderProps) {
-    return [<EndcordOnly key="vc-user-area-buttons"><UserAreaButtons props={props} /></EndcordOnly>];
+    return [<LarpCordOnly key="vc-user-area-buttons"><UserAreaButtons props={props} /></LarpCordOnly>];
 }

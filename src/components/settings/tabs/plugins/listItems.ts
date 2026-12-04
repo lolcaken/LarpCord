@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -14,7 +14,7 @@ import { getPluginFlag, getPluginListInfo } from "~plugins";
 // load all of it, so plugins that aren't loaded are listed from the metadata the build extracted, and the real
 // plugin is only loaded to toggle it or open its settings.
 
-const IS_LIST_ITEM = Symbol("Endcord.PluginListItem");
+const IS_LIST_ITEM = Symbol("LarpCord.PluginListItem");
 
 /** The loaded plugin, or its build-time metadata if its code isn't loaded */
 export function listItem(name: string): Plugin {
@@ -28,7 +28,7 @@ export function listItem(name: string): Plugin {
             // the list; switching it on asks for the restart (see PluginCard)
             return {
                 name,
-                description: t("Endcord was updated. Restart Discord to load {name}.", { name }),
+                description: t("LarpCord was updated. Restart Discord to load {name}.", { name }),
                 hidden: false,
                 required: !!getPluginFlag(name, "required"),
                 [IS_LIST_ITEM]: true

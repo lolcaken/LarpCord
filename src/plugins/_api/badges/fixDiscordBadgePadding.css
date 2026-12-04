@@ -10,14 +10,18 @@
     gap: 1px;
 }
 
-/* No dark background behind custom profile badges and gift icons */
-img[class*="badge"],
-[class*="badge"] > img,
-[class*="badge"] > * > img,
+/*
+ * No dark background behind custom profile badges and gift icons. Scoped to profile containers and badge rows: the old
+ * form also matched every "badge" class anywhere in Discord and every image below it
+ */
+[class*="badgeList"] img,
+[class*="badgeList"] > img,
+[class*="profile"] img[class*="badge"],
+[class*="profile"] [class*="badge"] > img,
+[class*="profile"] a[class*="badge"],
 [class*="profile"] img[src*="imgur"],
 [class*="profile"] img[src*="githubusercontent"],
-[class*="profile"] img[src*="badge-icons"],
-[class*="profile"] a[class*="badge"] {
+[class*="profile"] img[src*="badge-icons"] {
     background: transparent !important;
     box-shadow: none !important;
 }

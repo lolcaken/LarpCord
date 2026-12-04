@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -8,12 +8,12 @@ import "./styles.css";
 
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { Card } from "@components/Card";
-import { EndcordModal } from "@components/EndcordModal";
 import { Microphone } from "@components/Icons";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { Link } from "@components/Link";
 import { Paragraph } from "@components/Paragraph";
-import { CloudUpload as TCloudUpload, RenderModalProps } from "@endcord/discord-types";
-import { CloudUploadPlatform } from "@endcord/discord-types/enums";
+import { CloudUpload as TCloudUpload, RenderModalProps } from "@larpcord/discord-types";
+import { CloudUploadPlatform } from "@larpcord/discord-types/enums";
 import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { t } from "@utils/i18n";
@@ -204,7 +204,7 @@ function VoiceMessageModal({ modalProps }: { modalProps: RenderModalProps; }) {
     );
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...modalProps}
             title={t("Record Voice Message")}
             actions={[{
@@ -259,6 +259,6 @@ function VoiceMessageModal({ modalProps }: { modalProps: RenderModalProps; }) {
                     </Forms.FormText>
                 </Card>
             )}
-        </EndcordModal>
+        </LarpCordModal>
     );
 }

@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -10,8 +10,8 @@ import { DecoratorProps } from "@api/MemberListDecorators";
 import { isPluginEnabled } from "@api/PluginManager";
 import { definePluginSettings } from "@api/Settings";
 import { AttachmentIcon, GifIcon, ImageIcon, Microphone, StickerIcon, VideoIcon } from "@components/Icons";
-import { Activity, ApplicationStream, Channel, Message, OnlineStatus, User } from "@endcord/discord-types";
-import { MessageFlags } from "@endcord/discord-types/enums";
+import { Activity, ApplicationStream, Channel, Message, OnlineStatus, User } from "@larpcord/discord-types";
+import { MessageFlags } from "@larpcord/discord-types/enums";
 import betterActivities from "@plugins/betterActivities";
 import showMeYourName from "@plugins/showMeYourName";
 import { Devs } from "@utils/constants";

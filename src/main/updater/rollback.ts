@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -13,7 +13,7 @@ import { app } from "electron";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from "fs";
 import { join } from "path";
 
-import { ENDCORD_FILES } from "./common";
+import { LARPCORD_FILES } from "./common";
 
 // A release that starts but never reaches a working Discord must not stay installed: every client would be stuck
 // with it, unable to fetch the fix. So an update counts as unproven until the renderer says it came up.
@@ -32,9 +32,9 @@ interface UpdateState {
     /** Still true on disk means the files were being swapped when the process died, so they may be from two releases */
     swapping: boolean;
     loads: number;
-    /** SHA-256 of each kept file. Missing in a state written by an older Endcord */
+    /** SHA-256 of each kept file. Missing in a state written by an older LarpCord */
     previous?: Record<string, string>;
-    /** SHA-256 of each file of the release being installed. Missing in a state written by an older Endcord */
+    /** SHA-256 of each file of the release being installed. Missing in a state written by an older LarpCord */
     next?: Record<string, string>;
 }
 
@@ -54,7 +54,7 @@ const installedHash = (name: string) => existsSync(join(__dirname, name)) ? sha2
 function installedByUpdate({ previous, next }: UpdateState) {
     if (!previous || !next) return true;
 
-    return ENDCORD_FILES.every(name => {
+    return LARPCORD_FILES.every(name => {
         const installed = installedHash(name);
         return installed === previous[name] || installed === next[name];
     });
@@ -63,19 +63,19 @@ function installedByUpdate({ previous, next }: UpdateState) {
 /** Returns whether the kept files were put back. A kept copy that changed on disk since it was saved stays out */
 function restorePreviousVersion(state: UpdateState) {
     if (!installedByUpdate(state)) {
-        console.error(`[Endcord] Update ${state.hash} was replaced by another install, so nothing was put back`);
+        console.error(`[LarpCord] Update ${state.hash} was replaced by another install, so nothing was put back`);
         rmSync(STATE_FILE, { force: true });
         return false;
     }
 
-    const kept = ENDCORD_FILES.filter(name => existsSync(join(PREVIOUS_DIR, name)));
+    const kept = LARPCORD_FILES.filter(name => existsSync(join(PREVIOUS_DIR, name)));
     const changed = state.previous ? kept.filter(name => sha256(join(PREVIOUS_DIR, name)) !== state.previous![name]) : [];
 
     if (changed.length) {
-        console.error(`[Endcord] Update ${state.hash} never started properly, but ${changed.join(", ")} changed since it was kept, so nothing was put back`);
+        console.error(`[LarpCord] Update ${state.hash} never started properly, but ${changed.join(", ")} changed since it was kept, so nothing was put back`);
     } else {
         for (const name of kept) copyFileSync(join(PREVIOUS_DIR, name), join(__dirname, name));
-        console.error(`[Endcord] Update ${state.hash} never started properly, went back to the previous version`);
+        console.error(`[LarpCord] Update ${state.hash} never started properly, went back to the previous version`);
     }
 
     writeFileDurably(REJECTED_FILE, JSON.stringify({ hash: state.hash, at: Date.now(), notified: false }));
@@ -104,7 +104,7 @@ export function keepPreviousVersion(hash: string, next?: Record<string, string>)
 
     mkdirSync(PREVIOUS_DIR, { recursive: true });
     const previous: Record<string, string> = {};
-    for (const name of ENDCORD_FILES) {
+    for (const name of LARPCORD_FILES) {
         const current = join(__dirname, name);
         if (!existsSync(current)) continue;
 
@@ -120,7 +120,7 @@ export function finishSwap(hash: string) {
     writeState({ ...readState(), hash, swapping: false, loads: 0 });
 }
 
-/** Called by the renderer once Endcord is running. Returns whether this is the first start of an update */
+/** Called by the renderer once LarpCord is running. Returns whether this is the first start of an update */
 export function confirmUpdate() {
     const justUpdated = existsSync(STATE_FILE);
     const state = readState();
@@ -143,7 +143,7 @@ export function takeRollbackNotice() {
 export function getRollbackStatus() {
     return {
         pending: existsSync(STATE_FILE),
-        hasPrevious: ENDCORD_FILES.every(name => existsSync(join(PREVIOUS_DIR, name))),
+        hasPrevious: LARPCORD_FILES.every(name => existsSync(join(PREVIOUS_DIR, name))),
         rejected: readRejection()?.hash ?? null
     };
 }
@@ -154,7 +154,7 @@ export function recoverInterruptedUpdate() {
     if (!state?.swapping) return false;
 
     // Every file made it, only the note saying so didn't, or an installer put the same release in place since
-    if (state.next && ENDCORD_FILES.every(name => installedHash(name) === state.next![name])) {
+    if (state.next && LARPCORD_FILES.every(name => installedHash(name) === state.next![name])) {
         finishSwap(state.hash);
         return false;
     }

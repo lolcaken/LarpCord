@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -51,7 +51,7 @@ export const settings = definePluginSettings({
                 <Button
                     variant="positive"
                     onClick={() => {
-                        EndcordNative.native.openExternal("https://github.com/sponsors/mantikafasi");
+                        LarpCordNative.native.openExternal("https://github.com/sponsors/mantikafasi");
                     }}
                 >
                     {t("Support ReviewDB development")}</Button>
@@ -62,7 +62,7 @@ export const settings = definePluginSettings({
                     if (token)
                         url += `/api/redirect?token=${encodeURIComponent(token)}`;
 
-                    EndcordNative.native.openExternal(url);
+                    LarpCordNative.native.openExternal(url);
                 }}>
                     {t("ReviewDB website")}</Button>
 

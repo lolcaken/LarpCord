@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -16,7 +16,7 @@ export const cl = classNameFactory("vc-more-stickers-");
 export const clPicker = (className: string, ...args: any[]) => cl(`picker-${className}`, ...args);
 
 const CORS_PROXY = "https://cors.keiran0.workers.dev?url=";
-const Native = IS_WEB ? null : EndcordNative.pluginHelpers.MoreStickers as PluginNative<typeof import("./native")>;
+const Native = IS_WEB ? null : LarpCordNative.pluginHelpers.MoreStickers as PluginNative<typeof import("./native")>;
 
 function corsUrl(url: string | URL) {
     return CORS_PROXY + encodeURIComponent(url.toString());

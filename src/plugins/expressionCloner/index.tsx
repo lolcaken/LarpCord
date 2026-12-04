@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -8,10 +8,10 @@ import { findGroupChildrenByChildId, NavContextMenuPatchCallback } from "@api/Co
 import { migratePluginSettings } from "@api/Settings";
 import { BaseText } from "@components/BaseText";
 import { CheckedTextInput } from "@components/CheckedTextInput";
-import { EndcordModal } from "@components/EndcordModal";
 import { Flex } from "@components/Flex";
-import { Guild, GuildSticker } from "@endcord/discord-types";
-import { StickerFormatType } from "@endcord/discord-types/enums";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { Guild, GuildSticker } from "@larpcord/discord-types";
+import { StickerFormatType } from "@larpcord/discord-types/enums";
 import { Devs } from "@utils/constants";
 import { getGuildAcronym } from "@utils/discord";
 import { t } from "@utils/i18n";
@@ -319,7 +319,7 @@ function buildMenuItem(type: "Emoji" | "Sticker", fetchData: () => Promisable<Om
                     const url = getUrl(data, 128);
 
                     return modalProps => (
-                        <EndcordModal
+                        <LarpCordModal
                             {...modalProps}
                             title={
                                 <Flex gap="0.5em" alignItems="center">
@@ -336,7 +336,7 @@ function buildMenuItem(type: "Emoji" | "Sticker", fetchData: () => Promisable<Om
                             }
                         >
                             <CloneModal data={data} />
-                        </EndcordModal>
+                        </LarpCordModal>
                     );
                 })
             }

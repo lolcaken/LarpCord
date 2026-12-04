@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -56,7 +56,7 @@ function CloudSetupSection() {
             <SectionHeading text={t("Cloud Integrations")} />
 
             <Paragraph size="md" className={Margins.bottom20}>
-                {t("Endcord comes with a cloud integration that adds goodies like settings sync across devices. It")}{" "}<Link href="https://endcord.com/cloud/privacy">{t("respects your privacy")}</Link>{t(", and the")}{" "}<Link href="https://github.com/Endcord/Endcord">{t("source code")}</Link>{" "}{t("is AGPL 3.0 licensed so you can host it yourself.")}
+                {t("LarpCord comes with a cloud integration that adds goodies like settings sync across devices. It")}{" "}<Link href="https://github.com/lolcaken/LarpCord/cloud/privacy">{t("respects your privacy")}</Link>{t(", and the")}{" "}<Link href="https://github.com/lolcaken/LarpCord">{t("source code")}</Link>{" "}{t("is AGPL 3.0 licensed so you can host it yourself.")}
             </Paragraph>
             <FormSwitch
                 key="backend"
@@ -115,7 +115,7 @@ function SettingsSyncSection() {
                 <FormSwitch
                     key="cloud-sync"
                     title={t("Enable Settings Sync")}
-                    description={t("Save your Endcord settings to the cloud so you can easily keep them the same on all your devices")}
+                    description={t("Save your LarpCord settings to the cloud so you can easily keep them the same on all your devices")}
                     value={cloud.settingsSync}
                     onChange={v => { cloud.settingsSync = v; }}
                     disabled={!cloud.authenticated}

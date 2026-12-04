@@ -1,15 +1,15 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { Button } from "@components/Button";
-import { EndcordModal } from "@components/EndcordModal";
 import { Flex } from "@components/Flex";
 import { Heading } from "@components/Heading";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { Paragraph } from "@components/Paragraph";
-import type { RenderModalProps } from "@endcord/discord-types";
+import type { RenderModalProps } from "@larpcord/discord-types";
 import { t } from "@utils/i18n";
 import { Checkbox, FluxDispatcher, MessageActions, openModal, PendingReplyStore, showToast, Toasts, useEffect, useState } from "@webpack/common";
 
@@ -106,7 +106,7 @@ function UploadClipFileModal({ modalProps, channelId, clip }: { modalProps: Rend
     }
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...modalProps}
             title={t("Upload Clip File")}
             notice={notice}
@@ -155,6 +155,6 @@ function UploadClipFileModal({ modalProps, channelId, clip }: { modalProps: Rend
                     <BooleanField label={t("Thumbnail")} value={thumbnail} onChange={setThumbnail} disabled={uploading} />
                 </Flex>
             </Flex>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }

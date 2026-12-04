@@ -5,11 +5,11 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
-using EndcordInstaller.Core;
-using EndcordInstaller.Localization;
+using LarpCordInstaller.Core;
+using LarpCordInstaller.Localization;
 using Microsoft.Win32;
 
-namespace EndcordInstaller.Tests
+namespace LarpCordInstaller.Tests
 {
     public static class InstallerTestRunner
     {
@@ -115,7 +115,7 @@ namespace EndcordInstaller.Tests
             {
                 var asset = new JsonObject();
                 asset["name"] = kv.Key;
-                asset["url"] = (folder == "desktop/" ? DesktopEngine.FileBase : "https://raw.githubusercontent.com/Endcord/Endcord/main/" + folder) + kv.Key;
+                asset["url"] = (folder == "desktop/" ? DesktopEngine.FileBase : "https://raw.githubusercontent.com/lolcaken/LarpCord/main/" + folder) + kv.Key;
                 asset["sha256"] = kv.Value;
                 list.Add(asset);
             }
@@ -221,7 +221,7 @@ namespace EndcordInstaller.Tests
             string root = CreateSandbox(out paths);
             var savedKey = ReleaseManifest.PublicKey;
             var savedFetch = ReleaseManifest.FetchDesktop;
-            const string testKeys = @"Software\EndcordInstallerSelfTest";
+            const string testKeys = @"Software\LarpCordInstallerSelfTest";
             string regKey = testKeys + @"\Uninstall-" + Guid.NewGuid().ToString("N").Substring(0, 8);
             try
             {
@@ -330,7 +330,7 @@ namespace EndcordInstaller.Tests
 
         static string CreateSandbox(out InstallerPaths paths)
         {
-            string root = Path.Combine(Path.GetTempPath(), "endcord-installer-test-" + Guid.NewGuid().ToString("N").Substring(0, 8));
+            string root = Path.Combine(Path.GetTempPath(), "larpcord-installer-test-" + Guid.NewGuid().ToString("N").Substring(0, 8));
             string roaming = Path.Combine(root, "Roaming");
             string local = Path.Combine(root, "Local");
             Directory.CreateDirectory(roaming);
@@ -350,15 +350,15 @@ namespace EndcordInstaller.Tests
         static void CreatePayloadDir(string dir)
         {
             Directory.CreateDirectory(dir);
-            File.WriteAllText(Path.Combine(dir, "patcher.js"), "// endcord patcher\n");
-            File.WriteAllText(Path.Combine(dir, "preload.js"), "// endcord preload\n");
+            File.WriteAllText(Path.Combine(dir, "patcher.js"), "// larpcord patcher\n");
+            File.WriteAllText(Path.Combine(dir, "preload.js"), "// larpcord preload\n");
             File.WriteAllText(Path.Combine(dir, "renderer.js"), "definePlugin({ name: \"AlwaysAnimate\" });\n");
-            File.WriteAllText(Path.Combine(dir, "renderer.css"), "/* endcord css */\n");
+            File.WriteAllText(Path.Combine(dir, "renderer.css"), "/* larpcord css */\n");
         }
 
         static void TestPayloadIntegrity()
         {
-            string tmp = Path.Combine(Path.GetTempPath(), "endcord-payload-" + Guid.NewGuid().ToString("N"));
+            string tmp = Path.Combine(Path.GetTempPath(), "larpcord-payload-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(tmp);
             try
             {
@@ -394,7 +394,7 @@ namespace EndcordInstaller.Tests
                 {
                     string msg = Loc.F("mig.banner.prompt", cl);
                     Assert(msg.Contains(cl), "Prompt in " + lang.Code + " missing client name " + cl);
-                    Assert(msg.Contains("Endcord"), "Prompt in " + lang.Code + " missing Endcord");
+                    Assert(msg.Contains("LarpCord"), "Prompt in " + lang.Code + " missing LarpCord");
                 }
             }
             Loc.SetLanguage("en");
@@ -458,7 +458,7 @@ namespace EndcordInstaller.Tests
             string sandbox = CreateSandbox(out paths);
             try
             {
-                // Seed existing Endcord settings to verify backup & restore
+                // Seed existing LarpCord settings to verify backup & restore
                 Directory.CreateDirectory(paths.SettingsDir);
                 File.WriteAllText(paths.SettingsFile, "{\"useQuickCss\":false,\"plugins\":{\"BlurNSFW\":{\"enabled\":true}}}");
 
@@ -554,31 +554,31 @@ namespace EndcordInstaller.Tests
                 var conflicts = InstallationEngine.FindConflicts(det.Installs);
                 Assert(conflicts.Count == 1 && conflicts[0].ForeignMods[0].Id == "vencord", "Should detect Vencord conflict");
 
-                // 1. Install Endcord with Turkish selected (replacing Vencord loader & syncing client language)
+                // 1. Install LarpCord Client with Turkish selected (replacing Vencord loader & syncing client language)
                 Loc.SetLanguage("tr");
                 var installOut = InstallationEngine.RunInstall(paths, det.Installs, false, false, null, CancellationToken.None);
                 Assert(installOut.Success && !installOut.WasUpdate, "First install should succeed");
                 Assert(Directory.GetFileSystemEntries(Path.Combine(updating, "resources")).Length == 0, "Discord's unfinished update must be left alone");
-                Assert(installOut.AffectedInstalls[0].HasEndcord, "Endcord should be active after install");
+                Assert(installOut.AffectedInstalls[0].HasLarpCord, "LarpCord should be active after install");
                 var clientSettings = Json.ParseObject(FileOps.ReadText(paths.SettingsFile));
                 Assert(clientSettings != null && Convert.ToString(clientSettings["language"]) == "tr", "Client settings.json should inherit installer language 'tr'");
                 Loc.SetLanguage("en");
 
-                // 2. Running it again over an Endcord that's already installed updates it
+                // 2. Running it again over an LarpCord that's already installed updates it
                 var det2 = ClientDetector.Detect(paths, null);
                 var updateOut = InstallationEngine.RunInstall(paths, det2.Installs, false, false, null, CancellationToken.None);
                 Assert(updateOut.Success && updateOut.WasUpdate, "Second install should be recognized as seamless update");
 
-                // 2b. An installer older than the Endcord it finds (Endcord updated itself since) keeps the newer files, when
-                // the current signed release confirms they're Endcord's
+                // 2b. An installer older than the LarpCord it finds (LarpCord updated itself since) keeps the newer files, when
+                // the current signed release confirms they're LarpCord's
                 var savedFetch = ReleaseManifest.Fetch;
                 var savedKey = ReleaseManifest.PublicKey;
                 string distPatcher = Path.Combine(paths.Dist, "patcher.js");
                 try
                 {
                     ReleaseManifest.PublicKey = TestPublicKey();
-                    File.WriteAllText(Path.Combine(payloadDir, "patcher.js"), "// Endcord aaaaaaa\n// Version: 4.1.1\n// endcord patcher\n");
-                    string newer = "// Endcord bbbbbbb\n// Version: 4.10.0\n// newer patcher\n";
+                    File.WriteAllText(Path.Combine(payloadDir, "patcher.js"), "// LarpCord aaaaaaa\n// Version: 4.1.1\n// larpcord patcher\n");
+                    string newer = "// LarpCord bbbbbbb\n// Version: 4.10.0\n// newer patcher\n";
                     File.WriteAllText(distPatcher, newer);
                     var released = new Dictionary<string, string>();
                     foreach (var name in InstallationEngine.PayloadFiles) released[name] = FileOps.Sha256(Path.Combine(paths.Dist, name));
@@ -587,12 +587,12 @@ namespace EndcordInstaller.Tests
 
                     var oldOut = InstallationEngine.RunInstall(paths, det2.Installs, false, false, null, CancellationToken.None);
                     Assert(oldOut.Success && oldOut.KeptVersion == "4.10.0" && oldOut.PayloadVersion == "4.1.1",
-                        "An older installer should keep Endcord 4.10.0, kept " + (oldOut.KeptVersion ?? "nothing"));
+                        "An older installer should keep LarpCord 4.10.0, kept " + (oldOut.KeptVersion ?? "nothing"));
                     Assert(FileOps.ReadText(distPatcher) == newer, "The newer patcher.js must not be replaced by an older one");
-                    Assert(oldOut.AffectedInstalls.Count == 1 && oldOut.AffectedInstalls[0].HasEndcord, "Discord should still be hooked up after keeping the newer files");
+                    Assert(oldOut.AffectedInstalls.Count == 1 && oldOut.AffectedInstalls[0].HasLarpCord, "Discord should still be hooked up after keeping the newer files");
 
                     // A file planted in the folder that claims a high version isn't the release's: replaced
-                    File.WriteAllText(distPatcher, "// Endcord planted\n// Version: 9.9.9\n// not Endcord's\n");
+                    File.WriteAllText(distPatcher, "// LarpCord planted\n// Version: 9.9.9\n// not LarpCord's\n");
                     var plantedOut = InstallationEngine.RunInstall(paths, det2.Installs, false, false, null, CancellationToken.None);
                     Assert(plantedOut.Success && plantedOut.KeptVersion == null && FileOps.ReadText(distPatcher).Contains("4.1.1"),
                         "Files the release doesn't vouch for must be replaced, kept " + (plantedOut.KeptVersion ?? "nothing"));
@@ -611,10 +611,10 @@ namespace EndcordInstaller.Tests
 
                     // 2c. One that is newer, or an install from before versions were written down, updates as before
                     ReleaseManifest.Fetch = () => { throw new Exception("The manifest must not be asked for when the installer is the newer one"); };
-                    File.WriteAllText(distPatcher, "// Endcord ccccccc\n// Version: 4.1.0\n");
+                    File.WriteAllText(distPatcher, "// LarpCord ccccccc\n// Version: 4.1.0\n");
                     var newOut = InstallationEngine.RunInstall(paths, det2.Installs, false, false, null, CancellationToken.None);
-                    Assert(newOut.Success && newOut.KeptVersion == null && FileOps.ReadText(distPatcher).Contains("4.1.1"), "A newer installer should update Endcord");
-                    File.WriteAllText(distPatcher, "// Endcord 479410c\n// Standalone: true\n");
+                    Assert(newOut.Success && newOut.KeptVersion == null && FileOps.ReadText(distPatcher).Contains("4.1.1"), "A newer installer should update LarpCord");
+                    File.WriteAllText(distPatcher, "// LarpCord 479410c\n// Standalone: true\n");
                     var unknownOut = InstallationEngine.RunInstall(paths, det2.Installs, false, false, null, CancellationToken.None);
                     Assert(unknownOut.Success && unknownOut.KeptVersion == null && FileOps.ReadText(distPatcher).Contains("4.1.1"), "An install without a version line should be updated");
                     Assert(InstallationEngine.ReadPayloadVersion(Path.Combine(payloadDir, "missing.js")) == null, "A missing patcher has no version");
@@ -640,7 +640,7 @@ namespace EndcordInstaller.Tests
                 Assert(!Directory.Exists(venDist), "Vencord dist should be cleaned up");
                 Assert(File.Exists(Path.Combine(venSettings, "settings.json")), "Vencord user settings must NEVER be deleted");
 
-                // 4. Uninstall Endcord: restores vanilla app.asar
+                // 4. Uninstall LarpCord Client: restores vanilla app.asar
                 var det3 = ClientDetector.Detect(paths, null);
                 var uninstOut = InstallationEngine.RunUninstall(paths, det3.Installs, false, null, CancellationToken.None);
                 Assert(uninstOut.Success, "Uninstall should succeed");
@@ -708,7 +708,7 @@ namespace EndcordInstaller.Tests
                 File.WriteAllText(paths.SettingsFile, "{\"plugins\": {");
                 InstallationEngine.SyncClientLanguageSetting(paths, "tr");
                 Assert(File.ReadAllText(paths.SettingsFile) == "{\"plugins\": {", "A settings.json that doesn't parse must not be overwritten");
-                Assert(File.ReadAllText(Path.Combine(paths.EndcordRoot, "installer-state.json")).Contains("\"tr\""), "The language must still reach installer-state.json");
+                Assert(File.ReadAllText(Path.Combine(paths.LarpCordRoot, "installer-state.json")).Contains("\"tr\""), "The language must still reach installer-state.json");
                 File.WriteAllText(paths.SettingsFile, "{\"plugins\": {}}");
                 InstallationEngine.SyncClientLanguageSetting(paths, "fr");
                 string synced = File.ReadAllText(paths.SettingsFile);

@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -9,7 +9,7 @@ import * as $ChatButtons from "./ChatButtons";
 import * as $Commands from "./Commands";
 import * as $ContextMenu from "./ContextMenu";
 import * as $DataStore from "./DataStore";
-import * as $EndcordVisibility from "./EndcordVisibility";
+import * as $LarpCordVisibility from "./LarpCordVisibility";
 import * as $MemberListDecorators from "./MemberListDecorators";
 import * as $MessageAccessories from "./MessageAccessories";
 import * as $MessageDecorations from "./MessageDecorations";
@@ -129,9 +129,9 @@ export const UserArea = $UserArea;
 export const HeaderBar = $HeaderBar;
 
 /**
- * Hiding everything Endcord shows, as the HideEndcord plugin does with F8
+ * Hiding everything LarpCord shows, as the HideLarpCord plugin does with F8
  */
-export const EndcordVisibility = $EndcordVisibility;
+export const LarpCordVisibility = $LarpCordVisibility;
 
 export const NicknameIcons = $NicknameIcons;
 

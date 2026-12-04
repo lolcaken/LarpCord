@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-namespace EndcordInstaller.Core
+namespace LarpCordInstaller.Core
 {
     /// <summary>Insertion-ordered JSON object (keeps settings files diff-friendly).</summary>
     public sealed class JsonObject : IEnumerable<KeyValuePair<string, object>>

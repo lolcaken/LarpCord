@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -31,7 +31,7 @@ interface ActionBarProps {
 export function ActionBar({ hint, primaryLabel, showActionsHint }: ActionBarProps) {
     return (
         <div className={cl("footer")}>
-            <span className={cl("footer-hint")}>{hint ?? "Endcord"}</span>
+            <span className={cl("footer-hint")}>{hint ?? "LarpCord"}</span>
             <div className={cl("footer-actions")}>
                 {primaryLabel && (
                     <span className={cl("footer-action")}>

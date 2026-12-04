@@ -1,26 +1,28 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { IS_SAFE_MODE } from "@api/SafeMode";
 import { Settings, SettingsStore } from "@api/Settings";
-import { ThemeStore } from "@endcord/discord-types";
+import { ThemeStore } from "@larpcord/discord-types";
 import { createAndAppendStyle } from "@utils/css";
 import { PopoutWindowStore } from "@webpack/common";
 
-import { endcordRootNode,userStyleRootNode } from "./Styles";
+import { larpcordRootNode,userStyleRootNode } from "./Styles";
 
 let style: HTMLStyleElement | undefined;
 let themesStyle: HTMLStyleElement | undefined;
 let watchingQuickCss = false;
+/** The blob URLs the current theme stylesheet uses (web build only) */
+let liveThemeObjectUrls: string[] = [];
 
 // Empty Custom CSS and no themes, as on most installs, need no stylesheet on the page at all
 function applyQuickCss(css: string) {
     if (!style && !css) return;
 
-    style ??= createAndAppendStyle("endcord-custom-css", userStyleRootNode);
+    style ??= createAndAppendStyle("larpcord-custom-css", userStyleRootNode);
     style.textContent = css;
     // At the time of writing this, changing textContent resets the disabled state
     style.disabled = !Settings.useQuickCss;
@@ -31,8 +33,8 @@ async function toggle(isEnabled: boolean) {
     if (!watchingQuickCss) {
         if (isEnabled) {
             watchingQuickCss = true;
-            EndcordNative.quickCss.addChangeListener(applyQuickCss);
-            applyQuickCss(await EndcordNative.quickCss.get());
+            LarpCordNative.quickCss.addChangeListener(applyQuickCss);
+            applyQuickCss(await LarpCordNative.quickCss.get());
         }
     } else if (style)
         style.disabled = !isEnabled;
@@ -59,27 +61,37 @@ async function initThemes() {
         })
         .filter(link => link !== null);
 
+    // Blobs made for the previous set are freed once this one takes over: one stayed in memory per theme per change
+    const objectUrls: string[] = [];
+
     if (IS_WEB) {
         for (const theme of enabledThemes) {
-            const themeData = await EndcordNative.themes.getThemeData(theme);
+            const themeData = await LarpCordNative.themes.getThemeData(theme);
             if (!themeData) continue;
             const blob = new Blob([themeData], { type: "text/css" });
-            links.push(URL.createObjectURL(blob));
+            const url = URL.createObjectURL(blob);
+            objectUrls.push(url);
+            links.push(url);
         }
     } else {
-        const localThemes = enabledThemes.map(theme => `endcord:///themes/${theme}?v=${Date.now()}`);
+        const localThemes = enabledThemes.map(theme => `larpcord:///themes/${theme}?v=${Date.now()}`);
         links.push(...localThemes);
     }
 
     if (!themesStyle && !links.length) return;
 
     if (!themesStyle) {
-        themesStyle = createAndAppendStyle("endcord-themes", userStyleRootNode);
+        themesStyle = createAndAppendStyle("larpcord-themes", userStyleRootNode);
         // Custom CSS stays last, so it can still override a theme
         if (style) userStyleRootNode.insertBefore(themesStyle, style);
     }
     themesStyle.textContent = links.map(link => `@import url("${link.trim()}");`).join("\n");
     updatePopoutWindows();
+
+    // Only the URLs the stylesheet no longer mentions are revoked, so this set keeps working if it is parsed again
+    const previousUrls = liveThemeObjectUrls;
+    liveThemeObjectUrls = objectUrls;
+    for (const url of previousUrls) URL.revokeObjectURL(url);
 }
 
 function applyToPopout(popoutWindow: Window | undefined, key: string) {
@@ -89,9 +101,9 @@ function applyToPopout(popoutWindow: Window | undefined, key: string) {
 
     const doc = popoutWindow.document;
 
-    doc.querySelector("endcord-root")?.remove();
+    doc.querySelector("larpcord-root")?.remove();
 
-    doc.documentElement.appendChild(endcordRootNode.cloneNode(true));
+    doc.documentElement.appendChild(larpcordRootNode.cloneNode(true));
 }
 
 function updatePopoutWindows() {
@@ -123,7 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (!IS_WEB) {
-        EndcordNative.quickCss.addThemeChangeListener(initThemes);
+        LarpCordNative.quickCss.addThemeChangeListener(initThemes);
     }
 }, { once: true });
 

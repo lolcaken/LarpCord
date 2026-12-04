@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -27,16 +27,16 @@ interface Card {
     animated?: boolean;
 }
 
-function endcordCard(badge: AddedBadge): Card | null {
+function larpcordCard(badge: AddedBadge): Card | null {
     const title = badge.title ?? badge.description;
     if (!title) return null;
 
-    return { title, eyebrow: badge.eyebrow, body: badge.body ?? t("Shown by Endcord"), image: badge.iconSrc };
+    return { title, eyebrow: badge.eyebrow, body: badge.body ?? t("Shown by LarpCord"), image: badge.iconSrc };
 }
 
 function getRichTooltip() {
     try {
-        return RichBadgeTooltip.$$endcordGetWrappedComponent();
+        return RichBadgeTooltip.$$larpcordGetWrappedComponent();
     } catch (e) {
         new Logger("BadgeAPI").error("Discord's badge hover card wasn't found", e);
         return undefined;
@@ -50,7 +50,7 @@ function getRichTooltip() {
 export function renderBadgeHoverCard(badge: any, anchor: ReactElement<any>, tooltipText: unknown, forceOpen: boolean, key: string) {
     if (!badge || forceOpen || badge.component) return null;
 
-    const isOwn = badge.isEndcordBadge === true;
+    const isOwn = badge.isLarpCordBadge === true;
     if (!isOwn && typeof tooltipText !== "string") return null;
 
     const { userId } = badge as { userId: string; };
@@ -59,7 +59,7 @@ export function renderBadgeHoverCard(badge: any, anchor: ReactElement<any>, tool
     const card: Card | null = view
         // The moving art where Discord has one, as its own cards play it
         ? { title: view.title, eyebrow: view.eyebrow, body: view.body, variant: view.nitro ? "nitro" : "default", image: view.animated ?? view.image, animated: !!view.animated }
-        : isOwn ? endcordCard(badge) : typeof tooltipText === "string" ? { title: tooltipText } : null;
+        : isOwn ? larpcordCard(badge) : typeof tooltipText === "string" ? { title: tooltipText } : null;
 
     const image = card?.image ?? badge.iconSrc ?? anchor?.props?.children?.props?.src;
     if (!card || !image) return null;

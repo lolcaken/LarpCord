@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { definePluginSettings } from "@api/Settings";
 import { managedStyleRootNode } from "@api/Styles";
-import { filled, pixelIcon, SOFT } from "@components/EndcordIcons";
+import { filled, pixelIcon, SOFT } from "@components/LarpCordIcons";
 import { openSettingsTabModal } from "@components/settings/tabs/BaseTab";
 import SettingsPlugin from "@plugins/_core/settings";
 import { Devs } from "@utils/constants";
@@ -15,7 +15,6 @@ import { removeFromArray } from "@utils/misc";
 import definePlugin, { OptionType, StartAt } from "@utils/types";
 
 import { ColorScale, DISCORD_DESIGN, DiscordScales, generateThemeCss, isSameDesign, PRESETS, ThemeDesign } from "./design";
-import { LookPreview } from "./LookPreview";
 
 // Brush icon: the handle at low opacity, the bristles solid
 const ThemeStudioTabIcon = pixelIcon([
@@ -94,9 +93,12 @@ export default definePlugin({
     enabledByDefault: true,
     settings,
 
-    // For Endcord's welcome screen, which can't import a plugin and does without the looks when this one is off
+    // For LarpCord's welcome screen, which can't import a plugin and does without the looks when this one is off
     presets: PRESETS,
-    LookPreview,
+    // Only the welcome screen's look step draws these, and only while the studio is open
+    get LookPreview() {
+        return (require("./LookPreview") as typeof import("./LookPreview")).LookPreview;
+    },
     saveDesign,
     isSameDesign,
     useDesign: () => settings.use(["design"]).design,
@@ -106,7 +108,7 @@ export default definePlugin({
 
     start() {
         SettingsPlugin.customEntries.push({
-            key: "endcord_theme_studio",
+            key: "larpcord_theme_studio",
             title: "Theme Studio",
             Component: require("./StudioTab").default,
             Icon: ThemeStudioTabIcon
@@ -118,7 +120,7 @@ export default definePlugin({
     },
 
     stop() {
-        removeFromArray(SettingsPlugin.customEntries, entry => entry.key === "endcord_theme_studio");
+        removeFromArray(SettingsPlugin.customEntries, entry => entry.key === "larpcord_theme_studio");
         style?.remove();
         style = undefined;
     }

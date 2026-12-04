@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-// What Discord itself knows about each of its badges, so a badge reads the same in Endcord as in Discord's own
+// What Discord itself knows about each of its badges, so a badge reads the same in LarpCord as in Discord's own
 // badge pages. Three sources, best first:
 //  1. Discord's badge catalog for that profile (GET /users/{id}/badges): the badge's real name, rarity, tier,
 //     unlock date and its line such as "A spoonful of knowledge". Rarity changes over time, so nothing beats it.
@@ -573,7 +573,7 @@ export function viewerOwnsBadge(type: DiscordBadgeType, profileBadges: any[] | u
     const me = UserStore.getCurrentUser()?.id;
     if (!me) return false;
     if (catalogEntry(type, me)?.owned) return true;
-    return profileBadges?.some(badge => (badge.discordBadge?.type ?? (badge.isEndcordBadge ? undefined : profileBadgeType(badge.id))) === type) ?? false;
+    return profileBadges?.some(badge => (badge.discordBadge?.type ?? (badge.isLarpCordBadge ? undefined : profileBadgeType(badge.id))) === type) ?? false;
 }
 
 /**
@@ -582,7 +582,7 @@ export function viewerOwnsBadge(type: DiscordBadgeType, profileBadges: any[] | u
  */
 export function describeDiscordBadge(badge: any, userId: string): DiscordBadgeView | undefined {
     const ref: DiscordBadgeRef | undefined = badge.discordBadge;
-    const type = ref?.type ?? (badge.isEndcordBadge ? undefined : profileBadgeType(badge.id));
+    const type = ref?.type ?? (badge.isLarpCordBadge ? undefined : profileBadgeType(badge.id));
     if (type == null) return undefined;
 
     // A stand-in from a plugin shows Discord's badge, but not what this account really owns

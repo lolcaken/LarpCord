@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { getUserSettingLazy } from "@api/UserSettings";
-import type { Theme } from "@endcord/discord-types";
+import type { Theme } from "@larpcord/discord-types";
 import type { PaletteCommand } from "@plugins/commandPalette/api/types";
 import { CircleIcon, HeadphonesIcon, MicIcon, MoonIcon } from "@plugins/commandPalette/ui/icons";
 import { findByCodeLazy } from "@webpack";

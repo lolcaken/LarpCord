@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -271,7 +271,7 @@ export function createLazyPluginAnalyzer() {
      * @returns {Promise<{ loadsWith: string[] } & ({ lazy: false } | { lazy: true, required: boolean, enabledByDefault: boolean, info: PluginListInfo, migratesFrom: string[] })>}
      */
     return async function analyze(dir, fileName) {
-        if (dir !== "plugins" || process.env.ENDCORD_NO_LAZY_PLUGINS) return { lazy: false, loadsWith: [] };
+        if (dir !== "plugins" || process.env.LARPCORD_NO_LAZY_PLUGINS) return { lazy: false, loadsWith: [] };
 
         crossImports ??= findCrossImports();
         const { importedByCore, imports } = await crossImports;

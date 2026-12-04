@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -134,7 +134,7 @@ export const Packs = () => {
                         <p>
                             {t("Currently LINE stickers/emojis supported only.")}{" "}<br />
 
-                            {t("Get Telegram stickers with")}{" "}<a href="#" onClick={() => EndcordNative.native.openExternal("https://github.com/lekoOwO/MoreStickersConverter")}>{" "}{t("MoreStickersConverter")}</a>.
+                            {t("Get Telegram stickers with")}{" "}<a href="#" onClick={() => LarpCordNative.native.openExternal("https://github.com/lekoOwO/MoreStickersConverter")}>{" "}{t("MoreStickersConverter")}</a>.
                         </p>
                     </Paragraph>
                     <Flex flexDirection="row" style={{

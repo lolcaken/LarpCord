@@ -1,15 +1,15 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { BaseText } from "@components/BaseText";
-import { EndcordModal } from "@components/EndcordModal";
 import { Heading } from "@components/Heading";
 import { BookCheckIcon, OpenExternalIcon, PencilIcon, StarFilled, StarOutlined, TrashIcon, UnsendIcon, WindowTopOutlineIcon, XLargeBoldIcon } from "@components/Icons";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { Paragraph } from "@components/Paragraph";
-import { RenderModalProps } from "@endcord/discord-types";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { loadAllIcons } from "@plugins/_core/concatenatedModules";
 import { bookmarkFolderColors, bookmarkPlaceholderName, closeOtherTabs, closeTab, closeTabsToTheLeft, closeTabsToTheRight, createTab, getDiscordFolderIcon, getDiscordFolderIconNames, hasClosedTabs, isBookmarkFolder, openedTabs, reopenClosedTab, settings, toggleCompactTab } from "@plugins/channelTabs/util";
 import { Bookmark, BookmarkFolder, Bookmarks, ChannelTabsProps, UseBookmarkMethods } from "@plugins/channelTabs/util/types";
@@ -144,7 +144,7 @@ function FolderIconPickerModal({ modalProps, modalKey, name, color, iconName, on
     }, [iconNames, search]);
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...modalProps}
             size="sm"
             title={<BaseText size="lg" weight="semibold">{t("Choose Folder Icon")}</BaseText>}
@@ -209,7 +209,7 @@ function FolderIconPickerModal({ modalProps, modalKey, name, color, iconName, on
                     </button>
                 ))}
             </div>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 
@@ -284,7 +284,7 @@ export function EditModal({ modalProps, modalKey, bookmark, onSave }: {
     const placeholder = bookmarkPlaceholderName(bookmark);
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...modalProps}
             size="sm"
             title={<BaseText size="lg" weight="semibold">{t("Edit Bookmark")}</BaseText>}
@@ -319,7 +319,7 @@ export function EditModal({ modalProps, modalKey, bookmark, onSave }: {
                         onChange={setName}
                     />
                 </>}
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 
@@ -335,7 +335,7 @@ function AddToFolderModal({ modalProps, modalKey, bookmarks, onSave }: {
     const [iconName, setIconName] = useState<string | undefined>();
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...modalProps}
             size="sm"
             title={<BaseText size="lg" weight="semibold">{t("Add Bookmark to Folder")}</BaseText>}
@@ -377,7 +377,7 @@ function AddToFolderModal({ modalProps, modalKey, bookmarks, onSave }: {
                 iconName={iconName}
                 setIconName={setIconName}
             />}
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 
@@ -387,7 +387,7 @@ function DeleteFolderConfirmationModal({ modalProps, modalKey, onConfirm }: {
     onConfirm: () => void;
 }) {
     return (
-        <EndcordModal
+        <LarpCordModal
             {...modalProps}
             size="sm"
             title={<BaseText size="lg" weight="semibold">{t("Are you sure?")}</BaseText>}
@@ -406,7 +406,7 @@ function DeleteFolderConfirmationModal({ modalProps, modalKey, onConfirm }: {
         >
             <Paragraph className={Margins.top16}>
                 {t("Deleting a bookmark folder will also delete all bookmarks within it.")}</Paragraph>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

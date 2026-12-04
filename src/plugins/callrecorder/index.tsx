@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -14,7 +14,7 @@ import definePlugin, { OptionType, type PluginNative } from "@utils/types";
 import { MediaEngineStore, UserStore, VoiceStateStore } from "@webpack/common";
 
 const logger = new Logger("CallRecorder");
-const Native = EndcordNative.pluginHelpers.RecordUrMic as PluginNative<typeof import("./native")>;
+const Native = LarpCordNative.pluginHelpers.RecordUrMic as PluginNative<typeof import("./native")>;
 
 const settings = definePluginSettings({
     autoStart: {

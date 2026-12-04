@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -8,8 +8,8 @@ import "./style.css";
 
 import { definePluginSettings, migratePluginSettings } from "@api/Settings";
 import { BaseText } from "@components/BaseText";
-import { EndcordModal } from "@components/EndcordModal";
 import { Flex } from "@components/Flex";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { Devs } from "@utils/constants";
 import { t } from "@utils/i18n";
 import {
@@ -152,7 +152,7 @@ pause`;
     };
 
     return (
-        <EndcordModal {...modalProps} size="lg" title={t("🔪 File Splitter")}>
+        <LarpCordModal {...modalProps} size="lg" title={t("🔪 File Splitter")}>
             <ModalContent>
                 <div style={{ padding: "16px" }}>
                     <BaseText size="md" style={{ marginBottom: "16px" }}>
@@ -278,7 +278,7 @@ pause`;
                         {t("Close")}</Button>
                 </Flex>
             </ModalFooter>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

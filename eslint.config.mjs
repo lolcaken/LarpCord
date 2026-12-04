@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -12,10 +12,10 @@ import simpleImportSort from "eslint-plugin-simple-import-sort";
 import unusedImports from "eslint-plugin-unused-imports";
 import tseslint from "typescript-eslint";
 
-import endcord from "./scripts/eslint/endcordRules.mjs";
+import larpcord from "./scripts/eslint/larpcordRules.mjs";
 
 export default tseslint.config(
-    { ignores: ["dist", "packages/endcord-types"] },
+    { ignores: ["dist", "packages/larpcord-types"] },
     {
         files: ["src/**/*.{tsx,ts,mts,mjs,js,jsx}", "test/**/*.mjs", "scripts/**/*.{ts,mjs}", "browser/*.ts", "desktop/src/*.ts", "eslint.config.mjs"],
         settings: {
@@ -35,7 +35,7 @@ export default tseslint.config(
     {
         files: ["src/**/*.{tsx,ts,mts,mjs,js,jsx}", "test/**/*.mjs", "scripts/**/*.{ts,mjs}", "browser/*.ts", "desktop/src/*.ts", "eslint.config.mjs"],
         plugins: {
-            "endcord": endcord,
+            "larpcord": larpcord,
             "simple-header": header,
             "@stylistic": stylistic,
             "@typescript-eslint": tseslint.plugin,
@@ -162,11 +162,11 @@ export default tseslint.config(
             "prefer-template": "error",
             "valid-typeof": "error",
 
-            // Mistakes only this codebase can make, see scripts/eslint/endcordRules.mjs
-            "endcord/layer-boundaries": "error",
-            "endcord/patch-replace-groups": "error",
-            "endcord/sensitive-settings": "error",
-            "endcord/webpack-common-at-load": "error",
+            // Mistakes only this codebase can make, see scripts/eslint/larpcordRules.mjs
+            "larpcord/layer-boundaries": "error",
+            "larpcord/patch-replace-groups": "error",
+            "larpcord/sensitive-settings": "error",
+            "larpcord/webpack-common-at-load": "error",
 
             // Security Rules
             "no-eval": "error",
@@ -233,7 +233,7 @@ export default tseslint.config(
             "desktop/src/preload.ts", "desktop/src/sharePicker.ts"
         ],
         rules: {
-            "endcord/absolute-program": "error",
+            "larpcord/absolute-program": "error",
             "no-restricted-imports": ["error", {
                 "paths": [{
                     "name": "child_process",

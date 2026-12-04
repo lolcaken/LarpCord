@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { TextButton } from "@components/Button";
-import { EndcordModal } from "@components/EndcordModal";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { SessionInfo } from "@plugins/betterSessions/types";
 import { getDefaultName, savedSessionsCache, saveSessionsToDataStore } from "@plugins/betterSessions/utils";
 import { t } from "@utils/i18n";
@@ -30,7 +30,7 @@ export function RenameModal({ props, session, state }: { props: RenderModalProps
     }
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...props}
             title={t("Rename")}
             actions={[
@@ -68,6 +68,6 @@ export function RenameModal({ props, session, state }: { props: RenderModalProps
                 >
                     {t("Reset Name")}</TextButton>
             </div>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }

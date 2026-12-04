@@ -1,5 +1,5 @@
 /*
- * Endcord, a modification for Discord's desktop app
+ * LarpCord, a modification for Discord's desktop app
  * Copyright (c) 2022 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -108,7 +108,7 @@ async function sortOutConflicts() {
 
     try {
         const worksAlone: boolean[] = await page.evaluate((patches: PatchInfo[]) => {
-            const { Webpack, Util, Plugins } = (window as any).Endcord;
+            const { Webpack, Util, Plugins } = (window as any).LarpCord;
             const ids = Object.keys(Webpack.wreq.m);
             const canon = (m: any) => typeof m === "string" ? Util.canonicalizeMatch(m) : Util.canonicalizeMatch(new RegExp(m.source, m.flags));
             const test = (m: any, s: string) => typeof m === "string" ? s.includes(m) : (m.lastIndex = 0, m.test(s));
@@ -152,7 +152,7 @@ async function printReport() {
 
     console.log();
 
-    console.log(`# Endcord Report${CANARY ? " (Canary)" : ""}`);
+    console.log(`# LarpCord Report${CANARY ? " (Canary)" : ""}`);
 
     console.log();
 
@@ -271,7 +271,7 @@ async function printReport() {
         }
 
         const body = JSON.stringify({
-            username: `Endcord Reporter${CANARY ? " (Canary)" : ""}`,
+            username: `LarpCord Reporter${CANARY ? " (Canary)" : ""}`,
             embeds
         });
 
@@ -318,7 +318,7 @@ page.on("console", async e => {
 
     const firstArg = await rawArgs[0]?.jsonValue();
 
-    const isEndcord = firstArg === "[Endcord]";
+    const isLarpCord = firstArg === "[LarpCord]";
     const isDebug = firstArg === "[PUP_DEBUG]";
     const isReporterMeta = firstArg === "[REPORTER_META]";
 
@@ -328,7 +328,7 @@ page.on("console", async e => {
     }
 
     outer:
-    if (isEndcord) {
+    if (isLarpCord) {
         try {
             var args = await Promise.all(e.args().map(a => a.jsonValue()));
         } catch {

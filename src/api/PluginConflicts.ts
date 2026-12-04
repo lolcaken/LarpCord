@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -21,7 +21,7 @@ const ConflictPairs: ReadonlyArray<readonly [string, string]> = [
     ["CleanerChannelGroups", "ShowHiddenChannels"],
     ["ContentWarning", "PinIcon"],
     ["CustomUserColors", "IrcColors"],
-    ["F8Break", "HideEndcord"],
+    ["F8Break", "HideLarpCord"],
     ["ChannelTabs", "RecentChannelSwitcher"],
     ["RoleColorEverywhere", "VoiceFakeDetector"],
 ];

@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -23,9 +23,9 @@ import { relative, resolve } from "path";
 import { compareNames } from "./lazyPlugins.mjs";
 
 // Must match CHUNKS_MARKER in src/shared/pluginChunks.ts
-const CHUNKS_MARKER = "\n/*endcord-chunks ";
+const CHUNKS_MARKER = "\n/*larpcord-chunks ";
 // Must match LOCALES_MARKER in src/shared/externalLocales.ts
-const LOCALES_MARKER = "\n/*endcord-locales\n";
+const LOCALES_MARKER = "\n/*larpcord-locales\n";
 
 const SKIP = Symbol("core-externals");
 
@@ -269,7 +269,7 @@ export async function buildChunkedRenderer(cfg, pluginsFor, chunkPlugins) {
     // 3. The core, now with what the chunks need from it
     const final = await esbuild.build({ ...cfg, plugins: pluginsFor(state), metafile: true });
     for (const input of Object.keys(final.metafile.inputs)) {
-        if (!core.has(input) && !input.startsWith("endcord-expose:")) throw new Error(`${input} joined the core after the chunks were made`);
+        if (!core.has(input) && !input.startsWith("larpcord-expose:")) throw new Error(`${input} joined the core after the chunks were made`);
     }
 
     // 4. The chunks
@@ -307,7 +307,7 @@ export async function buildChunkedRenderer(cfg, pluginsFor, chunkPlugins) {
             });
         if (/"(?:core:|\.\/chunk-)/.test(code)) throw new Error(`${path} still names a module the loader can't find`);
 
-        const wrapped = `EndcordChunks.c${id}=function(require,module,exports,${stripped.names.join(",")}){${code}\n};`;
+        const wrapped = `LarpCordChunks.c${id}=function(require,module,exports,${stripped.names.join(",")}){${code}\n};`;
         const minified = cfg.minify
             ? (await esbuild.transform(wrapped, { minify: true, target: cfg.target, legalComments: "none", logLevel: "warning" })).code
             : `${wrapped}\n`;
@@ -321,12 +321,12 @@ export async function buildChunkedRenderer(cfg, pluginsFor, chunkPlugins) {
     // Characters past Latin-1 are escaped like everywhere else in renderer.js
     const manifest = JSON.stringify(JSON.stringify(Object.fromEntries(lazy.map(p => [p.name, p.info]))))
         .replace(/[^\0-\xff]/g, c => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
-    texts[manifestId] = escapeChunk(`EndcordChunks.c${manifestId}=function(require,module){module.exports=JSON.parse(${manifest})};\n`);
+    texts[manifestId] = escapeChunk(`LarpCordChunks.c${manifestId}=function(require,module){module.exports=JSON.parse(${manifest})};\n`);
     deps[manifestId] = [];
 
     const screenCss = Object.fromEntries(Object.entries(state.screenCss ?? {}).sort(([a], [b]) => compareNames(a, b)));
     const screens = JSON.stringify(JSON.stringify(screenCss)).replace(/[^\0-\xff]/g, c => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
-    texts[screenId] = escapeChunk(`EndcordChunks.c${screenId}=function(require,module){module.exports=JSON.parse(${screens})};\n`);
+    texts[screenId] = escapeChunk(`LarpCordChunks.c${screenId}=function(require,module){module.exports=JSON.parse(${screens})};\n`);
     deps[screenId] = [];
 
     // What the preload needs to pick the chunks of the plugins that are on. loadsWith names plugin folders
@@ -364,7 +364,7 @@ export async function buildChunkedRenderer(cfg, pluginsFor, chunkPlugins) {
     const chunksAt = Buffer.byteLength(script);
     const dataAt = chunksAt + Buffer.byteLength(head);
     const tablesAt = tables ? chunksAt + Buffer.byteLength(section) : -1;
-    await writeFile(outfile, `${script}${section}${tables}/*endcord-layout ${chunksAt} ${dataAt} ${tablesAt}*/\n`);
+    await writeFile(outfile, `${script}${section}${tables}/*larpcord-layout ${chunksAt} ${dataAt} ${tablesAt}*/\n`);
 
     // Plain CSS imports outside a plugin folder (src/components) or of settings styles stay global (see stylePlugin);
     // esbuild gives each entry that imports one its own p<N>.css, which the chunks can't carry. Their files are
@@ -399,7 +399,7 @@ export async function buildChunkedRenderer(cfg, pluginsFor, chunkPlugins) {
         if (extra.length) await writeFile(legalFile, `${existing.trimEnd()}\n\n${extra.join("\n\n")}\n`);
     }
 
-    if (process.env.ENDCORD_METAFILE) {
+    if (process.env.LARPCORD_METAFILE) {
         await writeFile(`${outfile}.meta.json`, JSON.stringify(final.metafile));
         await writeFile(`${outfile}.chunks.meta.json`, JSON.stringify(split.metafile));
     }

@@ -1,15 +1,15 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { BaseText } from "@components/BaseText";
-import { EndcordModal } from "@components/EndcordModal";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Flex } from "@components/Flex";
 import { PlusIcon } from "@components/Icons";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { cl, logger } from "@plugins/songSpotlight.desktop/lib/utils";
 import { Native } from "@plugins/songSpotlight.desktop/service";
 import { parsers } from "@song-spotlight/api/handlers";
@@ -30,7 +30,7 @@ function AddSongModal({ modalProps, close, onAdd }: AddSongModalProps) {
 
     return (
         <ErrorBoundary>
-            <EndcordModal
+            <LarpCordModal
                 {...modalProps}
                 size="md"
                 title={t("Add a new song")}
@@ -83,7 +83,7 @@ function AddSongModal({ modalProps, close, onAdd }: AddSongModalProps) {
                         }}
                     />
                 </Flex>
-            </EndcordModal>
+            </LarpCordModal>
         </ErrorBoundary>
     );
 }

@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { Channel, Message } from "@endcord/discord-types";
+import { Channel, Message } from "@larpcord/discord-types";
 import { settings as PluginSettings } from "@plugins/toastNotifications/index";
 import { createRoot } from "@webpack/common";
 import type { JSX } from "react";

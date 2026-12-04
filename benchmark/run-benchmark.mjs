@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -11,13 +11,13 @@
 // mod's settings folder is moved aside for the run and restored afterwards). Variants are
 // interleaved round by round so background noise hits all of them equally.
 //
-// Usage: node benchmark/run-benchmark.mjs [--rounds 5] [--duration 120] [--mods endcord,vencord,equicord,vanilla] [--out benchmark/results]
+// Usage: node benchmark/run-benchmark.mjs [--rounds 5] [--duration 120] [--mods larpcord,vencord,equicord,vanilla] [--out benchmark/results]
 //
 // Requirements: Discord Stable logged in, Node 22+ (global fetch/WebSocket), the mods installed in
 // their usual %APPDATA% folders. Close Discord before starting. Do not use the PC while it runs.
 //
 // Endcord Desktop is measured the same way, on its own: --mods desktop --desktop <app folder> --profile <data folder>.
-// The profile is an ENDCORD_DESKTOP_DATA_DIR you have signed in to once and started a few times, as in daily use. Only
+// The profile is an LARPCORD_DESKTOP_DATA_DIR you have signed in to once and started a few times, as in daily use. Only
 // processes of that app folder are started, counted and stopped; Discord and the mods' settings are left alone.
 
 import { execSync, spawn } from "child_process";
@@ -30,7 +30,7 @@ const args = {};
 for (let i = 2; i < process.argv.length; i++) if (process.argv[i].startsWith("--")) args[process.argv[i].slice(2)] = process.argv[++i];
 const ROUNDS = Number(args.rounds ?? 5);
 const DURATION_S = Number(args.duration ?? 120);
-const MODS = (args.mods ?? "endcord,vencord,equicord,vanilla").split(",");
+const MODS = (args.mods ?? "larpcord,vencord,equicord,vanilla").split(",");
 const OUT = args.out ?? join(dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, "$1")), "results");
 const PORT = 9333;
 const DESKTOP = args.desktop;
@@ -50,10 +50,10 @@ const killDesktop = () => { try { ps(`Get-Process EndcordDesktop -ErrorAction Si
 const kill = mod => mod === "desktop" ? killDesktop() : killDiscord();
 
 // Vencord and Equicord only pick _app.asar when they believe they were loaded from app.asar
-// (Endcord finds it on its own, so it gets the exact loader its installer writes)
+// (LarpCord finds it on its own, so it gets the exact loader its installer writes)
 const asarHint = 'require.main.path = __dirname + ".asar"; ';
 const MOD_INFO = {
-    endcord: { name: "Endcord", settings: join(APPDATA, "Endcord", "settings"), bundle: join(APPDATA, "Endcord", "dist"), loader: () => `require(${JSON.stringify(join(APPDATA, "Endcord", "dist", "patcher.js"))});` },
+    larpcord: { name: "LarpCord", settings: join(APPDATA, "LarpCord", "settings"), bundle: join(APPDATA, "LarpCord", "dist"), loader: () => `require(${JSON.stringify(join(APPDATA, "LarpCord", "dist", "patcher.js"))});` },
     vencord: { name: "Vencord", settings: join(APPDATA, "Vencord", "settings"), bundle: join(APPDATA, "Vencord", "dist"), loader: () => `${asarHint}require(${JSON.stringify(join(APPDATA, "Vencord", "dist", "patcher.js"))});` },
     equicord: { name: "Equicord", settings: join(APPDATA, "Equicord", "settings"), bundle: join(APPDATA, "Equicord", "equicord.asar"), loader: () => `${asarHint}require(${JSON.stringify(join(APPDATA, "Equicord", "equicord.asar"))});` },
     vanilla: { name: "Vanilla Discord", loader: () => 'require(require("path").join(__dirname, "..", "_app.asar"));' },
@@ -156,7 +156,7 @@ async function measure(mod) {
     await sleep(4000);
     if (mod !== "desktop") writeFileSync(LOADER, MOD_INFO[mod].loader());
     const t0 = Date.now();
-    if (mod === "desktop") spawn(join(DESKTOP, "EndcordDesktop.exe"), [`--remote-debugging-port=${PORT}`], { detached: true, stdio: "ignore", env: { ...process.env, ENDCORD_DESKTOP_DATA_DIR: PROFILE } }).unref();
+    if (mod === "desktop") spawn(join(DESKTOP, "EndcordDesktop.exe"), [`--remote-debugging-port=${PORT}`], { detached: true, stdio: "ignore", env: { ...process.env, LARPCORD_DESKTOP_DATA_DIR: PROFILE } }).unref();
     else spawn(join(APP_DIR, "Discord.exe"), [`--remote-debugging-port=${PORT}`], { detached: true, stdio: "ignore" }).unref();
 
     let c, readyMs = null;
@@ -192,7 +192,7 @@ async function measure(mod) {
     const m = Object.fromEntries((await c.send("Performance.getMetrics")).metrics.map(x => [x.name, x.value]));
     const page = await c.ev(`(() => ({
         // Equicord exposes itself as window.Vencord too; its own core plugin gives it away
-        mod: window.Endcord ? "Endcord" : window.Vencord ? (Object.keys(Vencord.Plugins.plugins).some(n => n.includes("Equicord")) ? "Equicord" : "Vencord") : "none",
+        mod: window.LarpCord ? "LarpCord" : window.Vencord ? (Object.keys(Vencord.Plugins.plugins).some(n => n.includes("Equicord")) ? "Equicord" : "Vencord") : "none",
         styleEls: document.querySelectorAll("style").length,
         // Hidden means covered or minimized, where Chromium stops drawing and the run is not comparable
         visibility: document.visibilityState,

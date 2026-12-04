@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-// Packs "Endcord Installer.app" for macOS into dist/EndcordInstaller-macOS.zip. Run it after a build: it
+// Packs "LarpCord Installer.app" for macOS into dist/LarpCordInstaller-macOS.zip. Run it after a build: it
 // bundles dist/ like the Windows installer does. The app is a small shell script that shows native dialogs
 // and runs the bundled install.sh, so it can be built on any OS. The zip keeps Unix permissions, otherwise
 // macOS can't launch the app after unzipping.
@@ -15,8 +15,8 @@ import { fileURLToPath } from "url";
 import { crc32, deflateRawSync } from "zlib";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = join(ROOT, "dist", "EndcordInstaller-macOS.zip");
-const APP = "Endcord Installer.app";
+const OUT = join(ROOT, "dist", "LarpCordInstaller-macOS.zip");
+const APP = "LarpCord Installer.app";
 
 const version = readFileSync(join(ROOT, "installer", "InstallerGUI.cs"), "utf8").match(/AssemblyInformationalVersion\("([^"]+)"\)/)[1];
 
@@ -24,17 +24,17 @@ const infoPlist = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleName</key><string>Endcord Installer</string>
-    <key>CFBundleDisplayName</key><string>Endcord Installer</string>
-    <key>CFBundleIdentifier</key><string>com.endcord.installer</string>
+    <key>CFBundleName</key><string>LarpCord Installer</string>
+    <key>CFBundleDisplayName</key><string>LarpCord Installer</string>
+    <key>CFBundleIdentifier</key><string>com.larpcord.installer</string>
     <key>CFBundleVersion</key><string>${version}</string>
     <key>CFBundleShortVersionString</key><string>${version}</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleExecutable</key><string>EndcordInstaller</string>
+    <key>CFBundleExecutable</key><string>LarpCordInstaller</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>LSMinimumSystemVersion</key><string>10.13</string>
     <key>NSHighResolutionCapable</key><true/>
-    <key>NSAppleEventsUsageDescription</key><string>Endcord Installer asks Discord to quit before it changes Discord's files.</string>
+    <key>NSAppleEventsUsageDescription</key><string>LarpCord Installer asks Discord to quit before it changes Discord's files.</string>
 </dict>
 </plist>
 `;
@@ -46,10 +46,10 @@ const entries = [
     [`${APP}/Contents/MacOS/`, null, 0o40755],
     [`${APP}/Contents/Resources/`, null, 0o40755],
     [`${APP}/Contents/Info.plist`, Buffer.from(infoPlist), 0o100644],
-    [`${APP}/Contents/MacOS/EndcordInstaller`, readFileSync(join(ROOT, "scripts/macInstaller/EndcordInstaller")), 0o100755],
+    [`${APP}/Contents/MacOS/LarpCordInstaller`, readFileSync(join(ROOT, "scripts/macInstaller/LarpCordInstaller")), 0o100755],
     [`${APP}/Contents/Resources/install.sh`, readFileSync(join(ROOT, "install.sh")), 0o100755],
     [`${APP}/Contents/Resources/AppIcon.icns`, readFileSync(join(ROOT, "scripts/macInstaller/AppIcon.icns")), 0o100644],
-    // Endcord itself, so the app installs this exact build without downloading anything
+    // LarpCord itself, so the app installs this exact build without downloading anything
     [`${APP}/Contents/Resources/files/`, null, 0o40755],
     ...["patcher.js", "preload.js", "renderer.js", "renderer.css"].map(name =>
         [`${APP}/Contents/Resources/files/${name}`, readFileSync(join(ROOT, "dist", name)), 0o100644])
@@ -57,7 +57,7 @@ const entries = [
 
 // Scripts must have Unix line endings to run
 for (const entry of entries)
-    if (entry[1] && /EndcordInstaller$|install\.sh$/.test(entry[0])) entry[1] = Buffer.from(entry[1].toString("utf8").replace(/\r\n/g, "\n"));
+    if (entry[1] && /LarpCordInstaller$|install\.sh$/.test(entry[0])) entry[1] = Buffer.from(entry[1].toString("utf8").replace(/\r\n/g, "\n"));
 
 // Minimal zip writer: deflate for files, Unix modes in the external attributes ("made by" Unix)
 const now = new Date();
@@ -113,4 +113,4 @@ end.writeUInt32LE(centralSize, 12);
 end.writeUInt32LE(offset, 16);
 
 writeFileSync(OUT, Buffer.concat([...locals, ...centrals, end]));
-console.log(`Wrote ${OUT} (Endcord Installer ${version})`);
+console.log(`Wrote ${OUT} (LarpCord Installer ${version})`);

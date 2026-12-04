@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -7,9 +7,9 @@
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { definePluginSettings, migratePluginSettings, migrateRemovedPlugin } from "@api/Settings";
 import { Button } from "@components/Button";
-import { EndcordModal } from "@components/EndcordModal";
 import { RemixIcon } from "@components/Icons";
-import type { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import type { RenderModalProps } from "@larpcord/discord-types";
 import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { getCurrentChannel } from "@utils/discord";
@@ -325,7 +325,7 @@ function GifMakerModal({ url, isVideo, sourceWidth, sourceHeight, ...props }: Re
     };
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...props}
             size="lg"
             title={t("Make GIF")}
@@ -464,7 +464,7 @@ function GifMakerModal({ url, isVideo, sourceWidth, sourceHeight, ...props }: Re
                     </div>
                 </div>
             </div>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

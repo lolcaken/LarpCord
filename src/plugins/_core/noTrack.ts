@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { definePluginSettings } from "@api/Settings";
-import { WebpackRequire } from "@endcord/discord-types/webpack";
+import { WebpackRequire } from "@larpcord/discord-types/webpack";
 import { Devs } from "@utils/constants";
 import { Logger } from "@utils/Logger";
 import definePlugin, { OptionType, StartAt } from "@utils/types";
@@ -15,6 +15,12 @@ const settings = definePluginSettings({
         type: OptionType.BOOLEAN,
         description: "Disable Discord's tracking (analytics/'science')",
         default: true,
+        restartNeeded: true
+    },
+    deepSentryScan: {
+        type: OptionType.BOOLEAN,
+        description: "Read an unnamed bundle before deciding it is Sentry (blocking, freezes the page for a moment). Off by default: the name and window.DiscordSentry are checked instead",
+        default: false,
         restartNeeded: true
     }
 });
@@ -107,14 +113,27 @@ export default definePlugin({
                 }
 
                 if (!fileName.includes("sentry")) {
-                    const srcRequest = new XMLHttpRequest();
-                    srcRequest.open("GET", assetPath, false);
-                    srcRequest.send();
+                    // Reading the bundle tells for certain, but a synchronous request froze the page while it loaded.
+                    // Off by default: the window.DiscordSentry setter below still catches it, just a moment later
+                    if (settings.store.deepSentryScan) {
+                        const srcRequest = new XMLHttpRequest();
+                        srcRequest.open("GET", assetPath, false);
+                        srcRequest.send();
 
-                    // Final condition to see if this is the Sentry WebpackInstance
-                    // This is matching window.DiscordSentry=, but without `window` to avoid issues on some proxies
-                    if (!srcRequest.responseText.includes(".DiscordSentry=")) {
-                        return;
+                        // Final condition to see if this is the Sentry WebpackInstance
+                        // This is matching window.DiscordSentry=, but without `window` to avoid issues on some proxies
+                        if (!srcRequest.responseText.includes(".DiscordSentry=")) {
+                            return;
+                        }
+                    } else {
+                        // Never blocks: if the downloaded bundle turns out to be Sentry, it is removed the same way the
+                        // setter below removes it, only after this WebpackInstance was set up
+                        fetch(assetPath).then(res => res.text()).then(source => {
+                            if (!source.includes(".DiscordSentry=")) return;
+
+                            try { Reflect.deleteProperty(window, "DiscordSentry"); } catch { }
+                            new Logger("NoTrack", "#8caaee").info("Removed Sentry after it was found in an unnamed bundle");
+                        }).catch(() => { });
                     }
                 }
 

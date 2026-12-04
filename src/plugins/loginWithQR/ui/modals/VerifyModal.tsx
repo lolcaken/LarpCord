@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { BaseText } from "@components/BaseText";
 import { Button, TextButton } from "@components/Button";
-import { EndcordModal } from "@components/EndcordModal";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { images } from "@plugins/loginWithQR/images";
 import { getIntlMessage } from "@utils/discord";
 import { t as translateText } from "@utils/i18n";
@@ -102,7 +102,7 @@ function VerifyModal({
     }, [state]);
 
     return (
-        <EndcordModal size="sm" {...props} title={translateText("Verify Login")}>
+        <LarpCordModal size="sm" {...props} title={translateText("Verify Login")}>
             <div className={cl("device-content")}>
                 {state === VerifyState.LoggedIn ? (
                     <>
@@ -207,7 +207,7 @@ function VerifyModal({
                     </TextButton>
                 )}
             </div>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

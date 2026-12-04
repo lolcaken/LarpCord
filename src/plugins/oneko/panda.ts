@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import type { Pet } from "./pet";
 
-// The panda from the Endcord logo. Follows the puppy, and falls asleep first
+// The panda from the LarpCord logo. Follows the puppy, and falls asleep first
 
 const PALETTE: Record<string, string> = {
     o: "#0e1220", // outline

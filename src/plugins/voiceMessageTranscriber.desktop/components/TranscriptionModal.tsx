@@ -1,14 +1,14 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { BaseText } from "@components/BaseText";
-import { EndcordModal } from "@components/EndcordModal";
 import { Flex } from "@components/Flex";
 import { Heading } from "@components/Heading";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { settings } from "@plugins/voiceMessageTranscriber.desktop/settings";
 import { decodeAudio, fetchVoiceMessage } from "@plugins/voiceMessageTranscriber.desktop/utils/audio";
 import { cl, formatTranscript } from "@plugins/voiceMessageTranscriber.desktop/utils/misc";
@@ -96,7 +96,7 @@ export function TranscriptionModal(props: { modalProps: RenderModalProps, src: s
     };
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...modalProps}
             size="md"
             title={options.task === "translate" ? "Voice Message Translation" : "Voice Message Transcription"}
@@ -143,6 +143,6 @@ export function TranscriptionModal(props: { modalProps: RenderModalProps, src: s
                     </Flex>
                 )}
             </div>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }

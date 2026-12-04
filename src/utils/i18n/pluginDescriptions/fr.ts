@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -7,14 +7,14 @@
 import type { LangTable } from "@utils/i18n/types";
 
 export default (): LangTable => ({
-    CustomProfile: "Personnalisez visuellement votre profil Discord (pseudo, photo, bannière, badges, bio...). Les autres utilisateurs d'Endcord le voient aussi.",
+    CustomProfile: "Personnalisez visuellement votre profil Discord (pseudo, photo, bannière, badges, bio...). Les autres utilisateurs d'LarpCord le voient aussi.",
     MessageLogger: "Enregistre temporairement les messages supprimés et modifiés.",
-    HideEndcord: "Appuyez sur F8 pour masquer ou réafficher tout ce qu'Endcord affiche : boutons, icônes, entrées de menu, badges et réglages. Les plugins continuent de fonctionner.",
+    HideLarpCord: "Appuyez sur F8 pour masquer ou réafficher tout ce qu'LarpCord affiche : boutons, icônes, entrées de menu, badges et réglages. Les plugins continuent de fonctionner.",
     FakeNitro: "Permet d'utiliser les émojis, autocollants et le partage d'écran HD sans abonnement Nitro.",
     SmoothType: "Ajoute une animation fluide au curseur pendant la saisie.",
     ViewIcons: "Rend les avatars et les icônes de serveur cliquables pour les afficher en grand.",
-    ThemeLibrary: "Une bibliothèque de thèmes et d'extraits CSS pour Endcord.",
-    oneko: "Le panda d'Endcord suit ta souris. Tu peux lui ajouter un chat et un chiot dans les réglages.",
+    ThemeLibrary: "Une bibliothèque de thèmes et d'extraits CSS pour LarpCord.",
+    oneko: "Le panda d'LarpCord suit ta souris. Tu peux lui ajouter un chat et un chiot dans les réglages.",
     PlatformIndicators: "Affiche des indicateurs d'appareil (PC, Mobile, Web, Console) à côté des utilisateurs.",
     RelationshipNotifier: "Vous avertit lorsqu'un utilisateur vous retire de ses amis ou qu'un serveur vous expulse.",
     SilentTyping: "Masque l'indicateur « est en train d'écrire... » aux autres utilisateurs.",
@@ -88,7 +88,7 @@ export default (): LangTable => ({
     "BlockKrisp": "Empêche le chargement de Krisp",
     "BlurNSFW": "Floute les pièces jointes des salons NSFW jusqu'au survol",
     "BoldText": "/bold met votre message en gras 𝐮𝐧𝐢𝐜𝐨𝐝𝐞 (fonctionne sans markdown).",
-    "Bookmarks": "Mettez des messages en favoris (sans la limite de 50 épingles) et retrouvez-les via le menu Endcord.",
+    "Bookmarks": "Mettez des messages en favoris (sans la limite de 50 épingles) et retrouvez-les via le menu LarpCord.",
     "BypassPinPrompt": "Ignore la confirmation lors de l'épinglage",
     "BypassStatus": "Recevez les notifications de certaines sources en Ne pas déranger. Réglable au clic droit.",
     "Calculator": "/calc fait des calculs rapides dans le chat.",
@@ -158,7 +158,7 @@ export default (): LangTable => ({
     "Dragify": "Glissez utilisateurs, salons ou serveurs dans le chat pour insérer mentions ou invitations.",
     "EmbeddedURLs": "Transforme les liens de réseaux sociaux en liens intégrables, visibles directement dans Discord.",
     "EncryptedMessage": "Chiffre vos messages avec 400 techniques (0–399). Seuls ceux qui ont la clé peuvent les lire.",
-    "EndcordToolbox": "Ajoute le centre de contrôle d'Endcord à la barre de titre",
+    "LarpCordToolbox": "Ajoute le centre de contrôle d'LarpCord à la barre de titre",
     "EventLogs": "Journal : messages supprimés/modifiés, vocal, amis, serveurs.",
     "ExitSounds": "Joue un son de la soundboard en quittant le vocal.",
     "ExportDM": "Exporte vos messages privés avec médias, liens, autocollants et réactions en TXT/JSON/CSV/MD/HTML.",
@@ -264,7 +264,7 @@ export default (): LangTable => ({
     "MessageNotifier": "Recevez une notification quand certains utilisateurs écrivent",
     "MessagePeek": "Affiche le dernier message et son heure dans la liste des MP.",
     "MessageReminders": "Clic droit sur un message pour un rappel ; la notification vous y ramène.",
-    "MessageTags": "Étiquetez vos messages (À faire, Important...) et retrouvez-les via le menu Endcord en haut.",
+    "MessageTags": "Étiquetez vos messages (À faire, Important...) et retrouvez-les via le menu LarpCord en haut.",
     "MessageTranslate": "Traduit automatiquement les messages dans votre langue, avec cache et réglages par salon. Le texte des messages que vous voyez est envoyé à Google Traduction.",
     "MicLoopbackTester": "Ajoute une icône de test du micro au panneau utilisateur",
     "MiddleClickTweaks": "Réglages du clic du milieu, comme coller ou ouvrir des liens.",
@@ -282,7 +282,7 @@ export default (): LangTable => ({
     "NeonGlow": "Ajoute une lueur néon aux avatars, liens et boutons au survol.",
     "NeverPausePreviews": "Empêche les aperçus en appel/PiP (partage, streams) de se mettre en pause sans le focus",
     "NewGuildSettings": "Coupe automatiquement les nouveaux serveurs et ajuste d'autres réglages à l'arrivée",
-    "NewPluginsManager": "Vous prévient quand de nouveaux plugins arrivent dans Endcord",
+    "NewPluginsManager": "Vous prévient quand de nouveaux plugins arrivent dans LarpCord",
     "NoBlockedMessages": "Masque entièrement les messages bloqués ou ignorés",
     "NoDevtoolsWarning": "Supprime l'avertissement « HOLD UP » de la console. Empêche aussi Discord de masquer le token, évitant des déconnexions.",
     "NoDMWhileStreaming": "Masque notifications et MP/groupes pendant que vous streamez",
@@ -412,7 +412,7 @@ export default (): LangTable => ({
     "Summaries": "Active les résumés de conversation expérimentaux par IA sur tous les serveurs",
     "SuperReactionTweaks": "Réglez la limite de super réactions simultanées et utilisez-les par défaut",
     "SurfaceTranslate": "Traduit noms et sujets de salons et résultats de recherche. Le texte est envoyé à Google Traduction.",
-    "TextReplace": "Remplace du texte dans vos messages. Règles toutes faites dans #textreplace-rules sur le serveur Endcord",
+    "TextReplace": "Remplace du texte dans vos messages. Règles toutes faites dans #textreplace-rules sur le serveur LarpCord",
     "TextScreenshot": "Envoie du texte comme capture d'un message Discord avec votre profil",
     "ThemeAttributes": "Ajoute des attributs de données aux éléments pour les thèmes",
     "TidalEmbeds": "Intègre les morceaux TIDAL, lisibles dans Discord.",
@@ -515,7 +515,7 @@ export default (): LangTable => ({
     "SecretGuard": "Retient un message qui semble contenir un jeton, une clé, un mot de passe ou un numéro de carte. Appuyez de nouveau sur Entrée pour l'envoyer quand même.",
     "ColorText": "/color écrit votre message en couleur, grâce aux blocs de code colorés que Discord sait afficher.",
     "QuoteMessage": "Clic droit sur un message pour le citer dans votre zone de saisie, avec son auteur et un lien vers l'original, ou pour le copier comme citation.",
-    "DraftList": "Liste toutes les discussions où vous avez laissé un message non envoyé, pour y revenir et le terminer. Ouvrez-la depuis l'Endcord Toolbox de la barre de titre.",
+    "DraftList": "Liste toutes les discussions où vous avez laissé un message non envoyé, pour y revenir et le terminer. Ouvrez-la depuis l'LarpCord Toolbox de la barre de titre.",
     "LocalTimes": "Quand un message contient une heure avec un fuseau horaire, comme \"8pm EST\" ou \"14:00 UTC\", affiche dessous cette heure dans votre fuseau.",
     "SuspiciousLinks": "Vous prévient sous un message quand un lien se fait passer pour un site comme Discord ou Steam : noms ressemblants, lettres d'autres alphabets et liens qui cachent leur destination. Rien n'est vérifié en ligne.",
     "ReplyChain": "Clic droit sur une réponse pour voir toute la conversation à laquelle elle répond, depuis le premier message, dans une seule fenêtre.",

@@ -1,14 +1,14 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import "./ChatButton.css";
 
-import { EndcordOnly } from "@api/EndcordVisibility";
+import { LarpCordOnly } from "@api/LarpCordVisibility";
 import ErrorBoundary from "@components/ErrorBoundary";
-import { Channel } from "@endcord/discord-types";
+import { Channel } from "@larpcord/discord-types";
 import { t } from "@utils/i18n";
 import { Logger } from "@utils/Logger";
 import { classes } from "@utils/misc";
@@ -96,7 +96,7 @@ export type ChatBarButtonData = {
 export const ChatBarButtonMap = new Map<string, ChatBarButtonData>();
 const logger = new Logger("ChatButtons");
 
-function EndcordChatBarButtons(props: ChatBarProps) {
+function LarpCordChatBarButtons(props: ChatBarProps) {
     const { chatBarButtons } = useSettings(["uiElements.chatBarButtons.*"]).uiElements;
 
     const { analyticsName } = props.type;
@@ -116,7 +116,7 @@ function EndcordChatBarButtons(props: ChatBarProps) {
 export function _injectButtons(buttons: ReactNode[], props: ChatBarProps) {
     if (props.disabled || buttons.length === 0) return;
 
-    buttons.unshift(<EndcordOnly key="endcord-chat-buttons"><EndcordChatBarButtons {...props} /></EndcordOnly>);
+    buttons.unshift(<LarpCordOnly key="larpcord-chat-buttons"><LarpCordChatBarButtons {...props} /></LarpCordOnly>);
 }
 
 /**
@@ -173,7 +173,7 @@ addContextMenuPatch("textarea-context", (children, args) => {
     if (idx === -1) return;
 
     group.splice(idx, 0,
-        <Menu.MenuItem id="vc-chat-buttons" key="endcord-chat-buttons" label={t("Endcord Buttons")}>
+        <Menu.MenuItem id="vc-chat-buttons" key="larpcord-chat-buttons" label={t("LarpCord Buttons")}>
             {buttons.map(([id]) => (
                 <Menu.MenuCheckboxItem
                     label={id}

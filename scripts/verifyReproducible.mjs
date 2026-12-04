@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -19,7 +19,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILES = ["patcher.js", "preload.js", "renderer.js", "renderer.css"];
 
 function build(env) {
-    execFileSync(process.execPath, ["scripts/build/build.mjs", "--standalone"], { cwd: ROOT, stdio: "ignore", env: { ...process.env, ENDCORD_REMOTE: "Endcord/Endcord", ...env } });
+    execFileSync(process.execPath, ["scripts/build/build.mjs", "--standalone"], { cwd: ROOT, stdio: "ignore", env: { ...process.env, LARPCORD_REMOTE: "lolcaken/LarpCord", ...env } });
 
     return Object.fromEntries(FILES.map(name => [name, createHash("sha256").update(readFileSync(join(ROOT, "dist", name))).digest("hex")]));
 }
@@ -40,10 +40,10 @@ const releaseFlag = process.argv.indexOf("--release");
 
 if (releaseFlag !== -1) {
     const manifest = JSON.parse(readFileSync(process.argv[releaseFlag + 1], "utf8"));
-    const actual = build({ ENDCORD_HASH: manifest.hash, SOURCE_DATE_EPOCH: String(manifest.updatedAt + 1) });
+    const actual = build({ LARPCORD_HASH: manifest.hash, SOURCE_DATE_EPOCH: String(manifest.updatedAt + 1) });
 
     compare(`Release ${manifest.version}`, actual, Object.fromEntries(manifest.assets.map(asset => [asset.name, asset.sha256])));
 }
 
-const inputs = { ENDCORD_HASH: "reproducible", SOURCE_DATE_EPOCH: "1700000000000" };
+const inputs = { LARPCORD_HASH: "reproducible", SOURCE_DATE_EPOCH: "1700000000000" };
 compare("Two builds from this source", build(inputs), build(inputs));

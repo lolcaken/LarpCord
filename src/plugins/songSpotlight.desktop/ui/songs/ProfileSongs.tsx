@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -8,7 +8,7 @@ import { BaseText } from "@components/BaseText";
 import { Flex } from "@components/Flex";
 import { LinkIcon, PencilIcon } from "@components/Icons";
 import { Link } from "@components/Link";
-import { User } from "@endcord/discord-types";
+import { User } from "@larpcord/discord-types";
 import { listData } from "@plugins/songSpotlight.desktop/lib/api";
 import { useAuthorizationStore } from "@plugins/songSpotlight.desktop/lib/stores/AuthorizationStore";
 import { useSongStore } from "@plugins/songSpotlight.desktop/lib/stores/SongStore";

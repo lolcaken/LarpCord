@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { Activity, Application, User } from "@endcord/discord-types";
+import { Activity, Application, User } from "@larpcord/discord-types";
 import { CSSProperties, ImgHTMLAttributes, JSX } from "react";
 
-export type { Application, User } from "@endcord/discord-types";
+export type { Application, User } from "@larpcord/discord-types";
 
 export interface Developer {
     id: string;

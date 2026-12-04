@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -9,7 +9,7 @@ import { BOOT_AND_SETTINGS_REQUEST, BOOT_REQUEST } from "@shared/bootGuard";
 import { IpcEvents } from "@shared/IpcEvents";
 import { SettingsStore } from "@shared/SettingsStore";
 import { mergeDefaults } from "@utils/mergeDefaults";
-import { ipcMain } from "electron";
+import { app, ipcMain } from "electron";
 import { mkdirSync, readFileSync } from "fs";
 import { join } from "path";
 
@@ -36,6 +36,37 @@ function dropBadPluginEntries<T>(data: T): T {
         for (const name in plugins) if (!plugins[name] || typeof plugins[name] !== "object") delete plugins[name];
     }
     return data;
+}
+
+/**
+ * A slider drag or a burst of toggles fires a change per step. One write covers the burst, and anything still pending is
+ * written when the app quits, so a change is never lost
+ */
+function createSettingsWriter(file: string, getData: () => unknown) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const write = () => {
+        timer = undefined;
+        try {
+            writeFileDurably(file, JSON.stringify(getData(), null, 4));
+        } catch (e) {
+            console.error(`Failed to write ${file}`, e);
+        }
+    };
+
+    const flush = () => {
+        if (timer === undefined) return;
+        clearTimeout(timer);
+        write();
+    };
+
+    app.once("before-quit", flush);
+    app.once("will-quit", flush);
+    process.once("exit", flush);
+
+    return () => {
+        timer ??= setTimeout(write, 200);
+    };
 }
 
 const initialRendererSettings = dropBadPluginEntries(readSettings<Settings>("renderer", SETTINGS_FILE));
@@ -69,13 +100,7 @@ try {
 
 export const RendererSettings = new SettingsStore(initialRendererSettings);
 
-RendererSettings.addGlobalChangeListener(() => {
-    try {
-        writeFileDurably(SETTINGS_FILE, JSON.stringify(RendererSettings.plain, null, 4));
-    } catch (e) {
-        console.error("Failed to write renderer settings", e);
-    }
-});
+RendererSettings.addGlobalChangeListener(createSettingsWriter(SETTINGS_FILE, () => RendererSettings.plain));
 
 ipcMain.on(IpcEvents.GET_SETTINGS, (e, request?: unknown) => {
     if (!isTrustedSender(e, IpcEvents.GET_SETTINGS)) {
@@ -117,10 +142,4 @@ mergeDefaults(nativeSettings, DefaultNativeSettings);
 
 export const NativeSettings = new SettingsStore(nativeSettings as NativeSettings);
 
-NativeSettings.addGlobalChangeListener(() => {
-    try {
-        writeFileDurably(NATIVE_SETTINGS_FILE, JSON.stringify(NativeSettings.plain, null, 4));
-    } catch (e) {
-        console.error("Failed to write native settings", e);
-    }
-});
+NativeSettings.addGlobalChangeListener(createSettingsWriter(NATIVE_SETTINGS_FILE, () => NativeSettings.plain));

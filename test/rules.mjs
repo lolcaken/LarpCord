@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -8,7 +8,7 @@
 import { createRequire } from "module";
 import { join } from "path";
 
-import endcord from "../scripts/eslint/endcordRules.mjs";
+import larpcord from "../scripts/eslint/larpcordRules.mjs";
 
 const ROOT = join(import.meta.dirname, "..");
 const require = createRequire(join(ROOT, "package.json"));
@@ -20,12 +20,12 @@ function lint(rule, code, filename) {
     const messages = linter.verify(code, [{
         files: ["**/*.ts"],
         languageOptions: { parser: tseslint.parser, ecmaVersion: "latest", sourceType: "module" },
-        plugins: { endcord },
-        rules: { [`endcord/${rule}`]: "error" }
+        plugins: { larpcord },
+        rules: { [`larpcord/${rule}`]: "error" }
     }], { filename: join(ROOT, filename) });
 
     // Anything else means the sample never reached the rule, which would pass as clean
-    const noise = messages.find(message => message.ruleId !== `endcord/${rule}`);
+    const noise = messages.find(message => message.ruleId !== `larpcord/${rule}`);
     if (noise) throw new Error(`${rule}: ${noise.message}`);
 
     return messages;

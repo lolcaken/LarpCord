@@ -2,7 +2,7 @@
 
 ## Context
 
-Plugin natives run with full access to the PC, and Endcord's preload is attached to every Discord window. That includes pages that aren't Discord's web app, such as the splash screen. Each new `ipcMain.handle` was one more place to remember a sender check, and none of them had one.
+Plugin natives run with full access to the PC, and LarpCord's preload is attached to every Discord window. That includes pages that aren't Discord's web app, such as the splash screen. Each new `ipcMain.handle` was one more place to remember a sender check, and none of them had one.
 
 ## Decision
 
@@ -13,6 +13,6 @@ The QuickCSS editor is a `data:` page, so it has no origin to check. It gets an 
 ## Consequences
 
 - A new native can't forget the check, because there is nowhere to forget it.
-- Pages that aren't Discord get Discord's own preload and nothing from Endcord, so the splash screen no longer loads the renderer.
-- A custom `WEBAPP_ENDPOINT` runs Discord without Endcord until its origin is added to `src/shared/trustedOrigins.ts`.
+- Pages that aren't Discord get Discord's own preload and nothing from LarpCord, so the splash screen no longer loads the renderer.
+- A custom `WEBAPP_ENDPOINT` runs Discord without LarpCord until its origin is added to `src/shared/trustedOrigins.ts`.
 - `ipcMain.on` channels are left out on purpose. They are synchronous, and a page that gets no reply hangs forever. Only `GET_SETTINGS` returns private data, and it checks the sender itself.

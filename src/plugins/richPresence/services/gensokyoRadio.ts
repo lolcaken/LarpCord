@@ -1,17 +1,17 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { Activity } from "@endcord/discord-types";
-import { ActivityFlags, ActivityType } from "@endcord/discord-types/enums";
+import { Activity } from "@larpcord/discord-types";
+import { ActivityFlags, ActivityType } from "@larpcord/discord-types/enums";
 import { settings } from "@plugins/richPresence/settings";
 import { Logger } from "@utils/Logger";
 import { PluginNative } from "@utils/types";
 import { ApplicationAssetUtils, FluxDispatcher } from "@webpack/common";
 
-const Native = EndcordNative.pluginHelpers.RichPresence as PluginNative<typeof import("../native")>;
+const Native = LarpCordNative.pluginHelpers.RichPresence as PluginNative<typeof import("../native")>;
 const logger = new Logger("RichPresence:GensokyoRadio");
 
 const APPLICATION_ID = "1253772057926303804";

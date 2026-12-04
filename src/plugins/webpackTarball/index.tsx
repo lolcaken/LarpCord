@@ -1,16 +1,16 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { definePluginSettings } from "@api/Settings";
 import { BaseText } from "@components/BaseText";
-import { EndcordModal } from "@components/EndcordModal";
 import { Flex } from "@components/Flex";
 import { FormSwitch } from "@components/FormSwitch";
 import { Heading } from "@components/Heading";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { Devs } from "@utils/constants";
 import { t } from "@utils/i18n";
 import { makeLazy } from "@utils/lazy";
@@ -64,7 +64,7 @@ async function saveTar(patched: boolean) {
     const { buildNumber, builtAt } = getBuildNumber();
     const mtime = (builtAt.getTime() / 1000) | 0;
 
-    const root = patched ? `endcord-${buildNumber}` : `discord-${buildNumber}`;
+    const root = patched ? `larpcord-${buildNumber}` : `discord-${buildNumber}`;
 
     for (const [id, module] of Object.entries(wreq.m)) {
         const patchedSrc = Function.toString.call(module);
@@ -100,7 +100,7 @@ function TarModal({ modalProps }: { modalProps: RenderModalProps; }) {
     const { patched } = settings.use(["patched"]);
     const WEBPACK_CHUNK = "webpackChunkdiscord_app";
     return (
-        <EndcordModal
+        <LarpCordModal
             {...modalProps}
             size="md"
             title={t("Webpack Tarball")}
@@ -156,6 +156,6 @@ function TarModal({ modalProps }: { modalProps: RenderModalProps; }) {
                 title={settings.def.patched.description}
                 hideBorder
             />
-        </EndcordModal>
+        </LarpCordModal>
     );
 }

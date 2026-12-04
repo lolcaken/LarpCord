@@ -1,5 +1,5 @@
 /*
- * Endcord, a modification for Discord's desktop app
+ * LarpCord, a modification for Discord's desktop app
  * Copyright (c) 2022 Vendicated, Samu and contributors
  *
  * This program is free software: you can redistribute it and/or modify

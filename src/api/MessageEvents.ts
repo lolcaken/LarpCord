@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import type { Channel, CloudUpload, CustomEmoji, Message } from "@endcord/discord-types";
+import type { Channel, CloudUpload, CustomEmoji, Message } from "@larpcord/discord-types";
 import { Logger } from "@utils/Logger";
 import { MessageStore } from "@webpack/common";
 import type { Promisable } from "type-fest";

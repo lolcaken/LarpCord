@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordModal } from "@components/EndcordModal";
-import { Message, RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { Message, RenderModalProps } from "@larpcord/discord-types";
 import { classNameFactory } from "@utils/css";
 import { t, useI18n } from "@utils/i18n";
 import { identity } from "@utils/misc";
@@ -260,14 +260,14 @@ export function VaultModal({ modalProps, initial }: { modalProps: RenderModalPro
     const { t } = useI18n();
     const [tab, setTab] = useState<"search" | "saved">("search");
     return (
-        <EndcordModal {...modalProps} size="lg" title={t("Message Vault")} subtitle={t("Search what you have read and keep what matters. Everything stays on this device.")}>
+        <LarpCordModal {...modalProps} size="lg" title={t("Message Vault")} subtitle={t("Search what you have read and keep what matters. Everything stays on this device.")}>
             <div className={cl("tabs")} role="tablist">
                 <button role="tab" aria-selected={tab === "search"} className={cl("tab-button", tab === "search" && "tab-on")} onClick={() => setTab("search")}>{t("Search")}</button>
                 <button role="tab" aria-selected={tab === "saved"} className={cl("tab-button", tab === "saved" && "tab-on")} onClick={() => setTab("saved")}>{t("Saved")}</button>
             </div>
             {tab === "search" ? <SearchTab initial={initial} onClose={modalProps.onClose} /> : <SavedTab onClose={modalProps.onClose} />}
             <Footer />
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 
@@ -324,8 +324,8 @@ export function openSaveModal(source: Message | IndexedMessage | SavedMessage, o
     };
     const existing = "collection" in source ? source : undefined;
     openModal(props => (
-        <EndcordModal {...props} size="sm" title={existing ? t("Edit saved message") : t("Save message")} subtitle={record.c.slice(0, 120) || t("Attachment only")}>
+        <LarpCordModal {...props} size="sm" title={existing ? t("Edit saved message") : t("Save message")} subtitle={record.c.slice(0, 120) || t("Attachment only")}>
             <SaveForm message={record} existing={existing} onDone={() => { props.onClose(); onSaved?.(); }} />
-        </EndcordModal>
+        </LarpCordModal>
     ));
 }

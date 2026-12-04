@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { filled, pixelIcon, SOFT } from "@components/EndcordIcons";
+import { filled, pixelIcon, SOFT } from "@components/LarpCordIcons";
 import SettingsPlugin from "@plugins/_core/settings";
 import { Devs } from "@utils/constants";
 import { removeFromArray } from "@utils/misc";
@@ -34,20 +34,20 @@ const ThemeLibraryTabIcon = pixelIcon([
 
 export default definePlugin({
     name: "ThemeLibrary",
-    description: "A library of themes for Endcord.",
+    description: "A library of themes for LarpCord.",
     tags: ["Appearance", "Customisation"],
     authors: [Devs.rootpoi, Devs.kraethis, Devs.ewlle],
     enabledByDefault: true,
     settings,
     toolboxActions: {
         "Open Theme Library": () => {
-            SettingsRouter.openUserSettings("endcord_theme_library_panel");
+            SettingsRouter.openUserSettings("larpcord_theme_library_panel");
         },
     },
 
     start() {
         SettingsPlugin.customEntries.push({
-            key: "endcord_theme_library",
+            key: "larpcord_theme_library",
             title: "Theme Library",
             Component: require("./components/ThemeTab").default,
             Icon: ThemeLibraryTabIcon
@@ -55,6 +55,6 @@ export default definePlugin({
     },
 
     stop() {
-        removeFromArray(SettingsPlugin.customEntries, e => e.key === "endcord_theme_library");
+        removeFromArray(SettingsPlugin.customEntries, e => e.key === "larpcord_theme_library");
     },
 });

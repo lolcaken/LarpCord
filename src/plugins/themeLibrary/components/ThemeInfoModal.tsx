@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { CodeBlock } from "@components/CodeBlock";
-import { EndcordModal } from "@components/EndcordModal";
 import { Heading } from "@components/Heading";
 import { Heart } from "@components/Heart";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { Paragraph } from "@components/Paragraph";
 import { Theme, ThemeInfoModalProps } from "@plugins/themeLibrary/types";
 import { ClockIcon, WarningIcon } from "@plugins/themeLibrary/utils/Icons";
@@ -21,13 +21,13 @@ import { Button, openModal, Parser, React, showToast, Toasts } from "@webpack/co
 
 import { logger } from "./ThemeTab";
 
-const Native = EndcordNative.pluginHelpers.ThemeLibrary as PluginNative<typeof import("../native")>;
+const Native = LarpCordNative.pluginHelpers.ThemeLibrary as PluginNative<typeof import("../native")>;
 const UserSummaryItem = findComponentByCodeLazy("defaultRenderUser", "showDefaultAvatarsForNullUsers");
 
 async function downloadTheme(theme: Theme) {
     try {
         // The browser has no native side or theme folder: the stub keeps uploaded themes in DataStore
-        if (IS_WEB) await EndcordNative.themes.uploadTheme(`${theme.name}.theme.css`, new TextDecoder().decode(Uint8Array.from(window.atob(theme.content), c => c.charCodeAt(0))));
+        if (IS_WEB) await LarpCordNative.themes.uploadTheme(`${theme.name}.theme.css`, new TextDecoder().decode(Uint8Array.from(window.atob(theme.content), c => c.charCodeAt(0))));
         else await Native.downloadTheme(theme);
         showToast(`Downloaded ${theme.name}!`, Toasts.Type.SUCCESS);
     } catch (err: unknown) {
@@ -50,7 +50,7 @@ export const ThemeInfoModal: React.FC<ThemeInfoModalProps> = ({ author, theme, .
     const lastUpdated = Math.floor(new Date(last_updated ?? 0).getTime() / 1000);
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...props}
             size="md"
             title={`${name} details`}
@@ -70,7 +70,7 @@ export const ThemeInfoModal: React.FC<ThemeInfoModalProps> = ({ author, theme, .
                         const exists = !IS_WEB && await Native.themeExists(theme);
                         if (exists) {
                             openModal(modalProps => (
-                                <EndcordModal
+                                <LarpCordModal
                                     {...modalProps}
                                     size="sm"
                                     title={t("Conflict!")}
@@ -100,7 +100,7 @@ export const ThemeInfoModal: React.FC<ThemeInfoModalProps> = ({ author, theme, .
                                             </div>
                                         </div>
                                     </Paragraph>
-                                </EndcordModal>
+                                </LarpCordModal>
                             ));
                         } else {
                             await downloadTheme(theme);
@@ -146,7 +146,7 @@ export const ThemeInfoModal: React.FC<ThemeInfoModalProps> = ({ author, theme, .
                             <Paragraph>
                                 {t("You can support the author by donating below!")}</Paragraph>
                             <Paragraph style={{ marginTop: "10px" }}>
-                                <Button onClick={() => EndcordNative.native.openExternal(donate)}>
+                                <Button onClick={() => LarpCordNative.native.openExternal(donate)}>
                                     <Heart />
                                     {t("Donate")}</Button>
                             </Paragraph>
@@ -180,7 +180,7 @@ export const ThemeInfoModal: React.FC<ThemeInfoModalProps> = ({ author, theme, .
                         <Button
                             disabled={!theme.content || theme.id === "preview"}
                             onClick={() => openModal(modalProps => (
-                                <EndcordModal
+                                <LarpCordModal
                                     {...modalProps}
                                     size="lg"
                                     title={t("Theme Source")}
@@ -203,7 +203,7 @@ export const ThemeInfoModal: React.FC<ThemeInfoModalProps> = ({ author, theme, .
                                     <Paragraph style={{ padding: "8px" }}>
                                         <CodeBlock lang="css" content={themeContent} />
                                     </Paragraph>
-                                </EndcordModal>
+                                </LarpCordModal>
                             ))}
                         >
                             {t("View Theme Source")}</Button>
@@ -231,6 +231,6 @@ export const ThemeInfoModal: React.FC<ThemeInfoModalProps> = ({ author, theme, .
                     )}
                 </div>
             </div>
-        </EndcordModal>
+        </LarpCordModal>
     );
 };

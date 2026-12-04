@@ -1,11 +1,11 @@
 // ==UserScript==
-// @name            Endcord
-// @description     Endcord for Discord in your browser: plugins, themes and a settings panel right inside Discord
+// @name            LarpCord
+// @description     LarpCord for Discord in your browser: plugins, themes and a settings panel right inside Discord
 // @version         %version%
 // @author          rootpoi (https://github.com/rootpoii)
-// @namespace       https://github.com/Endcord/Endcord
-// @supportURL      https://github.com/Endcord/Endcord/issues
-// @icon            https://raw.githubusercontent.com/Endcord/Endcord/refs/heads/main/browser/icon.png
+// @namespace       https://github.com/lolcaken/LarpCord
+// @supportURL      https://github.com/lolcaken/LarpCord/issues
+// @icon            https://raw.githubusercontent.com/lolcaken/LarpCord/refs/heads/main/browser/icon.png
 // @license         GPL-3.0
 // @match           https://discord.com/*
 // @match           https://ptb.discord.com/*
@@ -25,4 +25,4 @@
 // to overwrite stuff on the window on sites that use CSP. Use Tampermonkey or use a chromium based browser
 // https://github.com/violentmonkey/violentmonkey/issues/997
 
-// this is a compiled and minified version of Endcord. For the source code, visit the GitHub repo
+// this is a compiled and minified version of LarpCord. For the source code, visit the GitHub repo

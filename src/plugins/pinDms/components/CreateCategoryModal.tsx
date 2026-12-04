@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordModal } from "@components/EndcordModal";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { DEFAULT_COLOR, SWATCHES } from "@plugins/pinDms/constants";
 import { categoryLen, createCategory, getCategory } from "@plugins/pinDms/data";
 import { classNameFactory } from "@utils/css";
@@ -73,7 +73,7 @@ export function NewCategoryModal({ categoryId, modalProps, initialChannelId }: P
     };
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...modalProps}
             title={`${categoryId ? "Edit" : "New"} Category`}
             actions={[{
@@ -118,7 +118,7 @@ export function NewCategoryModal({ categoryId, modalProps, initialChannelId }: P
                     />
                 </section>
             </form>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

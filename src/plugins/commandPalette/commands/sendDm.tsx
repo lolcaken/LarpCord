@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { CloudUploadPlatform } from "@endcord/discord-types/enums";
+import { CloudUploadPlatform } from "@larpcord/discord-types/enums";
 import type { FormFieldOption, FormSubmitExtras, PaletteCommand } from "@plugins/commandPalette/api/types";
 import { fuzzyScore } from "@plugins/commandPalette/search/ranker";
 import { SendIcon } from "@plugins/commandPalette/ui/icons";

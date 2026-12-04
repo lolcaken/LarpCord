@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -13,8 +13,9 @@ import { initMemoryTrim } from "./memoryTrim";
 import { preOpenRenderer } from "./preOpenRenderer";
 import { RendererSettings } from "./settings";
 import { DATA_DIR, IS_VANILLA } from "./utils/constants";
+import { isLowEndMode } from "./utils/lowEnd";
 
-console.info("[Endcord] Starting up...");
+console.info("[LarpCord] Starting up...");
 
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 
@@ -38,6 +39,7 @@ app.setAppPath(asarPath);
 
 if (!IS_VANILLA) {
     const settings = RendererSettings.store;
+    const lowEnd = isLowEndMode();
     // Repatch after host updates on Windows
     if (process.platform === "win32") {
         require("./patchWin32Updater");
@@ -76,6 +78,7 @@ if (!IS_VANILLA) {
             options.webPreferences.sandbox = false;
             // backgroundThrottling stays on, as in Discord itself: a minimized or covered window stops drawing.
             // The switches below keep its timers and connection running at full speed.
+            options.webPreferences.backgroundThrottling = true;
 
             if (frameless) {
                 options.frame = false;
@@ -110,7 +113,7 @@ if (!IS_VANILLA) {
                 this.setMinimumSize = (_width: number, _height: number) => { };
             }
 
-            if (!settings.disableBackgroundMemoryTrim) initMemoryTrim(this);
+            if (!settings.disableBackgroundMemoryTrim) initMemoryTrim(this, { lowEnd });
         }
     }
     Object.assign(BrowserWindow, electron.BrowserWindow);
@@ -132,7 +135,7 @@ if (!IS_VANILLA) {
         s.set("DANGEROUS_ENABLE_DEVTOOLS_ONLY_ENABLE_IF_YOU_KNOW_WHAT_YOURE_DOING", true);
     });
 
-    process.env.DATA_DIR = join(app.getPath("userData"), "..", "Endcord");
+    process.env.DATA_DIR = join(app.getPath("userData"), "..", "LarpCord");
 
     // Monkey patch commandLine to:
     // - disable WidgetLayering: Fix DevTools context menus https://github.com/electron/electron/issues/38790
@@ -162,18 +165,27 @@ if (!IS_VANILLA) {
     app.commandLine.appendSwitch("disable-renderer-backgrounding");
     app.commandLine.appendSwitch("disable-background-timer-throttling");
     // Opt-in: GPU rasterization moves painting into the GPU process. It can be smoother on some GPUs, but costs
-    // 50-80 MB more memory there, so by default Endcord leaves Chromium's own choice alone like Discord does.
+    // 50-80 MB more memory there, so by default LarpCord leaves Chromium's own choice alone like Discord does.
     // Chromium's GPU blocklist still applies; forcing zero-copy or native GPU memory buffers is never done.
     if (settings.gpuRasterization) {
         app.commandLine.appendSwitch("enable-gpu-rasterization");
         app.commandLine.appendSwitch("enable-features", "CanvasOopRasterization");
     }
 
+    // Low-end laptops (or the setting, or LARPCORD_LOW_END): keep Chromium and V8 inside their memory so a 4 GB machine
+    // never starts swapping. Nothing here turns a feature off: voice, video and screen share keep their processes, and
+    // the V8 limit is a ceiling on growth, not a smaller working set
+    if (lowEnd) {
+        app.commandLine.appendSwitch("js-flags", "--max-old-space-size=768 --optimize-for-size");
+        app.commandLine.appendSwitch("disk-cache-size", String(96 * 1024 * 1024));
+        app.commandLine.appendSwitch("media-cache-size", String(16 * 1024 * 1024));
+    }
+
     // Node keeps the compiled code of the scripts it loads between starts, so Discord's 3 MB main bundle isn't
     // compiled from scratch every time. Node checks each entry against the file's contents, so an update only
     // recompiles what changed. Window processes don't write one, so this is the main process only.
     // DATA_DIR, not the folder above: Discord only moves userData to DISCORD_USER_DATA_DIR once its bundle runs
-    const cacheDir = process.env.ENDCORD_COMPILE_CACHE = join(DATA_DIR, "compile-cache");
+    const cacheDir = process.env.LARPCORD_COMPILE_CACHE = join(DATA_DIR, "compile-cache");
     try {
         // Each Discord update installs to a new app-* folder, so its entries would pile up. Start over on each one
         const stamp = join(cacheDir, "discord-install");
@@ -189,13 +201,13 @@ if (!IS_VANILLA) {
         enableCompileCache(cacheDir);
     } catch { }
 } else {
-    console.info("[Endcord] Running in vanilla mode. Not loading Endcord");
+    console.info("[LarpCord] Running in vanilla mode. Not loading LarpCord");
 }
 
-console.info("[Endcord] Loading original Discord app.asar");
+console.info("[LarpCord] Loading original Discord app.asar");
 require(require.main!.filename);
 
-if (process.env.ENDCORD_COMPILE_CACHE) {
+if (process.env.LARPCORD_COMPILE_CACHE) {
     // Discord quits without giving Node the chance to write the cache on exit. Write it once its bundle has loaded,
     // and again after the modules it loads once it's up
     const flush = () => {

@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -12,13 +12,13 @@ import definePlugin, { PluginNative } from "@utils/types";
 import { findComponentByCodeLazy, findCssClassesLazy } from "@webpack";
 import { Clickable } from "@webpack/common";
 
-const Native = EndcordNative.pluginHelpers.DirectFileDownload as PluginNative<typeof import("./native")>;
+const Native = LarpCordNative.pluginHelpers.DirectFileDownload as PluginNative<typeof import("./native")>;
 
 const AttachmentButton = findComponentByCodeLazy("__unsupportedReactNodeAsText", "caretConfig");
 const ButtonWrapperClasses = findCssClassesLazy("hoverButton", "hoverButtonGroup");
 
 function saveAttachment(downloadURL: string) {
-    Native.saveAttachment(downloadURL).catch(() => EndcordNative.native.openExternal(downloadURL));
+    Native.saveAttachment(downloadURL).catch(() => LarpCordNative.native.openExternal(downloadURL));
 }
 
 export default definePlugin({

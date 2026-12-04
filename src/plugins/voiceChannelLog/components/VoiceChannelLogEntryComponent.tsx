@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import "./VoiceChannelLogEntryComponent.css";
 
-import { Channel } from "@endcord/discord-types";
+import { Channel } from "@larpcord/discord-types";
 import { getCallStartTime } from "@plugins/voiceChannelLog/logs";
 import { VoiceChannelLogEntry } from "@plugins/voiceChannelLog/types";
 import { cl, downloadSound, formatElapsedTime, getEmojiUrl, playSound } from "@plugins/voiceChannelLog/utils";

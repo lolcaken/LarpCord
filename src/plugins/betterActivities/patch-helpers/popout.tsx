@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import ErrorBoundary from "@components/ErrorBoundary";
-import { Activity } from "@endcord/discord-types";
+import { Activity } from "@larpcord/discord-types";
 import { CarouselControls } from "@plugins/betterActivities/components/CarouselControls";
 import { settings } from "@plugins/betterActivities/settings";
 import { AllActivitiesProps } from "@plugins/betterActivities/types";

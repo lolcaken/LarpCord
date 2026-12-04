@@ -1,23 +1,23 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-// Builds and publishes an Endcord release in one go.
+// Builds and publishes an LarpCord release in one go.
 //
-//   node-v22\node.exe scripts/uploadRelease.mjs [--set-version 4.0.26] [--dry-run] [--push]
+//   node\node.exe scripts/uploadRelease.mjs [--set-version 4.0.26] [--dry-run] [--push]
 //
 // 1. Checks the code (tsc) and that the version in InstallerGUI.cs and package.json match.
-// 2. Builds the desktop files, the browser extension, and the self-tested EndcordInstaller.exe.
+// 2. Builds the desktop files, the browser extension, and the self-tested LarpCordInstaller.exe.
 // 3. Writes and signs version.json, with a SHA-256 for each of the four update files, and puts the downloads (the
 //    installers, the extension, the update files' archive and SHA256SUMS) in dist/release.
 // 4. Copies install.sh, the update files' archive and version.json into the local site folder. The site serves no
 //    executables: its download links go to the GitHub release (scripts/githubRelease.mjs). Nothing is deployed:
-//    uploading that folder to endcord.com stays a manual step.
+//    uploading that folder to github.com/lolcaken/LarpCord stays a manual step.
 // 5. Commits dist/ and version.json in the local public repo clone, on top of the source commit
 //    `node scripts/syncPublicRepo.mjs --commit` made there first. Only with --push is it pushed to
-//    GitHub; that push is the update: every Endcord checks version.json there and asks to restart. Then the
+//    GitHub; that push is the update: every LarpCord checks version.json there and asks to restart. Then the
 //    downloads go up as the GitHub release v<version>, which becomes the latest one the site links to.
 //
 // --dry-run   steps 1-3 only; nothing outside this folder (and the Desktop installer copy) changes
@@ -38,23 +38,23 @@ import { homedir } from "os";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 
-import { DESKTOP_RELEASE_DIR, DESKTOP_RELEASE_REPO, DESKTOP_SETUP, publishDesktopRelease, publishEndcordRelease, RELEASE_DIR, RELEASE_FILES } from "./githubRelease.mjs";
+import { DESKTOP_RELEASE_DIR, DESKTOP_RELEASE_REPO, DESKTOP_SETUP, publishDesktopRelease, publishLarpCordRelease, RELEASE_DIR, RELEASE_FILES } from "./githubRelease.mjs";
 import { changedThere, DESKTOP_REPO, syncDesktopRepo } from "./syncDesktopRepo.mjs";
 
 const ROOT =join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = join(ROOT, "dist");
 const NODE_DIR = dirname(process.execPath);
 // The site folder and the public clone sit next to this repo
-const SITE_DIR = process.env.ENDCORD_SITE_DIR ?? join(ROOT, "..", "Endcord-site");
-const PUBLIC_REPO = process.env.ENDCORD_PUBLIC_REPO ?? join(ROOT, "..", "endcord");
+const SITE_DIR = process.env.LARPCORD_SITE_DIR ?? join(ROOT, "..", "LarpCord-site");
+const PUBLIC_REPO = process.env.LARPCORD_PUBLIC_REPO ?? join(ROOT, "..", "larpcord");
 // The updater reads version.json from here and rejects files that don't match their checksum
-const RAW_BASE = "https://raw.githubusercontent.com/Endcord/Endcord/main";
+const RAW_BASE = "https://raw.githubusercontent.com/lolcaken/LarpCord/main";
 const UPDATE_FILES = ["patcher.js", "preload.js", "renderer.js", "renderer.css"];
 // The same four files in one archive on the site. install.sh uses it until GitHub has a checksummed
 // release, and Cloudflare blocks the site's .js files for scripts, so they can't be fetched one by one
-const BUNDLE = "EndcordFiles.tar.gz";
+const BUNDLE = "LarpCordFiles.tar.gz";
 // Signs version.json. It never goes in a repo: without it there are no more updates, and whoever has it can ship one
-const SIGNING_KEY = process.env.ENDCORD_UPDATE_KEY ?? join(homedir(), ".endcord", "update-signing-key.pem");
+const SIGNING_KEY = process.env.LARPCORD_UPDATE_KEY ?? join(homedir(), ".larpcord", "update-signing-key.pem");
 const PUBLIC_KEY = join(ROOT, "src", "main", "updater", "updateKey.pem");
 
 const args = process.argv.slice(2);
@@ -62,7 +62,7 @@ const dryRun = args.includes("--dry-run");
 const siteOnly = args.includes("--site-only");
 const push = args.includes("--push");
 const desktop = args.includes("--desktop");
-// What Endcord Desktop's updater swaps in (ENDCORD_FILES in src/main/updater/common.ts for that build)
+// What Endcord Desktop's updater swaps in (LARPCORD_FILES in src/main/updater/common.ts for that build)
 const DESKTOP_FILES = ["endcordDesktopMain.js", "endcordDesktopPreload.js", "endcordDesktopRenderer.js", "endcordDesktopRenderer.css", "main.js", "preload.js"];
 // Where they are served from: the repository's dist/, with version.json at its root. Kept in step with MANIFEST_URL in
 // src/main/updater/common.ts, and FileBase and DesktopUrl in the installer
@@ -112,7 +112,7 @@ if (version !== packageVersion) fail(`InstallerGUI.cs says ${version} but packag
 const uncommitted = git(ROOT, "status", "--porcelain", "--untracked-files=no");
 if (uncommitted && !dryRun) fail(`commit your changes first, so the release matches a commit:\n${uncommitted}`);
 
-if (!existsSync(SIGNING_KEY)) fail(`no update signing key at ${SIGNING_KEY}; set ENDCORD_UPDATE_KEY or restore it from your backup`);
+if (!existsSync(SIGNING_KEY)) fail(`no update signing key at ${SIGNING_KEY}; set LARPCORD_UPDATE_KEY or restore it from your backup`);
 const signingKey = createPrivateKey(readFileSync(SIGNING_KEY, "utf8"));
 
 const publicKey = readFileSync(PUBLIC_KEY, "utf8").replaceAll("\r\n", "\n").trim();
@@ -121,7 +121,7 @@ for (const script of ["install.sh", "linux/gui.py"]) {
     if (!readFileSync(join(ROOT, script), "utf8").replaceAll("\r\n", "\n").includes(publicKey)) fail(`${script} has a different public key than the client`);
 }
 
-step(`Releasing Endcord ${version}${dryRun ? " (dry run)" : ""}`);
+step(`Releasing LarpCord ${version}${dryRun ? " (dry run)" : ""}`);
 step("Type-checking");
 run(process.execPath, ["node_modules/typescript/bin/tsc", "--noEmit", "-p", "."]);
 
@@ -133,22 +133,22 @@ const releasedAt = Date.now();
 const buildHash = releasedAt.toString(16).slice(-7);
 
 step("Building the desktop files");
-run(process.execPath, ["scripts/build/build.mjs", "--standalone"], { env: { ENDCORD_HASH: buildHash, ENDCORD_REMOTE: "Endcord/Endcord", SOURCE_DATE_EPOCH: String(releasedAt + 1) } });
+run(process.execPath, ["scripts/build/build.mjs", "--standalone"], { env: { LARPCORD_HASH: buildHash, LARPCORD_REMOTE: "lolcaken/LarpCord", SOURCE_DATE_EPOCH: String(releasedAt + 1) } });
 
 step("Building the browser extension");
 run(process.execPath, ["scripts/build/buildWeb.mjs"]);
 // Mozilla only signs Firefox extensions built from minified code when the source comes along
-git(ROOT, "archive", "--format=zip", "-o", join(DIST, "EndcordSource.zip"), "HEAD");
+git(ROOT, "archive", "--format=zip", "-o", join(DIST, "LarpCordSource.zip"), "HEAD");
 
 step("Building the macOS installer app");
 run(process.execPath, ["scripts/buildMacInstaller.mjs"]);
 
-step("Building and testing EndcordInstaller.exe");
+step("Building and testing LarpCordInstaller.exe");
 run("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/buildInstaller.ps1"]);
 
 if (desktop) {
     step("Building Endcord Desktop");
-    // From the endcordDesktop* files the release build above made, so they carry the same hash and time
+    // From the larpcordDesktop* files the release build above made, so they carry the same hash and time
     run(process.execPath, ["scripts/build/buildDesktopApp.mjs"]);
     run(process.execPath, ["test/desktop.mjs"]);
 }
@@ -165,14 +165,14 @@ const assets = UPDATE_FILES.map(name => ({
     url: `${RAW_BASE}/dist/${name}`,
     sha256: sha256(join(DIST, name))
 }));
-const installerSha256 = sha256(join(ROOT, "EndcordInstaller.exe"));
+const installerSha256 = sha256(join(ROOT, "LarpCordInstaller.exe"));
 const versionData = {
     version,
     hash: buildHash,
     updatedAt: releasedAt,
     date: new Date(releasedAt).toISOString(),
-    downloadUrl: "https://endcord.com/download",
-    bundle: `https://endcord.com/${BUNDLE}`,
+    downloadUrl: "https://github.com/lolcaken/LarpCord/releases/latest",
+    bundle: `https://github.com/lolcaken/LarpCord/${BUNDLE}`,
     // What people can check their download against, on the site's /trust page
     installerSha256,
     signature: signManifest({ version, hash: buildHash, updatedAt: releasedAt, installerSha256, assets }, signingKey),
@@ -194,7 +194,7 @@ let desktopJson = "";
 // Kept in step with ReleaseBase in installer/Core/DesktopEngine.cs
 const RUNTIME_REPO = DESKTOP_RELEASE_REPO;
 async function publishedRuntime(/** @type {string} */ version, /** @type {string} */ url) {
-    if (!existsSync(join(DESKTOP_REPO, ".git"))) fail(`${DESKTOP_REPO} is not a git clone; set ENDCORD_DESKTOP_REPO`);
+    if (!existsSync(join(DESKTOP_REPO, ".git"))) fail(`${DESKTOP_REPO} is not a git clone; set LARPCORD_DESKTOP_REPO`);
     try {
         git(DESKTOP_REPO, "fetch", "-q", "origin", "main");
         if (!git(DESKTOP_REPO, "ls-tree", "--name-only", "origin/main", "version.json")) return null;
@@ -234,7 +234,7 @@ if (desktop) {
         hash: buildHash,
         updatedAt: releasedAt,
         date: new Date(releasedAt).toISOString(),
-        downloadUrl: "https://endcord.com/download",
+        downloadUrl: "https://github.com/lolcaken/LarpCord/releases/latest",
         // Setup checks the runtime zip against this before unpacking it
         installerSha256: runtime.sha256,
         signature: signManifest({ version: desktopVersion, hash: buildHash, updatedAt: releasedAt, installerSha256: runtime.sha256, assets: desktopAssets }, signingKey),
@@ -250,7 +250,7 @@ if (desktop) {
         mkdirSync(DESKTOP_RELEASE_DIR, { recursive: true });
         copyFileSync(join(DIST, desktopBuild.zip), join(DESKTOP_RELEASE_DIR, desktopBuild.zip));
         // The installer under the name that makes it Endcord Desktop's setup (installer/InstallerGUI.cs)
-        copyFileSync(join(ROOT, "EndcordInstaller.exe"), join(DESKTOP_RELEASE_DIR, DESKTOP_SETUP));
+        copyFileSync(join(ROOT, "LarpCordInstaller.exe"), join(DESKTOP_RELEASE_DIR, DESKTOP_SETUP));
         const desktopSums = [desktopBuild.zip, DESKTOP_SETUP].map(name => `${sha256(join(DESKTOP_RELEASE_DIR, name))}  ${name}`);
         writeFileSync(join(DESKTOP_RELEASE_DIR, "SHA256SUMS"), `${desktopSums.join("\n")}\n`);
     }
@@ -263,10 +263,10 @@ if (desktop) {
 step(`Downloads in ${RELEASE_DIR}`);
 rmSync(RELEASE_DIR, { recursive: true, force: true });
 mkdirSync(RELEASE_DIR, { recursive: true });
-copyFileSync(join(ROOT, "EndcordInstaller.exe"), join(RELEASE_DIR, "EndcordInstaller.exe"));
-copyFileSync(join(DIST, "Installer", "EndcordInstaller.zip"), join(RELEASE_DIR, "EndcordInstaller.zip"));
-copyFileSync(join(DIST, "EndcordInstaller-macOS.zip"), join(RELEASE_DIR, "EndcordInstaller-macOS.zip"));
-copyFileSync(join(DIST, "extension-chrome.zip"), join(RELEASE_DIR, "EndcordWeb.zip"));
+copyFileSync(join(ROOT, "LarpCordInstaller.exe"), join(RELEASE_DIR, "LarpCordInstaller.exe"));
+copyFileSync(join(DIST, "Installer", "LarpCordInstaller.zip"), join(RELEASE_DIR, "LarpCordInstaller.zip"));
+copyFileSync(join(DIST, "LarpCordInstaller-macOS.zip"), join(RELEASE_DIR, "LarpCordInstaller-macOS.zip"));
+copyFileSync(join(DIST, "extension-chrome.zip"), join(RELEASE_DIR, "LarpCordWeb.zip"));
 copyFileSync(join(DIST, BUNDLE), join(RELEASE_DIR, BUNDLE));
 const sums = RELEASE_FILES.filter(name => name !== "SHA256SUMS").map(name => `${sha256(join(RELEASE_DIR, name))}  ${name}`);
 writeFileSync(join(RELEASE_DIR, "SHA256SUMS"), `${sums.join("\n")}\n`);
@@ -280,30 +280,30 @@ if (dryRun) {
 // ---- 4. Site folder --------------------------------------------------------------------------------
 
 step(`Copying the release into ${SITE_DIR}`);
-if (!existsSync(SITE_DIR)) fail(`${SITE_DIR} doesn't exist; set ENDCORD_SITE_DIR`);
-// The four files go to the site only inside the archive: Cloudflare's warning on endcord.com holds some single .js
+if (!existsSync(SITE_DIR)) fail(`${SITE_DIR} doesn't exist; set LARPCORD_SITE_DIR`);
+// The four files go to the site only inside the archive: Cloudflare's warning on github.com/lolcaken/LarpCord holds some single .js
 // files back, so a dist folder there never worked as a mirror
 copyFileSync(join(DIST, BUNDLE), join(SITE_DIR, BUNDLE));
 copyFileSync(join(ROOT, "install.sh"), join(SITE_DIR, "install.sh"));
 mkdirSync(join(SITE_DIR, "linux"), { recursive: true });
 copyFileSync(join(ROOT, "linux", "gui.py"), join(SITE_DIR, "linux", "gui.py"));
 // Old download links and docs point at this name; it was always the shell installer
-copyFileSync(join(ROOT, "install.sh"), join(SITE_DIR, "EndcordInstallerCli-linux"));
+copyFileSync(join(ROOT, "install.sh"), join(SITE_DIR, "LarpCordInstallerCli-linux"));
 writeFileSync(join(SITE_DIR, "version.json"), versionJson);
 // The installer's hash, as text: the file itself is on the GitHub release
-writeFileSync(join(SITE_DIR, "EndcordInstaller.exe.sha256"), `${installerSha256}  EndcordInstaller.exe\n`);
+writeFileSync(join(SITE_DIR, "LarpCordInstaller.exe.sha256"), `${installerSha256}  LarpCordInstaller.exe\n`);
 console.log(`Copied ${BUNDLE}, install.sh, version.json and the installers' checksums.`);
 
 if (siteOnly) {
-    console.log(`\nSite folder refreshed; the public repo was not touched. Upload ${SITE_DIR} to endcord.com when you're ready.`);
+    console.log(`\nSite folder refreshed; the public repo was not touched. Upload ${SITE_DIR} to github.com/lolcaken/LarpCord when you're ready.`);
     process.exit(0);
 }
 
 // ---- 5. Public repo --------------------------------------------------------------------------------
 
 step(`Committing the release in ${PUBLIC_REPO}`);
-if (!existsSync(join(PUBLIC_REPO, ".git"))) fail(`${PUBLIC_REPO} is not a git clone; set ENDCORD_PUBLIC_REPO`);
-if (!/\bEndcord\/Endcord\b/i.test(git(PUBLIC_REPO, "remote", "get-url", "origin"))) fail(`${PUBLIC_REPO} doesn't point at Endcord/Endcord`);
+if (!existsSync(join(PUBLIC_REPO, ".git"))) fail(`${PUBLIC_REPO} is not a git clone; set LARPCORD_PUBLIC_REPO`);
+if (!/\bLarpCord\/LarpCord\b/i.test(git(PUBLIC_REPO, "remote", "get-url", "origin"))) fail(`${PUBLIC_REPO} doesn't point at lolcaken/LarpCord`);
 if (git(PUBLIC_REPO, "rev-parse", "--abbrev-ref", "HEAD") !== "main") fail(`${PUBLIC_REPO} is not on the main branch`);
 git(PUBLIC_REPO, "pull", "--ff-only");
 
@@ -341,11 +341,11 @@ if (!push) {
 } else {
     step("Pushing");
     run("git", ["push"], { cwd: PUBLIC_REPO });
-    console.log("\nPushed. Every Endcord picks the update up within 15 minutes (or on its next start) and asks to restart.");
+    console.log("\nPushed. Every LarpCord picks the update up within 15 minutes (or on its next start) and asks to restart.");
 
     step(`Publishing the downloads as the GitHub release v${version}`);
     try {
-        console.log(await publishEndcordRelease(version, git(PUBLIC_REPO, "rev-parse", "HEAD")));
+        console.log(await publishLarpCordRelease(version, git(PUBLIC_REPO, "rev-parse", "HEAD")));
     } catch (e) {
         // The update is out either way; until this is done the site's download links still give the previous release
         console.error(`\nThe downloads aren't up: ${e instanceof Error ? e.message : e}\nRetry with: node scripts/githubRelease.mjs ${version}`);
@@ -364,4 +364,4 @@ if (!push) {
     }
 }
 
-console.log(`\nLast step: upload ${SITE_DIR} to endcord.com for the new version.json, install.sh and ${BUNDLE}. Its download links go to the latest GitHub release, so they need no change.`);
+console.log(`\nLast step: upload ${SITE_DIR} to github.com/lolcaken/LarpCord for the new version.json, install.sh and ${BUNDLE}. Its download links go to the latest GitHub release, so they need no change.`);

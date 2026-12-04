@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { Activity } from "@endcord/discord-types";
-import { ActivityType } from "@endcord/discord-types/enums";
+import { Activity } from "@larpcord/discord-types";
+import { ActivityType } from "@larpcord/discord-types/enums";
 import { BanchoStatusEnum, GameState, Modes, TosuApi } from "@plugins/richPresence/types/tosu";
 import { ApplicationAssetUtils, FluxDispatcher } from "@webpack/common";
 

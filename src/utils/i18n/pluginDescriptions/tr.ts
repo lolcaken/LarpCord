@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -7,14 +7,14 @@
 import type { LangTable } from "@utils/i18n/types";
 
 export default (): LangTable => ({
-    CustomProfile: "Discord profilini görsel olarak özelleştir (kullanıcı adı, profil fotoğrafı, afiş, rozetler, hakkında...). Diğer Endcord kullanıcıları da görür.",
+    CustomProfile: "Discord profilini görsel olarak özelleştir (kullanıcı adı, profil fotoğrafı, afiş, rozetler, hakkında...). Diğer LarpCord kullanıcıları da görür.",
     MessageLogger: "Silinen ve düzenlenen mesajları geçici olarak kaydeder.",
-    HideEndcord: "F8 ile Endcord'un gösterdiği her şeyi gizle veya geri getir: düğmeler, simgeler, menü girişleri, rozetler ve ayarlar. Eklentiler çalışmaya devam eder.",
+    HideLarpCord: "F8 ile LarpCord'un gösterdiği her şeyi gizle veya geri getir: düğmeler, simgeler, menü girişleri, rozetler ve ayarlar. Eklentiler çalışmaya devam eder.",
     FakeNitro: "Nitro olmadan tüm emojileri, çıkartmaları, ekran paylaşımı kalitelerini ve profil temalarını kullanmanızı sağlar.",
     SmoothType: "Yazarken imleç ve metin girişine pürüzsüz animasyon ekler.",
     ViewIcons: "Avatarları ve sunucu simgelerini tıklanabilir hale getirir ve tam boyutta görüntülemenizi sağlar.",
-    ThemeLibrary: "Endcord için zengin bir çevrimiçi tema ve kod parçacığı kütüphanesi.",
-    oneko: "Fareni takip eden Endcord pandası. Ayarlardan yanına bir kedi ve bir köpek de ekleyebilirsin.",
+    ThemeLibrary: "LarpCord için zengin bir çevrimiçi tema ve kod parçacığı kütüphanesi.",
+    oneko: "Fareni takip eden LarpCord pandası. Ayarlardan yanına bir kedi ve bir köpek de ekleyebilirsin.",
     PlatformIndicators: "Kullanıcıların hangi cihazdan (Masaüstü, Mobil, Web, Konsol) çevrimiçi olduğunu gösteren simgeler ekler.",
     RelationshipNotifier: "Birisi sizi arkadaşlıktan çıkardığında, engellediğinde veya sunucudan attığında bildirim gönderir.",
     SilentTyping: "Yazıyor... göstergesini diğer kullanıcılardan gizler.",
@@ -88,7 +88,7 @@ export default (): LangTable => ({
     "BlockKrisp": "Krisp'in yüklenmesini engeller",
     "BlurNSFW": "NSFW kanallarındaki ekleri üzerine gelene kadar bulanıklaştırır",
     "BoldText": "/bold mesajını 𝐮𝐧𝐢𝐜𝐨𝐝𝐞 kalın yazıya çevirir (markdown çalışmayan yerlerde de).",
-    "Bookmarks": "Mesajları gizlice yer imine ekle (Discord'un 50 sabitleme sınırını aşarak); üst menüdeki Endcord menüsünden görüp atla.",
+    "Bookmarks": "Mesajları gizlice yer imine ekle (Discord'un 50 sabitleme sınırını aşarak); üst menüdeki LarpCord menüsünden görüp atla.",
     "BypassPinPrompt": "Sabitleme işlemlerinde onay penceresini atlar",
     "BypassStatus": "Rahatsız etmeyin modundayken belirli kaynaklardan bildirim almaya devam et. Kişi/kanal/sunucuya sağ tıklayıp ayarla.",
     "Calculator": "/calc ile sohbet kutusunda hızlı hesap yap.",
@@ -158,7 +158,7 @@ export default (): LangTable => ({
     "Dragify": "Kişileri, kanalları veya sunucuları sohbete sürükleyip bahsetme veya davet ekle.",
     "EmbeddedURLs": "Sosyal medya bağlantılarını Discord'da tam görüntülenebilen gömülü bağlantılara çevirir.",
     "EncryptedMessage": "Mesajlarını 400 farklı teknikle (0–399) şifreler. Sadece anahtarı bilenler çözebilir.",
-    "EndcordToolbox": "Başlık çubuğuna Endcord Kontrol Merkezi'ni ekler",
+    "LarpCordToolbox": "Başlık çubuğuna LarpCord Kontrol Merkezi'ni ekler",
     "EventLogs": "Kayıtlar: silinen/düzenlenen mesajlar, ses, arkadaşlar, sunucular.",
     "ExitSounds": "Sesten ayrılınca ses tablosundan ses çalar.",
     "ExportDM": "DM'lerini mesaj, resim, video, ses, bağlantı, çıkartma ve tepkilerle TXT/JSON/CSV/MD/HTML olarak dışa aktarır.",
@@ -264,7 +264,7 @@ export default (): LangTable => ({
     "MessageNotifier": "Seçtiğin kişiler mesaj atınca bildirim al",
     "MessagePeek": "DM listesinde son mesaj önizlemesini ve zamanını gösterir.",
     "MessageReminders": "Bir mesaja sağ tıklayıp sonra hatırlatılmasını iste. Bildirim seni o mesaja geri götürür.",
-    "MessageTags": "Mesajlara özel yerel etiketler (Yapılacak, Önemli...) ekle, rozet olarak gör ve üstteki Endcord menüsünden göz atıp atla.",
+    "MessageTags": "Mesajlara özel yerel etiketler (Yapılacak, Önemli...) ekle, rozet olarak gör ve üstteki LarpCord menüsünden göz atıp atla.",
     "MessageTranslate": "Mesajları önbellekli, kanal bazlı ayarlarla otomatik olarak diline çevirir. Gördüğün mesajların metni Google Translate'e gönderilir.",
     "MicLoopbackTester": "Kullanıcı paneline mikrofon geri dinleme testi ikonu ekler",
     "MiddleClickTweaks": "Yapıştırma ve bağlantı açma gibi çeşitli orta tık ayarları.",
@@ -282,7 +282,7 @@ export default (): LangTable => ({
     "NeonGlow": "Üzerine gelince avatarlara, bağlantılara ve butonlara neon parıltı ekler.",
     "NeverPausePreviews": "Pencere odağı kaybolsa bile arama içi/PiP önizlemelerin (ekran paylaşımı, yayın) durmasını engeller",
     "NewGuildSettings": "Yeni katıldığın sunucuları otomatik susturur ve çeşitli ayarları değiştirir",
-    "NewPluginsManager": "Endcord'a yeni eklenti eklenince sana haber verir",
+    "NewPluginsManager": "LarpCord'a yeni eklenti eklenince sana haber verir",
     "NoBlockedMessages": "Engellenen/yok sayılan tüm mesajları sohbetten tamamen gizler",
     "NoDevtoolsWarning": "Konsoldaki 'HOLD UP' uyarısını kapatır. Discord'un tokenini gizlemesini de engeller, bu da rastgele çıkışları önler.",
     "NoDMWhileStreaming": "Yayın yaparken DM ve grup DM bildirimlerini ve kenar çubuğu öğelerini gizler",
@@ -412,7 +412,7 @@ export default (): LangTable => ({
     "Summaries": "Discord'un deneysel Özetler özelliğini her sunucuda açar; sohbetlerin yapay zekâ özetlerini gösterir",
     "SuperReactionTweaks": "Aynı anda oynayan Süper Tepki sınırını ayarla ve varsayılan olarak süper tepki ver",
     "SurfaceTranslate": "Kanal adlarını, konularını ve arama sonuçlarını çevirir. Metinler Google Translate'e gönderilir.",
-    "TextReplace": "Mesajlarındaki metni değiştir. Hazır kurallar Endcord sunucusundaki #textreplace-rules kanalında",
+    "TextReplace": "Mesajlarındaki metni değiştir. Hazır kurallar LarpCord sunucusundaki #textreplace-rules kanalında",
     "TextScreenshot": "Metni profilinle bir Discord mesajı ekran görüntüsü olarak gönder",
     "ThemeAttributes": "Tema yapımı için çeşitli öğelere veri öznitelikleri ekler",
     "TidalEmbeds": "TIDAL şarkılarını Discord'da çalınabilir şekilde gömer.",
@@ -515,7 +515,7 @@ export default (): LangTable => ({
     "SecretGuard": "Token, anahtar, şifre ya da kart numarası içeriyor gibi görünen bir mesajı göndermeden durdurur. Yine de göndermek için Enter'a tekrar bas.",
     "ColorText": "/color mesajını renkli yazar; bunun için Discord'un gösterebildiği renkli kod bloklarını kullanır.",
     "QuoteMessage": "Bir mesaja sağ tıklayıp onu, yazanı ve mesaja dönen bir bağlantıyla birlikte mesaj kutuna alıntı olarak ekle ya da alıntı olarak kopyala.",
-    "DraftList": "Yarım bırakıp göndermediğin mesajların olduğu tüm sohbetleri listeler, böylece dönüp bitirebilirsin. Üst menüdeki Endcord menüsünden aç.",
+    "DraftList": "Yarım bırakıp göndermediğin mesajların olduğu tüm sohbetleri listeler, böylece dönüp bitirebilirsin. Üst menüdeki LarpCord menüsünden aç.",
     "LocalTimes": "Bir mesajda \"8pm EST\" ya da \"14:00 UTC\" gibi saat dilimli bir saat varsa, altında o saatin senin saat dilimindeki karşılığını gösterir.",
     "SuspiciousLinks": "Bir mesajdaki bağlantı Discord ya da Steam gibi bir siteymiş gibi davranıyorsa mesajın altında uyarır: benzer adlar, başka alfabelerden harfler ve nereye gittiğini gizleyen bağlantılar. Hiçbir şey internette sorgulanmaz.",
     "ReplyChain": "Bir yanıta sağ tıklayıp yanıt verdiği konuşmanın tamamını, ilk mesajdan başlayarak tek bir pencerede gör.",

@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordModal } from "@components/EndcordModal";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { PickerContent, PickerContentHeader, PickerContentRow, PickerContentRowGrid, PickerHeaderProps, SidebarProps, Sticker, StickerCategoryType, StickerPack } from "@plugins/moreStickers/types";
 import { sendSticker } from "@plugins/moreStickers/upload";
 import { clPicker, FFmpegStateContext } from "@plugins/moreStickers/utils";
@@ -72,9 +72,9 @@ export const PickerSidebar = ({ packMetas, onPackSelect }: SidebarProps) => {
                     onClick={() => {
                         openModal(modalProps => {
                             return (
-                                <EndcordModal size="lg" title={t("Stickers+")} {...modalProps}>
+                                <LarpCordModal size="lg" title={t("Stickers+")} {...modalProps}>
                                     <Packs />
-                                </EndcordModal>
+                                </LarpCordModal>
                             );
                         });
                     }}

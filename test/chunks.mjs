@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -21,16 +21,16 @@ function check(name, ok, detail = "") {
 }
 
 // Must match the build and src/shared/pluginChunks.ts
-const CHUNKS_MARKER = "\n/*endcord-chunks ";
-const LOCALES_MARKER = "\n/*endcord-locales\n";
+const CHUNKS_MARKER = "\n/*larpcord-chunks ";
+const LOCALES_MARKER = "\n/*larpcord-locales\n";
 const unescapeChunk = text => text.replace(/\x7f(\x7f?)/g, "$1");
 
-// Both desktop builds keep their plugin code and translations this way: Discord's app (renderer.js) and Endcord
+// Both desktop builds keep their plugin code and translations this way: Discord's app (renderer.js) and LarpCord
 // Desktop (endcordDesktopRenderer.js). Returns what the loader tests below need
 function checkRendererFile(name) {
     const file = readFileSync(join(ROOT, "dist", name));
     console.log(`\n${name}`);
-    const layout = /\/\*endcord-layout (\d+) (\d+) (-?\d+)\*\/\n?$/.exec(file.toString("latin1", file.length - 96));
+    const layout = /\/\*larpcord-layout (\d+) (\d+) (-?\d+)\*\/\n?$/.exec(file.toString("latin1", file.length - 96));
     check(`${name} ends with where its parts start`, !!layout);
     if (!layout) process.exit(1);
     const [chunksAt, dataAt, tablesAt] = layout.slice(1).map(Number);
@@ -48,7 +48,7 @@ function checkRendererFile(name) {
     check("the chunk section is one comment", section.indexOf("*/") === section.length - 3, section.indexOf("*/"));
 
     const script = file.toString("utf-8", 0, chunksAt);
-    check("the script itself never mentions the chunk data", !script.includes("EndcordChunks.c0=function"));
+    check("the script itself never mentions the chunk data", !script.includes("LarpCordChunks.c0=function"));
     check("the script is plain Latin-1, so V8 keeps it at one byte a character", !/[^\0-\xff]/.test(script));
 
     // Plain CSS that only plugin chunks import (src/components) is moved into the stylesheet by the build
@@ -57,7 +57,7 @@ function checkRendererFile(name) {
     check(`${name.replace(/\.js$/, ".css")} has the styles that only plugin chunks import`, !missingStyles.length, missingStyles);
 
     // Each chunk parses, defines itself under its own id, and only imports chunks that exist
-    const context = { EndcordChunks: {} };
+    const context = { LarpCordChunks: {} };
     const broken = [];
     const badDeps = [];
     let bytes = 0;
@@ -67,7 +67,7 @@ function checkRendererFile(name) {
         const code = unescapeChunk(file.toString("utf-8", dataAt + offset, dataAt + offset + length));
         try {
             new Script(code, { filename: `chunk-${n}` }).runInNewContext(context);
-            if (typeof context.EndcordChunks[`c${n}`] !== "function") broken.push(`c${n} defines nothing`);
+            if (typeof context.LarpCordChunks[`c${n}`] !== "function") broken.push(`c${n} defines nothing`);
         } catch (e) {
             broken.push(`c${n}: ${e.message}`);
         }
@@ -88,7 +88,7 @@ function checkRendererFile(name) {
     const lastExports = n => {
         const module = { exports: {} };
         try {
-            context.EndcordChunks[`c${n}`](null, module);
+            context.LarpCordChunks[`c${n}`](null, module);
         } catch { }
         return module.exports;
     };
@@ -131,13 +131,13 @@ mkdirSync(OUT, { recursive: true });
 await esbuild.build({
     entryPoints: [join(ROOT, "src", "pluginChunkLoader.ts")],
     bundle: true, platform: "node", format: "cjs", outfile: join(OUT, "loader.cjs"), logLevel: "error", tsconfig: join(ROOT, "tsconfig.json"),
-    define: { IS_DISCORD_DESKTOP: "true", IS_ENDCORD_DESKTOP: "false" },
+    define: { IS_DISCORD_DESKTOP: "true", IS_LARPCORD_DESKTOP: "false" },
     plugins: [{
         name: "stub-electron",
         setup(b) {
             b.onResolve({ filter: /^electron\/renderer$/ }, () => ({ path: "electron", namespace: "stub" }));
             // The loader asks the page which chunks it never ran; __unused answers that
-            b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export const webFrame = { executeJavaScript: code => code.startsWith(\"Object.keys(window.EndcordChunks\") ? Promise.resolve(globalThis.__unused ?? []) : (globalThis.__ran.push(code), Promise.resolve()) };", loader: "js" }));
+            b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export const webFrame = { executeJavaScript: code => code.startsWith(\"Object.keys(window.LarpCordChunks\") ? Promise.resolve(globalThis.__unused ?? []) : (globalThis.__ran.push(code), Promise.resolve()) };", loader: "js" }));
         }
     }]
 });
@@ -161,7 +161,7 @@ const someOn = { plugins: { Translate: { enabled: true } } };
 let L = loader();
 const firstScript = L.loadRenderer(rendererPath, someOn);
 check("a start runs the script and nothing after it", firstScript === file.toString("utf-8", 0, chunksAt + 1));
-check("the code of plugins that are on is defined before it", ran().length === 1 && ran()[0].includes("EndcordChunks.c"));
+check("the code of plugins that are on is defined before it", ran().length === 1 && ran()[0].includes("LarpCordChunks.c"));
 const turkish = L.readLocaleTable(rendererPath, "tr", "dict");
 check("a translation table is read from the file", !!turkish && turkish.length > 1000);
 await settle();
@@ -169,12 +169,12 @@ check("the start writes the startup file", existsSync(startupPath));
 
 L = loader();
 check("the next start gets the same script from the startup file", L.loadRenderer(rendererPath, someOn) === firstScript);
-check("and the same plugin code", ran().length === 1 && ran()[0].includes("EndcordChunks.c"));
+check("and the same plugin code", ran().length === 1 && ran()[0].includes("LarpCordChunks.c"));
 check("and the translation it read", L.readLocaleTable(rendererPath, "tr", "dict") === turkish);
 
 const startupChunkIds = () => {
     const text = readFileSync(startupPath, "latin1");
-    const header = /^\/\*endcord-startup (\d+)/.exec(text);
+    const header = /^\/\*larpcord-startup (\d+)/.exec(text);
     const meta = JSON.parse(readFileSync(startupPath).toString("utf-8", text.indexOf("\n") + 1, text.indexOf("\n") + 1 + Number(header[1])));
     return meta.chunks.map(([n]) => n);
 };
@@ -193,10 +193,13 @@ globalThis.__unused = [];
 const after = startupChunkIds();
 check("a chunk the start didn't run is left out of the startup file", !after.includes(before[0]) && after.length === before.length - 1, { before, after });
 
+// Which ids a chunk gets moves as plugins change, so take ids the start didn't run rather than assuming c0
+const lazyIds = Array.from({ length: 600 }, (_, i) => i).filter(i => !before.includes(i));
+
 L = loader();
 check("a plugin turned on since goes back to renderer.js", L.loadRenderer(rendererPath, { plugins: { Translate: { enabled: true }, FakeNitro: { enabled: true } } }) === firstScript && ran().length === 1);
 
-writeFileSync(startupPath, "/*endcord-startup 1 1 1 1 not-a-key*/\ngarbage");
+writeFileSync(startupPath, "/*larpcord-startup 1 1 1 1 not-a-key*/\ngarbage");
 L = loader();
 check("a damaged startup file is ignored", L.loadRenderer(rendererPath, someOn) === firstScript);
 
@@ -209,7 +212,7 @@ utimesSync(rendererPath, later, later);
 L = loader();
 check("a startup file from before renderer.js changed is ignored", L.loadRenderer(rendererPath, someOn) === firstScript && ran().length === 1);
 
-L.loadPluginChunks(["c0"]);
+L.loadPluginChunks([`c${lazyIds[0]}`]);
 check("a plugin's code is read on demand", ran().length === 2);
 L.loadPluginChunks(["c99999", 5, null, "x1"]);
 check("ids that aren't chunks do nothing", ran().length === 2);
@@ -220,23 +223,23 @@ const someIds = (from, to) => Array.from({ length: to - from }, (_, i) => `c${fr
 mkdirSync(join(OUT, "previous"), { recursive: true });
 copyFileSync(rendererPath, join(OUT, "previous", "renderer.js"));
 writeFileSync(rendererPath, "// a newer build\nrun();\n");
-L.loadPluginChunks(someIds(1, 60));
+L.loadPluginChunks([`c${lazyIds[1]}`]);
 check("after an update, a plugin's code comes from the copy kept in previous/", ran().length === 3);
 rmSync(join(OUT, "previous"), { recursive: true, force: true });
-L.loadPluginChunks(someIds(60, 120));
+L.loadPluginChunks([`c${lazyIds[2]}`]);
 check("with the running renderer.js gone, no code from another build runs", ran().length === 3);
 mkdirSync(join(OUT, "previous"), { recursive: true });
 copyFileSync(join(ROOT, "dist", "renderer.js"), join(OUT, "previous", "renderer.js"));
-L.loadPluginChunks(someIds(120, 180));
+L.loadPluginChunks([`c${lazyIds[3]}`]);
 check("once found gone, the files aren't opened again for each plugin right after", ran().length === 3);
 const realNow = Date.now;
 Date.now = () => realNow() + 6_000;
-L.loadPluginChunks(someIds(120, 180));
+L.loadPluginChunks([`c${lazyIds[4]}`]);
 Date.now = realNow;
 check("a moment later they're looked at again", ran().length === 4);
 rmSync(join(OUT, "previous"), { recursive: true, force: true });
 
-writeFileSync(rendererPath, "// old\nrun();\n/*endcord-locales\ntr.dict {\"a\":\"b\"}\n*/\n");
+writeFileSync(rendererPath, "// old\nrun();\n/*larpcord-locales\ntr.dict {\"a\":\"b\"}\n*/\n");
 rmSync(startupPath, { force: true });
 L = loader();
 check("a renderer.js from before chunks still runs", L.loadRenderer(rendererPath, someOn) === "// old\nrun();\n");

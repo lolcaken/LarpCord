@@ -1,5 +1,5 @@
 name: Bug/Crash Report
-description: Create a bug or crash report for Endcord.
+description: Create a bug or crash report for LarpCord.
 labels: [bug]
 title: "[Bug] <title>"
 
@@ -7,19 +7,19 @@ body:
     - type: markdown
       attributes:
           value: |
-              GitHub Issues are for bugs in Endcord itself. For help, go to the [Endcord Discord server](https://discord.gg/endcord).
+              GitHub Issues are for bugs in LarpCord itself. For help, go to the [LarpCord Discord server](https://discord.gg/larpcord).
 
               Plugins that a Discord update broke are found by a daily automatic test, so there's no need to report those.
               If a plugin works but does something wrong, report it here.
 
-              If Discord stays grey or won't start, first make sure you have the latest Endcord: download the installer again from https://endcord.com/download and click Update.
+              If Discord stays grey or won't start, first make sure you have the latest LarpCord: download the installer again from https://github.com/lolcaken/LarpCord/releases/latest and click Update.
 
     - type: input
-      id: endcord-version
+      id: larpcord-version
       attributes:
-          label: Endcord version
+          label: LarpCord version
           description: |
-              Settings → Endcord shows it at the bottom. If Discord won't open, it's the first line of `%appdata%\Endcord\dist\patcher.js` (for example `// Endcord 2ab4baf`).
+              Settings → LarpCord shows it at the bottom. If Discord won't open, it's the first line of `%appdata%\LarpCord\dist\patcher.js` (for example `// LarpCord 2ab4baf`).
           placeholder: "4.1.0 (2ab4baf)"
       validations:
           required: true
@@ -51,7 +51,7 @@ body:
       attributes:
           label: What is the expected behaviour?
           description: Simply detail what the expected behaviour is.
-          placeholder: I expect Endcord/Discord to open the ... page instead of ..., it prevents me from doing ...
+          placeholder: I expect LarpCord/Discord to open the ... page instead of ..., it prevents me from doing ...
       validations:
           required: true
 
@@ -92,7 +92,7 @@ body:
                 required: true
               - label: I am using Discord Stable or tried on Stable and this bug happens there as well
                 required: true
-              - label: I installed Endcord from endcord.com or built it from this repository's source
+              - label: I installed LarpCord from github.com/lolcaken/LarpCord or built it from this repository's source
                 required: true
               - label: This is not a support request
                 required: true

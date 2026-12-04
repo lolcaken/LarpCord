@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { Channel, MessageAttachment } from "@endcord/discord-types";
+import { Channel, MessageAttachment } from "@larpcord/discord-types";
 import { classNameFactory } from "@utils/css";
 import { sendMessage } from "@utils/discord";
 import { proxyLazy } from "@utils/lazy";
@@ -21,7 +21,7 @@ import { settings } from ".";
 import { StaticFilePickerItem } from "./components";
 import { AttachmentTransformer, CustomItemDef, CustomItemFormat, FavoriteItem, FavoriteItemFormat, ImageUtils as ImageUtils_, ItemsDef, ResizeObserverHook, UnfurledEmbedsResponse } from "./types";
 
-const Native = EndcordNative.pluginHelpers.FavoriteAnything as PluginNative<typeof import("./native")>;
+const Native = LarpCordNative.pluginHelpers.FavoriteAnything as PluginNative<typeof import("./native")>;
 
 export const cl = classNameFactory("vc-favoriteAnything-");
 

@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { getIsEndcordHidden, onHiddenChange } from "@api/EndcordVisibility";
+import { getIsLarpCordHidden, onHiddenChange } from "@api/LarpCordVisibility";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Logger } from "@utils/Logger";
 import { classes } from "@utils/misc";
@@ -217,7 +217,7 @@ function HeaderBarButtons() {
         };
     }, []);
 
-    if (getIsEndcordHidden()) return null;
+    if (getIsLarpCordHidden()) return null;
 
     return Array.from(headerBarButtons)
         .sort(([, a], [, b]) => a.priority - b.priority)
@@ -241,7 +241,7 @@ function ChannelToolbarButtons() {
         };
     }, []);
 
-    if (getIsEndcordHidden()) return null;
+    if (getIsLarpCordHidden()) return null;
 
     return Array.from(channelToolbarButtons)
         .sort(([, a], [, b]) => a.priority - b.priority)

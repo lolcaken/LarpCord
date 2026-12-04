@@ -1,18 +1,18 @@
 {
-    "name": "endcord",
+    "name": "larpcord",
     "private": "true",
     "version": "4.1.3",
     "description": "A Discord client mod with plugins, themes and a settings panel",
-    "homepage": "https://github.com/Endcord/Endcord#readme",
+    "homepage": "https://github.com/lolcaken/LarpCord#readme",
     "bugs": {
-        "url": "https://github.com/Endcord/Endcord/issues"
+        "url": "https://github.com/lolcaken/LarpCord/issues"
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/Endcord/Endcord.git"
+        "url": "git+https://github.com/lolcaken/LarpCord.git"
     },
     "license": "GPL-3.0-or-later",
-    "author": "The Endcord team",
+    "author": "The LarpCord team",
     "scripts": {
         "build": "node --require=./scripts/suppressExperimentalWarnings.js scripts/build/build.mjs",
         "buildStandalone": "pnpm build --standalone",
@@ -24,7 +24,7 @@
         "dev": "pnpm watch",
         "watchWeb": "pnpm buildWeb --watch",
         "generatePluginJson": "tsx scripts/generatePluginList.ts",
-        "generateTypes": "tspc --emitDeclarationOnly --declaration --outDir packages/endcord-types --allowJs false",
+        "generateTypes": "tspc --emitDeclarationOnly --declaration --outDir packages/larpcord-types --allowJs false",
         "inject": "node scripts/runInstaller.mjs -- --install",
         "uninject": "node scripts/runInstaller.mjs -- --uninstall",
         "lint": "eslint",
@@ -66,7 +66,7 @@
         "yaml-js": "^0.3.1"
     },
     "devDependencies": {
-        "@endcord/discord-types": "link:packages/discord-types",
+        "@larpcord/discord-types": "link:packages/discord-types",
         "@stylistic/eslint-plugin": "^5.10.0",
         "@types/chrome": "^0.2.0",
         "@types/lodash": "^4.17.24",

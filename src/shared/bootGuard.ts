@@ -1,22 +1,22 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 // A plugin that breaks Discord at startup would leave the person with nothing to click to turn it off. So every start
-// counts as failed until Discord has been up for a while, and after three failed starts in a row Endcord starts with
+// counts as failed until Discord has been up for a while, and after three failed starts in a row LarpCord starts with
 // its plugins, themes and Custom CSS off. The desktop app keeps this record in a file, the browser in localStorage
 
 export const FAILED_STARTS_BEFORE_SAFE_MODE = 3;
 /** Sent on the settings channel to begin a start instead of reading settings */
-export const BOOT_REQUEST = "EndcordBeginBoot";
+export const BOOT_REQUEST = "LarpCordBeginBoot";
 /**
  * Sent on the settings channel by the preload: begins a start and reads the settings in one synchronous call, of which
  * each costs a wait while Discord's main process is busy starting up. A main process from before this answers with the
  * plain settings, and the start is then begun as before
  */
-export const BOOT_AND_SETTINGS_REQUEST = "EndcordBeginBootWithSettings";
+export const BOOT_AND_SETTINGS_REQUEST = "LarpCordBeginBootWithSettings";
 const MAX_SUSPECTS = 8;
 const MAX_PLUGINS = 1000;
 
@@ -55,7 +55,7 @@ export function isMainPage(url: string) {
     return path !== null && !/^\/(?:popout|overlay)/.test(path);
 }
 
-/** Signed out, Discord waits on its login page and Endcord never reports in, but nothing is wrong */
+/** Signed out, Discord waits on its login page and LarpCord never reports in, but nothing is wrong */
 export const SIGNED_OUT_PAGE = /^\/(?:login|register|reset|verify|authorize|oauth2|invite)/;
 
 export function isSignedOutPage(url: string) {

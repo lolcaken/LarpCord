@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -255,7 +255,7 @@ const TEXT_REPLACE_RULES_CHANNEL_ID = "1102784112584040479";
 
 export default definePlugin({
     name: "TextReplace",
-    description: "Replace text in your messages. You can find pre-made rules in the #textreplace-rules channel in Endcord's Server",
+    description: "Replace text in your messages. You can find pre-made rules in the #textreplace-rules channel in LarpCord's Server",
     tags: ["Chat", "Customisation", "Utility"],
     authors: [Devs.rootpoi, Devs.kraethis, Devs.ewlle],
 

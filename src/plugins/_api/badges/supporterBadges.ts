@@ -1,17 +1,17 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 rootpoi and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-// Supporter badges. People who support Endcord on Ko-fi get a role in the Endcord server, post the badge they want in
-// a channel only that role sees, and once the team approves it, a bot in the Endcord/badges repository writes it to
+// Supporter badges. People who support LarpCord on Ko-fi get a role in the LarpCord server, post the badge they want in
+// a channel only that role sees, and once the team approves it, a bot in the LarpCord/badges repository writes it to
 // the list there (see that repository's README). The app only reads that list: a badge posted anywhere else, #profiles
 // included, is never taken, so copying someone's badge gets nobody anything
 
 import { Logger } from "@utils/Logger";
 
-const REPO = "https://raw.githubusercontent.com/Endcord/badges/main/";
+const REPO = "https://raw.githubusercontent.com/LarpCord/badges/main/";
 export const SUPPORTERS_URL = `${REPO}supporters.json`;
 /** Pictures only come from that repository's icons folder, named by the bot */
 export const ICON_BASE = `${REPO}icons/`;
@@ -33,7 +33,7 @@ export interface SupporterBadge {
 const logger = new Logger("SupporterBadges");
 let supporters: Record<string, SupporterBadge[]> = Object.create(null);
 let timer: ReturnType<typeof setInterval> | undefined;
-let firstLoad: ReturnType<typeof setTimeout> | undefined;
+let requested = false;
 
 /** The list as the bot writes it, keeping only what's well formed: `{ version: 1, supporters: { id: [{ name, icon }] } }` */
 export function parseSupporters(raw: unknown): Record<string, SupporterBadge[]> {
@@ -57,7 +57,14 @@ export function parseSupporters(raw: unknown): Record<string, SupporterBadge[]> 
     return out;
 }
 
-export const supporterBadgesOf = (userId: string): SupporterBadge[] => supporters[userId] ?? [];
+export const supporterBadgesOf = (userId: string): SupporterBadge[] => {
+    // Nobody who never looks at a profile downloads the list: the first badge lookup asks for it, once
+    if (!requested) {
+        requested = true;
+        void load();
+    }
+    return supporters[userId] ?? [];
+};
 
 async function load() {
     try {
@@ -71,13 +78,13 @@ async function load() {
 }
 
 export function startSupporterBadges() {
-    // Not at once: Discord has enough to do right after it starts
-    firstLoad = setTimeout(load, 8_000);
+    // The first load waits for the first badge lookup (see supporterBadgesOf): profiles are what show these, so there is no
+    // point downloading the list at startup for someone who stays on their friends list
     timer = setInterval(load, REFRESH_EVERY);
 }
 
 export function stopSupporterBadges() {
-    clearTimeout(firstLoad);
     clearInterval(timer);
+    requested = false;
     supporters = Object.create(null);
 }

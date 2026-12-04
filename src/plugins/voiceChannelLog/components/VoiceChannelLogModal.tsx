@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordModal } from "@components/EndcordModal";
-import { Channel, RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { Channel, RenderModalProps } from "@larpcord/discord-types";
 import { clearLogs, getVcLogs, vcLogSubscribe } from "@plugins/voiceChannelLog/logs";
 import { cl } from "@plugins/voiceChannelLog/utils";
 import { t } from "@utils/i18n";
@@ -24,7 +24,7 @@ export function VoiceChannelLogModal({ channel, props }: { channel: Channel; pro
     const logs = React.useSyncExternalStore(vcLogSubscribe, () => getVcLogs(channel.id));
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...props}
             size="lg"
             title={`${channel.name} logs`}
@@ -57,6 +57,6 @@ export function VoiceChannelLogModal({ channel, props }: { channel: Channel; pro
                     <div className={cl("empty")}>{t("No logs to display.")}</div>
                 )}
             </ScrollerThin>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }

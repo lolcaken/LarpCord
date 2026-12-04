@@ -13,7 +13,7 @@
     position: relative;
 }
 
-/* Endcord cards: the installer's night-blue palette, with one accent colour per card */
+/* LarpCord cards: the installer's night-blue palette, with one accent colour per card */
 .ec-card-root {
     --ec-card-accent: #9ccbff;
 

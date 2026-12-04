@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -9,9 +9,9 @@ import "./styles.css?screen";
 import { showNotice } from "@api/Notices";
 import { bootState, getPluginsChangedSinceGoodStart } from "@api/SafeMode";
 import { Settings } from "@api/Settings";
-import { EndcordModal } from "@components/EndcordModal";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { PluginPickList } from "@components/settings/PluginPickList";
-import { RenderModalProps } from "@endcord/discord-types";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { classNameFactory } from "@utils/css";
 import { t, useI18n } from "@utils/i18n";
 import { relaunch } from "@utils/native";
@@ -37,14 +37,14 @@ function SafeModeModal({ onClose, transitionState }: RenderModalProps) {
     const offCount = candidates.length - keepOn.size;
 
     return (
-        <EndcordModal
+        <LarpCordModal
             transitionState={transitionState}
             onClose={onClose}
             size="md"
-            title={t("Endcord started in safe mode")}
+            title={t("LarpCord started in safe mode")}
             subtitle={bootState.reason === "manual"
-                ? t("As you asked, Endcord started with its plugins, themes and Custom CSS off. Nothing was changed: everything comes back when you restart.")
-                : t("Discord didn't finish starting {count} times in a row, so this time Endcord started with its plugins, themes and Custom CSS off. Nothing was changed.", { count: bootState.failedStarts })}
+                ? t("As you asked, LarpCord started with its plugins, themes and Custom CSS off. Nothing was changed: everything comes back when you restart.")
+                : t("Discord didn't finish starting {count} times in a row, so this time LarpCord started with its plugins, themes and Custom CSS off. Nothing was changed.", { count: bootState.failedStarts })}
             actions={bootState.reason === "manual" || !candidates.length
                 ? [
                     { text: t("Stay in safe mode"), variant: "secondary", onClick: onClose },
@@ -75,20 +75,20 @@ function SafeModeModal({ onClose, transitionState }: RenderModalProps) {
                 )
                 : (
                     <p className={cl("hint")}>
-                        {t("Endcord couldn't tell which plugin it was. Turn off the ones you added most recently in the Plugins tab, then restart.")}
+                        {t("LarpCord couldn't tell which plugin it was. Turn off the ones you added most recently in the Plugins tab, then restart.")}
                     </p>
                 )
             )}
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 
 // Leaving safe mode on purpose isn't a failed start: clear the count first, or a restart within the first seconds
 // lands in safe mode again
-const restartNormally = () => (EndcordNative.boot?.confirm([]) ?? Promise.resolve()).finally(relaunch);
+const restartNormally = () => (LarpCordNative.boot?.confirm([]) ?? Promise.resolve()).finally(relaunch);
 
 /** Safe mode notice with the way back out. Shown once Discord's UI is up */
 export function showSafeModeScreen() {
-    showNotice(t("Safe mode: Endcord's plugins, themes and Custom CSS are off until you restart."), t("Restart normally"), restartNormally);
+    showNotice(t("Safe mode: LarpCord's plugins, themes and Custom CSS are off until you restart."), t("Restart normally"), restartNormally);
     openModal(props => <SafeModeModal {...props} />);
 }

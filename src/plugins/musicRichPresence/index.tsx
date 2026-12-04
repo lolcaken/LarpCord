@@ -1,5 +1,5 @@
 /*
- * Endcord, a modification for Discord's desktop app
+ * LarpCord, a modification for Discord's desktop app
  * Copyright (c) 2022 Sofia Lima
  *
  * This program is free software: you can redistribute it and/or modify
@@ -22,8 +22,8 @@ import { Card } from "@components/Card";
 import { Heading } from "@components/Heading";
 import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
-import { Activity, ActivityAssets, ActivityButton } from "@endcord/discord-types";
-import { ActivityFlags, ActivityStatusDisplayType, ActivityType } from "@endcord/discord-types/enums";
+import { Activity, ActivityAssets, ActivityButton } from "@larpcord/discord-types";
+import { ActivityFlags, ActivityStatusDisplayType, ActivityType } from "@larpcord/discord-types/enums";
 import { Devs } from "@utils/constants";
 import { t } from "@utils/i18n";
 import { promptToRestart } from "@utils/promptToRestart";
@@ -247,7 +247,7 @@ function CustomInstanceAboutComponent() {
 
     const [cspAllowed] = useAwaiter(async () => {
         if (!instanceAPIBaseUrl || !instanceBaseURL) return true;
-        return await EndcordNative.csp.isDomainAllowed(instanceAPIBaseUrl, ["connect-src"]) && await EndcordNative.csp.isDomainAllowed(instanceBaseURL, ["connect-src"]);
+        return await LarpCordNative.csp.isDomainAllowed(instanceAPIBaseUrl, ["connect-src"]) && await LarpCordNative.csp.isDomainAllowed(instanceBaseURL, ["connect-src"]);
     }, { fallbackValue: true, deps: [instanceAPIBaseUrl, instanceBaseURL, signal] });
 
     if (!instanceAPIBaseUrl || !instanceBaseURL)
@@ -261,15 +261,15 @@ function CustomInstanceAboutComponent() {
     if (!cspAllowed)
         return (
             <Card variant="warning">
-                <Heading tag="h5">{t("Allow Endcord to connect to ListenBrainz instance")}</Heading>
-                <Paragraph>{t("To use your custom ListenBrainz instance, you must first allow Endcord to connect to it.")}</Paragraph>
+                <Heading tag="h5">{t("Allow LarpCord to connect to ListenBrainz instance")}</Heading>
+                <Paragraph>{t("To use your custom ListenBrainz instance, you must first allow LarpCord to connect to it.")}</Paragraph>
                 <Button
                     size="small"
                     className={Margins.top8}
                     variant="secondary"
                     onClick={async () => {
                         for (const host of [instanceAPIBaseUrl, instanceBaseURL]) {
-                            const res = await EndcordNative.csp.requestAddOverride(host, ["connect-src"], "MusicRichPresence");
+                            const res = await LarpCordNative.csp.requestAddOverride(host, ["connect-src"], "MusicRichPresence");
                             if (!res) return;
                         }
                         forceUpdate();

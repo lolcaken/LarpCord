@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -10,14 +10,14 @@ import badges from "@plugins/_api/badges";
 import { CONTRIBUTOR_ICON, DEVELOPER_ICON } from "@plugins/_api/badges/badgeArt";
 import { Devs } from "@utils/constants";
 import { t } from "@utils/i18n";
-import { isEndcordDeveloper, isPluginDev } from "@utils/misc";
+import { isLarpCordDeveloper, isPluginDev } from "@utils/misc";
 import definePlugin from "@utils/types";
 import { findComponentByCodeLazy, findCssClassesLazy } from "@webpack";
 
 const { roleIcon } = findCssClassesLazy("roleIcon", "separator");
 const RoleIconComponent = findComponentByCodeLazy("#{intl::ROLE_ICON_ALT_TEXT}");
 
-import { User } from "@endcord/discord-types";
+import { User } from "@larpcord/discord-types";
 import { JSX } from "react";
 
 import settings from "./settings";
@@ -39,9 +39,9 @@ const discordBadges: readonly [number, string, string][] = Object.freeze([
 function CheckBadge({ badge, author }: { badge: string; author: User; }): JSX.Element | null {
 
     switch (badge) {
-        case "EndcordDonor":
+        case "LarpCordDonor":
             return (
-                <span style={{ order: settings.store.EndcordDonorPosition }}>
+                <span style={{ order: settings.store.LarpCordDonorPosition }}>
                     {badges.getDonorBadges(author.id)?.map(badge => (
                         <RoleIconComponent
                             key={author.id}
@@ -53,15 +53,15 @@ function CheckBadge({ badge, author }: { badge: string; author: User; }): JSX.El
                     ))}
                 </span>
             );
-        case "EndcordContributor": {
+        case "LarpCordContributor": {
             // Only one fits in chat: the panda for developers, the bamboo for contributors
-            if (!isPluginDev(author.id) && !isEndcordDeveloper(author.id)) return null;
-            const developer = isEndcordDeveloper(author.id);
+            if (!isPluginDev(author.id) && !isLarpCordDeveloper(author.id)) return null;
+            const developer = isLarpCordDeveloper(author.id);
             return (
-                <span style={{ order: settings.store.EndcordContributorPosition }}>
+                <span style={{ order: settings.store.LarpCordContributorPosition }}>
                     <RoleIconComponent
                         className={roleIcon}
-                        name={developer ? t("Endcord Developer") : t("Endcord Contributor")}
+                        name={developer ? t("LarpCord Developer") : t("LarpCord Contributor")}
                         size={20}
                         src={developer ? DEVELOPER_ICON : CONTRIBUTOR_ICON}
                     />
@@ -109,8 +109,8 @@ function ChatBadges({ author }: { author: User; }) {
 
     return (
         <span className="vc-sbic-badge-row" style={{ margin: "2px" }}>
-            {settings.store.showEndcordDonor && <CheckBadge badge={"EndcordDonor"} author={author} />}
-            {settings.store.showEndcordContributor && <CheckBadge badge={"EndcordContributor"} author={author} />}
+            {settings.store.showLarpCordDonor && <CheckBadge badge={"LarpCordDonor"} author={author} />}
+            {settings.store.showLarpCordContributor && <CheckBadge badge={"LarpCordContributor"} author={author} />}
             {settings.store.showDiscordProfile && <CheckBadge badge={"DiscordProfile"} author={author} />}
             {settings.store.showDiscordNitro && <CheckBadge badge={"DiscordNitro"} author={author} />}
         </span>

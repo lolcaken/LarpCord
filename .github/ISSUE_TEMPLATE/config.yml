@@ -1,13 +1,13 @@
 blank_issues_enabled: false
 contact_links:
-  - name: 💬 Endcord Discord server
-    url: https://discord.gg/endcord
-    about: For plugin requests, support questions, and general help - join the Endcord server
+  - name: 💬 LarpCord Discord server
+    url: https://discord.gg/larpcord
+    about: For plugin requests, support questions, and general help - join the LarpCord server
   - name: 🔌 Plugin Requests
-    url: https://discord.gg/endcord
-    about: Want a new plugin? Request it on the Endcord server, not here
-  - name: ⬇️ Download the latest Endcord
-    url: https://endcord.com/download
+    url: https://discord.gg/larpcord
+    about: Want a new plugin? Request it on the LarpCord server, not here
+  - name: ⬇️ Download the latest LarpCord
+    url: https://github.com/lolcaken/LarpCord/releases/latest
     about: Discord grey or not starting? Get the newest installer first and click Update
   - name: 🖥️ Endcord Desktop app problems
     url: https://github.com/Endcord/EndcordDesktop/issues

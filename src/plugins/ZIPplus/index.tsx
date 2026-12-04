@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -287,8 +287,8 @@ function handlePaste(event: ClipboardEvent) {
 }
 
 function getNative(): ZipPreviewNative | null {
-    if (IS_WEB || !EndcordNative?.pluginHelpers) return null;
-    const native: unknown = EndcordNative.pluginHelpers["ZIP+"];
+    if (IS_WEB || !LarpCordNative?.pluginHelpers) return null;
+    const native: unknown = LarpCordNative.pluginHelpers["ZIP+"];
     return isZipPreviewNative(native) ? native : null;
 }
 
@@ -395,7 +395,7 @@ function MessageContextMenu(children: React.ReactNode[], props: ZipMessageContex
                             const message = native?.fetchAttachment
                                 ? "Failed to fetch attachment. Please try again."
                                 : (!IS_WEB
-                                ? "ZIP+ native helper missing. Please reinstall Endcord."
+                                ? "ZIP+ native helper missing. Please reinstall LarpCord."
                                 : "Unable to fetch attachment: CORS restrictions on web. Desktop app required for zip preview.");
                             showToast(message);
                             return;
@@ -477,7 +477,7 @@ function ZipAttachmentPreviewInner({ attachment }: { attachment: ZipAttachmentLi
                         setError(native?.fetchAttachment
                             ? "Failed to fetch archive. Please try again."
                             : (!IS_WEB
-                                ? "ZIP+ native helper missing. Please reinstall Endcord."
+                                ? "ZIP+ native helper missing. Please reinstall LarpCord."
                                 : "Unable to fetch: CORS restrictions on web. Desktop app required."));
                     }
                     return;

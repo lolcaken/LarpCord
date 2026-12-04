@@ -1,5 +1,5 @@
 ﻿/*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -27,13 +27,13 @@ export async function checkCloudUrlCsp() {
     if (IS_WEB) return true;
 
     const { host } = getCloudUrl();
-    if (host === "endcord.com") return true;
+    if (host === "github.com/lolcaken/LarpCord") return true;
 
-    if (await EndcordNative.csp.isDomainAllowed(Settings.cloud.url, ["connect-src"])) {
+    if (await LarpCordNative.csp.isDomainAllowed(Settings.cloud.url, ["connect-src"])) {
         return true;
     }
 
-    const res = await EndcordNative.csp.requestAddOverride(Settings.cloud.url, ["connect-src"], "Cloud Sync");
+    const res = await LarpCordNative.csp.requestAddOverride(Settings.cloud.url, ["connect-src"], "Cloud Sync");
     if (res === "ok") {
         openModal(props => (
             <ConfirmModal
@@ -57,13 +57,13 @@ const getUserId = () => {
 };
 
 export async function getAuthorization() {
-    const secrets = await DataStore.get<Record<string, string>>("Endcord_cloudSecret") ?? {};
+    const secrets = await DataStore.get<Record<string, string>>("LarpCord_cloudSecret") ?? {};
 
     const origin = getCloudUrlOrigin();
 
     // we need to migrate from the old format here
     if (secrets[origin]) {
-        await DataStore.update<Record<string, string>>("Endcord_cloudSecret", secrets => {
+        await DataStore.update<Record<string, string>>("LarpCord_cloudSecret", secrets => {
             secrets ??= {};
             // use the current user ID
             secrets[`${origin}:${getUserId()}`] = secrets[origin];
@@ -79,7 +79,7 @@ export async function getAuthorization() {
 }
 
 async function setAuthorization(secret: string) {
-    await DataStore.update<Record<string, string>>("Endcord_cloudSecret", secrets => {
+    await DataStore.update<Record<string, string>>("LarpCord_cloudSecret", secrets => {
         secrets ??= {};
         secrets[`${getCloudUrlOrigin()}:${getUserId()}`] = secret;
         return secrets;
@@ -87,7 +87,7 @@ async function setAuthorization(secret: string) {
 }
 
 export async function deauthorizeCloud() {
-    await DataStore.update<Record<string, string>>("Endcord_cloudSecret", secrets => {
+    await DataStore.update<Record<string, string>>("LarpCord_cloudSecret", secrets => {
         secrets ??= {};
         delete secrets[`${getCloudUrlOrigin()}:${getUserId()}`];
         return secrets;

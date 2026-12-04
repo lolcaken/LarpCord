@@ -1,15 +1,15 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { enableScreenStyles } from "@api/Styles";
 import { useIdlePanda } from "@components/delight";
-import { EndcordModal } from "@components/EndcordModal";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { handleComponentFailed } from "@components/handleComponentFailed";
-import { ENDCORD_THEME } from "@utils/css";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { LARPCORD_THEME } from "@utils/css";
 import { t } from "@utils/i18n";
 import { onlyOnce } from "@utils/onlyOnce";
 import { openModal } from "@webpack/common";
@@ -20,7 +20,7 @@ export function SettingsTab({ children }: PropsWithChildren) {
     useIdlePanda();
 
     return (
-        <section className={`vc-settings-tab ${ENDCORD_THEME}`}>{children}</section>
+        <section className={`vc-settings-tab ${LARPCORD_THEME}`}>{children}</section>
     );
 }
 
@@ -29,7 +29,7 @@ export const handleSettingsTabError = onlyOnce(handleComponentFailed);
 export function wrapTab(component: ComponentType<any>, tab: string) {
     const wrapped = ErrorBoundary.wrap(component, {
         displayName: `${tab}SettingsTab`,
-        message: t("The {tab} tab tripped over itself (｡•́︿•̀｡) If it keeps happening, reinstalling Endcord with the installer fixes it.", { tab }),
+        message: t("The {tab} tab tripped over itself (｡•́︿•̀｡) If it keeps happening, reinstalling LarpCord with the installer fixes it.", { tab }),
         onError: handleSettingsTabError,
     });
 
@@ -44,13 +44,13 @@ export function openSettingsTabModal(Tab: ComponentType<any>, onClosed?: () => v
 
     try {
         openModal(props => (
-            <EndcordModal
+            <LarpCordModal
                 {...props}
                 size="lg"
                 title={t(name)}
             >
                 <Tab />
-            </EndcordModal>
+            </LarpCordModal>
         ), { onCloseCallback: onClosed });
     } catch {
         handleSettingsTabError();

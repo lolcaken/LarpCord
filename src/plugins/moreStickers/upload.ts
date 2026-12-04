@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { CloudUploadPlatform } from "@endcord/discord-types/enums";
 import { FFmpeg } from "@ffmpeg/ffmpeg";
+import { CloudUploadPlatform } from "@larpcord/discord-types/enums";
 import { getMimeFromExtension } from "@plugins/fileUpload/utils/getMediaUrl";
 import { insertTextIntoChatInputBox, MessageOptions } from "@utils/discord";
 import { ChannelStore, CloudUploader, Constants, DraftStore, FluxDispatcher, MessageActions, PendingReplyStore, RestAPI, showToast, SnowflakeUtils, Toasts, UploadHandler } from "@webpack/common";

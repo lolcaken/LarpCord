@@ -1,6 +1,6 @@
 # Plugin previews
 
-The picture at the top of a plugin's dialog in Endcord. Endcord reads this folder from the `main` branch on GitHub, so a preview shows up for everyone as soon as it's pushed, without an Endcord update.
+The picture at the top of a plugin's dialog in LarpCord. LarpCord reads this folder from the `main` branch on GitHub, so a preview shows up for everyone as soon as it's pushed, without an LarpCord update.
 
 ## Adding one
 

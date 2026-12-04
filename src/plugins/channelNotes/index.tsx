@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -9,8 +9,8 @@ import "./styles.css";
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { addChannelToolbarButton, ChannelToolbarButton, removeChannelToolbarButton } from "@api/HeaderBar";
 import { DataStore } from "@api/index";
-import { EndcordModal } from "@components/EndcordModal";
-import { Channel, RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { Channel, RenderModalProps } from "@larpcord/discord-types";
 import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { t, useI18n } from "@utils/i18n";
@@ -84,7 +84,7 @@ function NoteEditor({ channelId, modalProps }: { channelId: string; modalProps: 
     };
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...modalProps}
             size="md"
             title={existing ? t("Edit note") : t("Add a note")}
@@ -108,7 +108,7 @@ function NoteEditor({ channelId, modalProps }: { channelId: string; modalProps: 
                 <span>{t("Ctrl+Enter to save")}</span>
                 <span>{text.length.toLocaleString()} / {MAX_LENGTH.toLocaleString()}</span>
             </div>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 
@@ -126,7 +126,7 @@ function AllNotes({ modalProps }: { modalProps: RenderModalProps; }) {
         .sort((a, b) => b.note.updatedAt - a.note.updatedAt), [all, query]);
 
     return (
-        <EndcordModal {...modalProps} size="md" title={t("Channel notes")} subtitle={t("Private notes you added to channels and conversations.")}>
+        <LarpCordModal {...modalProps} size="md" title={t("Channel notes")} subtitle={t("Private notes you added to channels and conversations.")}>
             <input className={cl("search")} placeholder={t("Search notes")} value={query} onChange={e => setQuery(e.currentTarget.value)} />
             {!entries.length && <p className={cl("empty")}>{Object.keys(all).length ? t("No notes match your search.") : t("No notes yet. Right-click a channel or conversation and choose Add note.")}</p>}
             <div className={cl("list")}>
@@ -144,7 +144,7 @@ function AllNotes({ modalProps }: { modalProps: RenderModalProps; }) {
                     </article>
                 ))}
             </div>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

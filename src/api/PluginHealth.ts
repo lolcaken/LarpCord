@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -11,7 +11,7 @@ import { t } from "@utils/i18n";
 import { SettingsRouter } from "@webpack/common";
 import { patchProblems } from "@webpack/patcher";
 
-const NOTIFIED_KEY = "Endcord_notifiedBrokenPlugins";
+const NOTIFIED_KEY = "LarpCord_notifiedBrokenPlugins";
 // Most of Discord's code has loaded by then, and with it most of what plugins change
 const CHECK_AFTER = 30_000;
 
@@ -37,9 +37,9 @@ export function watchPluginHealth() {
             title: broken.length === 1
                 ? t("{name} needs a fix for this Discord version", { name: broken[0] })
                 : t("{count} plugins need a fix for this Discord version", { count: broken.length }),
-            body: t("Discord changed code they rely on, so part of what they do may not work until Endcord updates them. Click to see which."),
+            body: t("Discord changed code they rely on, so part of what they do may not work until LarpCord updates them. Click to see which."),
             noPersist: true,
-            onClick: () => SettingsRouter.openUserSettings("endcord_diagnostics_panel")
+            onClick: () => SettingsRouter.openUserSettings("larpcord_diagnostics_panel")
         });
     }, CHECK_AFTER);
 }

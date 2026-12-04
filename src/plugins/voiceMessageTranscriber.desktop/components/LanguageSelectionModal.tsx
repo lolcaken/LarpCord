@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { BaseText } from "@components/BaseText";
-import { EndcordModal } from "@components/EndcordModal";
 import { Flex } from "@components/Flex";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { LANGUAGES } from "@plugins/voiceMessageTranscriber.desktop/utils/languages";
 import { t } from "@utils/i18n";
 import { openModal, SearchableSelect, useState } from "@webpack/common";
@@ -47,7 +47,7 @@ export function LanguageSelectionModal(props: { modalProps: RenderModalProps, sr
     };
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...modalProps}
             size="md"
             title={t("Transcription Options")}
@@ -86,6 +86,6 @@ export function LanguageSelectionModal(props: { modalProps: RenderModalProps, sr
                     />
                 </div>
             </Flex>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }

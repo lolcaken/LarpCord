@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { isPluginEnabled } from "@api/PluginManager";
 import { definePluginSettings, migrateRemovedPlugin } from "@api/Settings";
-import { ApplicationIntegrationType, MessageFlags } from "@endcord/discord-types/enums";
+import { ApplicationIntegrationType, MessageFlags } from "@larpcord/discord-types/enums";
 import NoReplyMentionPlugin from "@plugins/noReplyMention";
 import { Devs } from "@utils/constants";
 import definePlugin, { OptionType } from "@utils/types";

@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -70,7 +70,7 @@ export const settings = definePluginSettings({
                     <HeadingSecondary style={{ marginTop: 8, marginBottom: 8 }}>{t("Theme Removal")}</HeadingSecondary>
                     <Paragraph style={{ marginTop: 0, marginBottom: 8 }}>{" "}{t("All Theme Authors are given credit in the theme info, no source has been modified, if you wish your theme to be removed anyway, open an Issue by clicking below.")}</Paragraph>
                     <div className={cl("button-grid")}>
-                        <Button onClick={() => EndcordNative.native.openExternal("https://github.com/Faf4a/plugins/issues/new?labels=removal&projects=&template=request_removal.yml&title=Theme+Removal")}>
+                        <Button onClick={() => LarpCordNative.native.openExternal("https://github.com/Faf4a/plugins/issues/new?labels=removal&projects=&template=request_removal.yml&title=Theme+Removal")}>
                             {t("Request Theme Removal")}{" "}<OpenExternalIcon height={16} width={16} />
                         </Button>
                     </div>

@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { AppsIcon, EndcordMark, PulseIcon, ShieldCheckIcon, SlidersIcon, SparkleIcon } from "@components/EndcordIcons";
+import { AppsIcon, LarpCordMark, PulseIcon, ShieldCheckIcon, SlidersIcon, SparkleIcon } from "@components/LarpCordIcons";
 import type { IconProps } from "@utils/types";
 import type { ComponentType } from "react";
 
@@ -35,17 +35,17 @@ export const RELEASES: Release[] = [
             {
                 Icon: PulseIcon,
                 title: "Discord's updates",
-                description: "Plugins Discord's November updates broke work again, and Endcord's notifications show again."
+                description: "Plugins Discord's November updates broke work again, and LarpCord's notifications show again."
             },
             {
-                Icon: EndcordMark,
+                Icon: LarpCordMark,
                 title: "Panda visits",
                 description: "Now and then the panda somersaults along the bottom of Discord. Click it to catch it."
             },
             {
                 Icon: SparkleIcon,
-                title: "Plugins in Endcord's look",
-                description: "About 75 plugin windows open in Endcord's colors, and switches and settings move like a hand moved them."
+                title: "Plugins in LarpCord's look",
+                description: "About 75 plugin windows open in LarpCord's colors, and switches and settings move like a hand moved them."
             },
             {
                 Icon: SlidersIcon,
@@ -55,7 +55,7 @@ export const RELEASES: Release[] = [
             {
                 Icon: AppsIcon,
                 title: "Downloads on GitHub",
-                description: "Installers come from Endcord's GitHub releases now, with a checksum for every file."
+                description: "Installers come from LarpCord's GitHub releases now, with a checksum for every file."
             }
         ]
     }

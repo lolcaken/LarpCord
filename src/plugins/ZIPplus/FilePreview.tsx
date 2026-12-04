@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { CodeBlock } from "@components/CodeBlock";
-import { EndcordModal } from "@components/EndcordModal";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { copyWithToast, openImageModal } from "@utils/discord";
 import { t } from "@utils/i18n";
 import { ModalContent, openModal } from "@utils/modal";
@@ -124,7 +124,7 @@ function TextFileModal({ name, blob, buffer, transitionState, onClose }: TextFil
     };
 
     return (
-        <EndcordModal transitionState={transitionState} onClose={onClose} size="lg" title={name}>
+        <LarpCordModal transitionState={transitionState} onClose={onClose} size="lg" title={name}>
             <ModalContent style={{ padding: "16px", display: "flex", flexDirection: "column", gap: "12px" }}>
                 <div style={{
                     display: "flex",
@@ -195,7 +195,7 @@ function TextFileModal({ name, blob, buffer, transitionState, onClose }: TextFil
                         {t("Cannot preview this binary file")}</div>
                 )}
             </ModalContent>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

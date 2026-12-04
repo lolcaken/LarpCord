@@ -24,12 +24,12 @@ from urllib.request import urlopen, Request
 HOME = os.path.expanduser("~")
 # The loader reads $HOME/.config whatever XDG_CONFIG_HOME says
 CONFIG = os.path.join(HOME, ".config")
-DIST_DIR = os.path.join(CONFIG, "Endcord", "dist")
+DIST_DIR = os.path.join(CONFIG, "LarpCord", "dist")
 FILES = ("patcher.js", "preload.js", "renderer.js", "renderer.css")
-# Where the files are, and the manifest with their checksums. endcord.com has them in one archive
+# Where the files are, and the manifest with their checksums. github.com/lolcaken/LarpCord has them in one archive
 MIRRORS = (
-    ("https://raw.githubusercontent.com/Endcord/Endcord/main/dist", "https://raw.githubusercontent.com/Endcord/Endcord/main/version.json"),
-    ("https://endcord.com/EndcordFiles.tar.gz", "https://endcord.com/version.json"),
+    ("https://raw.githubusercontent.com/lolcaken/LarpCord/main/dist", "https://raw.githubusercontent.com/lolcaken/LarpCord/main/version.json"),
+    ("https://github.com/lolcaken/LarpCord/releases/latest/download/LarpCordFiles.tar.gz", "https://raw.githubusercontent.com/lolcaken/LarpCord/main/version.json"),
 )
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 HERE = Path(SCRIPT_DIR)
@@ -43,8 +43,8 @@ PAGE_COOKIE = secrets.token_urlsafe(32)
 PAGE_LOCK = threading.Lock()
 PAGE_OPENED = False
 UPDATE_KEY = """-----BEGIN PUBLIC KEY-----
-MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEJi37GlwG/uPNC4oQicUcI1bPlnri
-1pXQGzUzDQwBnxQ1+F7tFtUkOjancC1eScKb9H9eASOz7iUA3CiGgXtHaw==
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEbz1coKXsi7P4Ui0zXRzqkbr7zzmc
+k/36UDfY3WBoMSdDv/0VJBzGnyRAq04KpQGKn1Rt/AFHDfsC4wAyqzFnBQ==
 -----END PUBLIC KEY-----
 """
 
@@ -112,10 +112,10 @@ def read_version(root, res):
     return parent if parent.startswith("app-") else "resources"
 
 
-def has_endcord(res):
+def has_larpcord(res):
     idx = os.path.join(res, "app", "index.js")
     try:
-        return os.path.isfile(idx) and "Endcord" in Path(idx).read_text(encoding="utf-8", errors="ignore")
+        return os.path.isfile(idx) and "LarpCord" in Path(idx).read_text(encoding="utf-8", errors="ignore")
     except OSError:
         return False
 
@@ -156,7 +156,7 @@ def scan_clients(extra_roots=None):
             "proc": proc,
             "version": read_version(root, res),
             "running": is_running(proc),
-            "injected": any(has_endcord(r) for r in ress),
+            "injected": any(has_larpcord(r) for r in ress),
             "writable": os.access(os.path.dirname(res), os.W_OK),
         })
     return out
@@ -173,7 +173,7 @@ def find_local_dist():
 
 
 def download(url):
-    req = Request(url, headers={"User-Agent": "EndcordInstaller"})
+    req = Request(url, headers={"User-Agent": "LarpCordInstaller"})
     with urlopen(req, timeout=30) as r:
         return r.read()
 
@@ -184,9 +184,9 @@ def verify_manifest(manifest):
     openssl = shutil.which("openssl")
     if not openssl:
         # The checksums come from the same server as the files, so without the signature nothing proves the release is ours
-        if os.environ.get("ENDCORD_ALLOW_UNSIGNED") != "1":
-            raise RuntimeError("openssl isn't installed, so the release signature can't be checked. Install openssl, or set ENDCORD_ALLOW_UNSIGNED=1 to trust the checksums alone")
-        print("openssl isn't installed and ENDCORD_ALLOW_UNSIGNED is set: only the checksums are checked.")
+        if os.environ.get("LARPCORD_ALLOW_UNSIGNED") != "1":
+            raise RuntimeError("openssl isn't installed, so the release signature can't be checked. Install openssl, or set LARPCORD_ALLOW_UNSIGNED=1 to trust the checksums alone")
+        print("openssl isn't installed and LARPCORD_ALLOW_UNSIGNED is set: only the checksums are checked.")
         return
     if not manifest.get("signature"):
         raise RuntimeError("the release isn't signed")
@@ -194,14 +194,14 @@ def verify_manifest(manifest):
     fields = [str(manifest.get(key) or "") for key in ("version", "hash", "updatedAt", "installerSha256")]
     if not all(fields):
         raise RuntimeError("the release is incomplete")
-    # Each signed field keeps to its own line of the signed text, and the release is Endcord's four files and nothing else
+    # Each signed field keeps to its own line of the signed text, and the release is LarpCord's four files and nothing else
     if not re.fullmatch(r"[0-9a-fA-F]{64}", fields[3]) or not all(re.fullmatch(r"[\w.+-]{1,64}", f) for f in fields[:3]):
         raise RuntimeError("the release is malformed")
     listed = manifest.get("assets")
     if not isinstance(listed, list) or sorted(str(a.get("name")) for a in listed if isinstance(a, dict)) != sorted(FILES):
-        raise RuntimeError("the release doesn't list Endcord's files")
+        raise RuntimeError("the release doesn't list LarpCord's files")
     assets = sorted("%s %s" % (a["name"], a["sha256"].lower()) for a in manifest["assets"])
-    tmp = tempfile.mkdtemp(prefix="endcord-")
+    tmp = tempfile.mkdtemp(prefix="larpcord-")
     try:
         key, payload, signature = (os.path.join(tmp, name) for name in ("key.pem", "payload", "signature"))
         Path(key).write_text(UPDATE_KEY, encoding="utf-8")
@@ -265,7 +265,7 @@ def fetch_dist():
             return mirror
         except Exception as e:
             last = e
-    raise RuntimeError("Could not download Endcord files. Check https://endcord.com/download (%s)" % last)
+    raise RuntimeError("Could not download LarpCord files. Check https://github.com/lolcaken/LarpCord/releases/latest (%s)" % last)
 
 
 # Same rules as PATCH_SCRIPT and RESTORE_SCRIPT in install.sh. Exit 3: no Discord app.asar to fall back to,
@@ -279,8 +279,8 @@ min=100000
 asar="$res/app.asar"
 backup="$res/_app.asar"
 app="$res/app"
-new="$res/app.endcord-new"
-prev="$res/app.endcord-prev"
+new="$res/app.larpcord-new"
+prev="$res/app.larpcord-prev"
 size() { if [ -f "$1" ]; then wc -c < "$1" | tr -d ' '; else echo 0; fi; }
 if [ "$mode" = patch ]; then
   # A full-size app.asar is Discord's own, also right after a package update; a smaller one is another mod's stub
@@ -303,14 +303,14 @@ if [ "$mode" = patch ]; then
   mkdir "$new"
   printf '%s\n' '{' '  "name": "discord",' '  "main": "index.js"' '}' > "$new/package.json"
   cat > "$new/index.js" <<'EOF'
-// Endcord Loader
+// LarpCord Loader
 const { join } = require('path');
 const appData = process.env.APPDATA || (process.platform === 'darwin' ? join(process.env.HOME, 'Library/Application Support') : join(process.env.HOME, '.config'));
-const patcherPath = join(appData, 'Endcord', 'dist', 'patcher.js');
+const patcherPath = join(appData, 'LarpCord', 'dist', 'patcher.js');
 try {
     require(patcherPath);
 } catch (e) {
-    console.error('[Endcord] Failed to load patcher.js, falling back to vanilla _app.asar:', e);
+    console.error('[LarpCord] Failed to load patcher.js, falling back to vanilla _app.asar:', e);
     require(join(__dirname, '..', '_app.asar'));
 }
 EOF
@@ -321,7 +321,7 @@ EOF
   ok=1
   rm -rf "$prev"
 else
-  if [ -f "$app/index.js" ] && ! grep -q Endcord "$app/index.js"; then
+  if [ -f "$app/index.js" ] && ! grep -q LarpCord "$app/index.js"; then
     exit 4
   fi
   if [ -f "$backup" ]; then
@@ -451,7 +451,7 @@ def do_action(action, roots, relaunch):
                 clients.append({
                     "name": "Custom Path", "root": root, "resources": res,
                     "proc": "Discord", "version": read_version(root, res),
-                    "running": False, "injected": has_endcord(res), "writable": True,
+                    "running": False, "injected": has_larpcord(res), "writable": True,
                 })
 
     if action == "kill":
@@ -486,10 +486,10 @@ def do_action(action, roots, relaunch):
     # Only the files the installer put there; settings and themes stay, and so does dist while a Discord still loads it
     if action == "uninstall":
         if any(c["injected"] for c in scan_clients(roots)):
-            log("Other Discord installs still use Endcord, so its files stay in %s" % DIST_DIR)
+            log("Other Discord installs still use LarpCord, so its files stay in %s" % DIST_DIR)
         else:
             shutil.rmtree(DIST_DIR, ignore_errors=True)
-            log("Removed %s. Your Endcord settings are kept." % DIST_DIR)
+            log("Removed %s. Your LarpCord settings are kept." % DIST_DIR)
 
     if relaunch and action != "uninstall":
         for c in clients:
@@ -505,7 +505,7 @@ HTML = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Endcord Installer</title>
+<title>LarpCord Client Installer</title>
 <style>
   :root {
     --bg: #0a0b12;
@@ -647,7 +647,7 @@ HTML = r"""<!DOCTYPE html>
 <div id="app">
   <div id="title">
     <div class="logo">E</div>
-    <div class="brand">Endcord<span>Installer</span></div>
+    <div class="brand">LarpCord<span>Installer</span></div>
     <div class="winbtns">
       <button class="winbtn" onclick="document.body.style.visibility='hidden'">—</button>
       <button class="winbtn close" onclick="quit()">✕</button>
@@ -656,7 +656,7 @@ HTML = r"""<!DOCTYPE html>
   <div id="body">
     <div id="side">
       <div id="beam"></div>
-      <div class="tab active" data-i="0" onclick="tab(0)"><div class="t">Install Endcord</div><div class="d">Inject client mod</div></div>
+      <div class="tab active" data-i="0" onclick="tab(0)"><div class="t">Install LarpCord Client</div><div class="d">Inject client mod</div></div>
       <div class="tab" data-i="1" onclick="tab(1)"><div class="t">Uninstall</div><div class="d">Restore vanilla</div></div>
       <div class="tab" data-i="2" onclick="tab(2)"><div class="t">Repair Install</div><div class="d">Fix broken files</div></div>
       <div class="tab" data-i="3" onclick="tab(3)"><div class="t">Close Discord</div><div class="d">Force exit clients</div></div>
@@ -675,15 +675,15 @@ HTML = r"""<!DOCTYPE html>
         <label><input type="checkbox" id="relaunch" checked> Relaunch Discord after action</label>
       </div>
       <div id="log"></div>
-      <div id="act"><button id="go" onclick="go()">INSTALL ENDCORD</button></div>
+      <div id="act"><button id="go" onclick="go()">INSTALL LARPCORD</button></div>
     </div>
   </div>
   <div id="status">Ready<div id="bar"><i></i></div></div>
 </div>
 <script>
-const API_HEADERS = {"Content-Type":"application/json","X-Endcord-Token":"__TOKEN__"};
+const API_HEADERS = {"Content-Type":"application/json","X-LarpCord-Token":"__TOKEN__"};
 const ACTIONS = ["install","uninstall","repair","kill"];
-const LABELS = ["INSTALL ENDCORD","UNINSTALL ENDCORD","REPAIR INSTALLATION","CLOSE ALL DISCORD"];
+const LABELS = ["INSTALL LARPCORD","UNINSTALL LARPCORD","REPAIR INSTALLATION","CLOSE ALL DISCORD"];
 const MODES = ["Install","Uninstall","Repair","Close Discord"];
 let mode = 0, clients = [], extra = [], selected = new Set();
 
@@ -724,7 +724,7 @@ function render() {
       </div>
       <div class="badges">
         <span class="badge ${ed[1]}">${ed[0]}</span>
-        <span class="badge ${c.injected?"b-end":"b-van"}">${c.injected?"ENDCORD":"VANILLA"}</span>
+        <span class="badge ${c.injected?"b-end":"b-van"}">${c.injected?"LARPCORD":"VANILLA"}</span>
       </div>`;
     box.appendChild(div);
   });
@@ -746,7 +746,7 @@ async function refresh(){
   clients = data.clients || [];
   selected = new Set(clients.map(c => c.root));
   render();
-  if (data.snap) log("Snap Discord is read-only — Endcord cannot patch it.", "log-warn");
+  if (data.snap) log("Snap Discord is read-only — LarpCord cannot patch it.", "log-warn");
   if (!clients.length) { log("No Discord installations detected on this machine.", "log-warn"); status("No Discord installations found"); }
   else { log("Detected " + clients.length + " Discord client installation(s).", "log-ok"); status("Ready"); }
 }
@@ -813,14 +813,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def _authorized(self):
         host = self.headers.get("Host") or ""
-        token = self.headers.get("X-Endcord-Token") or ""
+        token = self.headers.get("X-LarpCord-Token") or ""
         return host == "127.0.0.1:%d" % self.server.server_address[1] and token_matches(token)
 
     def _may_open_page(self, query):
         """The one-time code from the window's address, or the cookie the page got with it."""
         global PAGE_OPENED
         cookies = (self.headers.get("Cookie") or "").replace(" ", "").split(";")
-        if any(same(c, "endcord=" + PAGE_COOKIE) for c in cookies):
+        if any(same(c, "larpcord=" + PAGE_COOKIE) for c in cookies):
             return True
         if not same(query.replace("code=", "", 1), PAGE_CODE):
             return False
@@ -835,7 +835,7 @@ class Handler(BaseHTTPRequestHandler):
     def _html(self):
         raw = HTML.replace("__TOKEN__", TOKEN).encode("utf-8")
         self.send_response(200)
-        self.send_header("Set-Cookie", "endcord=%s; HttpOnly; SameSite=Strict; Path=/" % PAGE_COOKIE)
+        self.send_header("Set-Cookie", "larpcord=%s; HttpOnly; SameSite=Strict; Path=/" % PAGE_COOKIE)
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
@@ -895,7 +895,7 @@ def try_gtk(url):
     except Exception:
         return False
 
-    win = Gtk.Window(title="Endcord Installer")
+    win = Gtk.Window(title="LarpCord Client Installer")
     win.set_default_size(880, 620)
     win.set_resizable(False)
     web = WebKit2.WebView()
@@ -924,7 +924,7 @@ def try_chrome(url):
         path = shutil.which(b)
         if not path:
             continue
-        profile = tempfile.mkdtemp(prefix="endcord-chrome-")
+        profile = tempfile.mkdtemp(prefix="larpcord-chrome-")
         try:
             p = subprocess.Popen([
                 path, "--app=" + url, "--window-size=880,620",
@@ -948,7 +948,7 @@ def open_window(url):
     if try_chrome(url):
         return
     webbrowser.open(url)
-    print("Opened Endcord Installer in your browser:", url)
+    print("Opened LarpCord Client Installer in your browser:", url)
     QUIT.wait()
 
 
@@ -972,8 +972,8 @@ if __name__ == "__main__":
     if "--cli" in sys.argv:
         print("Use ../install.sh --cli")
         sys.exit(2)
-    # Files written as root would leave ~/.config/Endcord unwritable for Discord
+    # Files written as root would leave ~/.config/LarpCord unwritable for Discord
     if os.geteuid() == 0:
-        print("Run the Endcord installer as your normal user, not root. It asks for your password only if a Discord install needs it.", file=sys.stderr)
+        print("Run the LarpCord installer as your normal user, not root. It asks for your password only if a Discord install needs it.", file=sys.stderr)
         sys.exit(1)
     main()

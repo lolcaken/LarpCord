@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import type { User } from "@endcord/discord-types";
+import type { User } from "@larpcord/discord-types";
 import { GuildMemberStore, IconUtils } from "@webpack/common";
 
 import { Devs, DevsById } from "./constants";
@@ -69,9 +69,9 @@ export const checkIntersecting = (el: Element) => {
 
 export const isPluginDev = (id: string) => Object.hasOwn(DevsById, id);
 
-/** Endcord's developers, a subset of the contributors */
-export const EndcordDeveloperIds: readonly string[] = [String(Devs.rootpoi.id), String(Devs.ewlle.id)];
-export const isEndcordDeveloper = (id: string) => EndcordDeveloperIds.includes(id);
+/** LarpCord's developers, a subset of the contributors */
+export const LarpCordDeveloperIds: readonly string[] = [String(Devs.rootpoi.id), String(Devs.ewlle.id)];
+export const isLarpCordDeveloper = (id: string) => LarpCordDeveloperIds.includes(id);
 
 export function identity<T>(value: T): T {
     return value;

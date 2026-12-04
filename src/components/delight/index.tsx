@@ -1,15 +1,15 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import "./styles.css";
 
-import { getIsEndcordHidden } from "@api/EndcordVisibility";
+import { getIsLarpCordHidden } from "@api/LarpCordVisibility";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { HEART_PALETTE, HEART_ROWS, PANDA_PALETTE, PANDA_ROWS, PixelArt } from "@components/settings/SpecialCard";
-import { classNameFactory, ENDCORD_THEME } from "@utils/css";
+import { classNameFactory, LARPCORD_THEME } from "@utils/css";
 import { t } from "@utils/i18n";
 import { createKeySequence } from "@utils/keySequence";
 import { Logger } from "@utils/Logger";
@@ -21,7 +21,7 @@ import type { ReactNode } from "react";
 // yawn is triggered by something the user did. The panda's visits are the hidden plugin PandaVisits
 
 const cl = classNameFactory("ec-delight-");
-const logger = new Logger("Endcord", "#9ccbff");
+const logger = new Logger("LarpCord", "#9ccbff");
 
 const PEEK_TIME = 3_200;
 const IDLE_TIME = 90_000;
@@ -84,7 +84,7 @@ function PandaPeek({ first, time }: { first: string; time: number; }) {
     }, []);
 
     return (
-        <div className={classes(cl("peek", { shown }), ENDCORD_THEME)}>
+        <div className={classes(cl("peek", { shown }), LARPCORD_THEME)}>
             <div className={cl("bubble")} role="status">{text}</div>
             <button className={cl("panda")} aria-label={t("Boop the panda")} onClick={boop}>
                 <PixelArt rows={PANDA_ROWS} palette={PANDA_PALETTE} pixel={4} />
@@ -95,7 +95,7 @@ function PandaPeek({ first, time }: { first: string; time: number; }) {
 
 /** A panda pops up from the bottom-right corner to say something */
 export function peek(text: string, time = PEEK_TIME) {
-    if (getIsEndcordHidden()) return;
+    if (getIsLarpCordHidden()) return;
 
     if (say) say(text, time);
     else mount(<PandaPeek first={text} time={time} />);
@@ -160,7 +160,7 @@ function BambooRain() {
 }
 
 export function bambooRain() {
-    if (getIsEndcordHidden()) return;
+    if (getIsLarpCordHidden()) return;
 
     if (prefersLessMotion()) {
         peek(t("bamboo for everyone 🎋"));
@@ -279,7 +279,7 @@ export function installDelight() {
     });
     const typed = [
         createKeySequence([..."bamboo"], bambooRain),
-        createKeySequence([..."endcord"], () => peek(t("that's my house! 🏠"))),
+        createKeySequence([..."larpcord"], () => peek(t("that's my house! 🏠"))),
         createKeySequence([..."zzz"], () => peek(t("shh… the panda is napping 💤"))),
         createKeySequence([..."do a barrel roll"], () => {
             barrelRoll();

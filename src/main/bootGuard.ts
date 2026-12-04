@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -33,7 +33,7 @@ function write(record: BootRecord) {
     try {
         writeFileDurably(BOOT_FILE, JSON.stringify(record));
     } catch (err) {
-        console.error("[Endcord] Failed to write the start record", err);
+        console.error("[LarpCord] Failed to write the start record", err);
     }
 }
 

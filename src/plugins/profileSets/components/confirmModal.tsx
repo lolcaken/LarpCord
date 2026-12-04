@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordModal } from "@components/EndcordModal";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { Paragraph } from "@components/Paragraph";
-import { RenderModalProps } from "@endcord/discord-types";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { React } from "@webpack/common";
 
 interface ConfirmModalProps extends RenderModalProps {
@@ -33,7 +33,7 @@ export function ConfirmModal({ title, message, confirmText, cancelText, onConfir
     };
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...props}
             size="sm"
             title={title}
@@ -51,7 +51,7 @@ export function ConfirmModal({ title, message, confirmText, cancelText, onConfir
             ]}
         >
             <Paragraph>{message}</Paragraph>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 
@@ -62,7 +62,7 @@ export function ImportProfilesModal({ title, message, onOverride, onMerge, onCan
     };
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...props}
             size="sm"
             title={title}
@@ -85,6 +85,6 @@ export function ImportProfilesModal({ title, message, onOverride, onMerge, onCan
             ]}
         >
             <Paragraph>{message}</Paragraph>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }

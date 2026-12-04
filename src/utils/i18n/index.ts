@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -16,12 +16,12 @@ import descEs from "./pluginDescriptions/es";
 import descFr from "./pluginDescriptions/fr";
 import descRu from "./pluginDescriptions/ru";
 import descTr from "./pluginDescriptions/tr";
-import type { EndcordLang, LangCode, LangTable, LangTables } from "./types";
+import type { LangCode, LangTable, LangTables,LarpCordLang } from "./types";
 
-export type { EndcordLang };
+export type { LarpCordLang };
 
 export interface LanguageOption {
-    code: EndcordLang;
+    code: LarpCordLang;
     nativeName: string;
     englishName: string;
     discordLocale: string;
@@ -35,7 +35,7 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
     { code: "fr", nativeName: "Français", englishName: "French", discordLocale: "fr" },
 ];
 
-export function normalizeLang(code?: string | null): EndcordLang {
+export function normalizeLang(code?: string | null): LarpCordLang {
     if (!code) return "en";
     const lower = code.toLowerCase().trim();
     if (lower.startsWith("tr")) return "tr";
@@ -45,7 +45,7 @@ export function normalizeLang(code?: string | null): EndcordLang {
     return "en";
 }
 
-export function getCurrentLang(): EndcordLang {
+export function getCurrentLang(): LarpCordLang {
     try {
         const stored = PlainSettings?.language || Settings?.language;
         if (stored) return normalizeLang(stored);
@@ -58,7 +58,7 @@ export function getCurrentLang(): EndcordLang {
     return "en";
 }
 
-export function setEndcordLanguage(lang: EndcordLang) {
+export function setLarpCordLanguage(lang: LarpCordLang) {
     const normalized = normalizeLang(lang);
     Settings.language = normalized;
 }
@@ -73,6 +73,8 @@ const pluginDescCache: Partial<Record<LangCode, LangTable>> = {};
 const getPluginDescDict = (lang: LangCode) => pluginDescCache[lang] ??= pluginDescriptions[lang]();
 const pluginDescriptions: LangTables = { tr: descTr, ru: descRu, es: descEs, fr: descFr };
 
+const VARIABLE = /\{(\w+)\}/g;
+
 export function t(key: string, vars?: Record<string, string | number>): string {
     const lang = getCurrentLang();
     let res = key;
@@ -82,10 +84,8 @@ export function t(key: string, vars?: Record<string, string | number>): string {
         if (Object.hasOwn(dict, key)) res = dict[key];
     }
     if (vars) {
-        for (const [k, v] of Object.entries(vars)) {
-            // A function, so a $ in the value isn't read as a replacement pattern
-            res = res.replace(new RegExp(`\\{${k}\\}`, "g"), () => String(v));
-        }
+        // One precompiled pattern for every call: a RegExp per variable added up on every rendered string
+        res = res.replace(VARIABLE, (match, name: string) => Object.hasOwn(vars, name) ? String(vars[name]) : match);
     }
     return res;
 }
@@ -105,7 +105,7 @@ export function useI18n() {
         lang,
         t,
         tPluginDesc,
-        setLanguage: setEndcordLanguage
+        setLanguage: setLarpCordLanguage
     };
 }
 

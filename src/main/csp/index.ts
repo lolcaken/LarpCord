@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -54,16 +54,16 @@ export const CspPolicies: PolicyMap = {
     "*.tenor.com": ImageAndMediaSrc, // Tenor: themes, GifProviderSwitcher search and previews
     "files.catbox.moe": ThemeSrc, // Catbox, used by some themes
 
-    "cdn.discordapp.com": ImageAndCssSrc, // Discord CDN, used by Endcord and some themes to load media
+    "cdn.discordapp.com": ImageAndCssSrc, // Discord CDN, used by LarpCord and some themes to load media
     "media.discordapp.net": ImageSrc, // Discord media CDN, possible alternative to Discord CDN
 
-    // CDNs used for some things by Endcord.
+    // CDNs used for some things by LarpCord.
     // FIXME: we really should not be using CDNs anymore
     "cdnjs.cloudflare.com": ImageAndCssSrc,
     "cdn.jsdelivr.net": ImageAndCssSrc,
 
     // Discord's script nonce stops injected scripts, and these CDNs host anyone's code,
-    // so only the exact packages Endcord runs may execute from them
+    // so only the exact packages LarpCord runs may execute from them
     "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/": ScriptSrc, // PdfViewer
     "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/": ScriptSrc, // ClipUpload, FileUpload, MoreStickers
     "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.0/": ScriptSrc, // VoiceMessageTranscriber
@@ -79,12 +79,12 @@ export const CspPolicies: PolicyMap = {
     "https://embed.tidal.com/": FrameOnly, // TidalEmbeds' player; Discord's own frame-src doesn't have it
 
     // Function Specific
-    "api.github.com": ConnectSrc, // used for updating Endcord itself
+    "api.github.com": ConnectSrc, // used for updating LarpCord itself
     "ws.audioscrobbler.com": ConnectSrc, // Last.fm API
     "translate-pa.googleapis.com": ConnectSrc, // Google Translate API
     "translate.googleapis.com": ConnectSrc, // Google Translate romanization used by MusicControls lyrics
-    "*.endcord.com": ImageSrc, // Endcord-hosted images
-    "endcord.com": ConnectSrc, // Cloud settings sync (off by default); *.endcord.com does not cover the apex host
+    "*.github.com/lolcaken/LarpCord": ImageSrc, // LarpCord-hosted images
+    "github.com/lolcaken/LarpCord": ConnectSrc, // Cloud settings sync (off by default); *.github.com/lolcaken/LarpCord does not cover the apex host
     "manti.vendicated.dev": ImageSrc, // ReviewDB API
     "decor.fieryflames.dev": ConnectSrc, // Decor API
     "ugc.decor.fieryflames.dev": ImageSrc, // Decor CDN
@@ -172,13 +172,13 @@ const patchCsp = (headers: PolicyMap) => {
         };
 
         pushDirective("style-src", "'unsafe-inline'");
-        // we could make unsafe-inline safe by using strict-dynamic with a random nonce on our Endcord loader script https://content-security-policy.com/strict-dynamic/
+        // we could make unsafe-inline safe by using strict-dynamic with a random nonce on our LarpCord loader script https://content-security-policy.com/strict-dynamic/
         // HOWEVER, at the time of writing (24 Jan 2025), Discord is INSANE and also uses unsafe-inline
         // Once they stop using it, we also should
         pushDirective("script-src", "'unsafe-inline'", "'unsafe-eval'");
 
         for (const directive of ["style-src", "connect-src", "img-src", "font-src", "media-src", "worker-src"]) {
-            pushDirective(directive, "blob:", "data:", "endcord:");
+            pushDirective(directive, "blob:", "data:", "larpcord:");
         }
 
         for (const [host, directives] of Object.entries(NativeSettings.store.customCspRules)) {

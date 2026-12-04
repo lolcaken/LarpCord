@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -43,7 +43,7 @@ export function SpecialCard({ title, subtitle, description, art, accent = "ice",
 }
 
 /**
- * Crisp pixel art drawn from rows of characters, matching the pixel style of the Endcord logo.
+ * Crisp pixel art drawn from rows of characters, matching the pixel style of the LarpCord logo.
  * Every character maps to a colour in `palette`; "." is transparent.
  */
 export function PixelArt({ rows, palette, pixel = 5, className, style }: { rows: string[]; palette: Record<string, string>; pixel?: number; className?: string; style?: CSSProperties; }) {
@@ -70,7 +70,7 @@ export function PixelArt({ rows, palette, pixel = 5, className, style }: { rows:
     );
 }
 
-// The panda from the Endcord logo
+// The panda from the LarpCord logo
 export const PANDA_ROWS = [
     "..kkk.......kkk..",
     ".kKKKk.....kKKKk.",

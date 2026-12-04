@@ -13,10 +13,10 @@ using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using EndcordInstaller.Core;
-using EndcordInstaller.Localization;
+using LarpCordInstaller.Core;
+using LarpCordInstaller.Localization;
 
-namespace EndcordInstaller.UI
+namespace LarpCordInstaller.UI
 {
     public enum WizardScreen
     {
@@ -360,7 +360,7 @@ namespace EndcordInstaller.UI
             Loc.Initialize(_prefs.Language);
             _logo = LoadLogo();
 
-            Title = "Endcord Installer";
+            Title = "LarpCord Client Installer";
             Width = WinW;
             Height = WinH;
             ResizeMode = ResizeMode.CanMinimize;
@@ -413,7 +413,7 @@ namespace EndcordInstaller.UI
             }
             _headerLeft.Children.Add(new TextBlock
             {
-                Text = "Endcord",
+                Text = "LarpCord",
                 FontFamily = Ink.Display,
                 FontSize = 17,
                 FontWeight = FontWeights.SemiBold,
@@ -1122,7 +1122,7 @@ namespace EndcordInstaller.UI
             {
                 create.Enabled = false;
                 restore.Enabled = false;
-                RunInBackground(() => MigrationEngine.CreateBackup(_paths, "Endcord", "manual", CancellationToken.None), _ =>
+                RunInBackground(() => MigrationEngine.CreateBackup(_paths, "LarpCord", "manual", CancellationToken.None), _ =>
                 {
                     _backups = MigrationEngine.ListBackups(_paths);
                     _selectedBackupIdx = 0;
@@ -1149,9 +1149,9 @@ namespace EndcordInstaller.UI
         {
             if (cta == null) return;
             var targets = GetSelectedTargets();
-            bool allEndcord = targets.Count > 0;
-            foreach (var t in targets) if (!t.HasEndcord) allEndcord = false;
-            string key = _mainTab == 2 ? "action.uninstall" : (_mainTab == 1 ? "action.repair" : (allEndcord ? "action.update" : "action.install"));
+            bool allLarpCord = targets.Count > 0;
+            foreach (var t in targets) if (!t.HasLarpCord) allLarpCord = false;
+            string key = _mainTab == 2 ? "action.uninstall" : (_mainTab == 1 ? "action.repair" : (allLarpCord ? "action.update" : "action.install"));
             cta.Text = Loc.T(key);
             if (_mainTab == 2) cta.SetColors(Ink.Ember, Color.FromRgb(0xF5, 0x8D, 0x83), Ink.Night);
             else cta.SetColors(Ink.Cobalt, Ink.CobaltHi, Ink.Paper);
@@ -1194,7 +1194,7 @@ namespace EndcordInstaller.UI
             _progPercent = new TextBlock { FontFamily = Ink.Display, FontSize = 30, FontWeight = FontWeights.SemiBold, Foreground = Ink.Frozen(Ink.Ice), Text = "0%" };
             DockPanel.SetDock(_progPercent, Dock.Right);
             titleRow.Children.Add(_progPercent);
-            string titleKey = _opMode == 2 ? "prog.uninstallingTitle" : (_opMode == 1 ? "prog.repairingTitle" : (AllSelectedHaveEndcord() ? "prog.updatingTitle" : "prog.installingTitle"));
+            string titleKey = _opMode == 2 ? "prog.uninstallingTitle" : (_opMode == 1 ? "prog.repairingTitle" : (AllSelectedHaveLarpCord() ? "prog.updatingTitle" : "prog.installingTitle"));
             titleRow.Children.Add(new TextBlock { Text = Loc.T(titleKey), FontFamily = Ink.Display, FontSize = 24, FontWeight = FontWeights.SemiBold, Foreground = Ink.Frozen(Ink.Paper), VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 3), TextTrimming = TextTrimming.CharacterEllipsis });
             info.Children.Add(titleRow);
             _progStatus = new TextBlock { Text = Loc.T("status.preparingInstall"), FontFamily = Ink.Body, FontSize = 13, Foreground = Ink.Frozen(Ink.Mist), TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 14) };
@@ -1692,11 +1692,11 @@ namespace EndcordInstaller.UI
             return list;
         }
 
-        bool AllSelectedHaveEndcord()
+        bool AllSelectedHaveLarpCord()
         {
             var t = GetSelectedTargets();
             if (t.Count == 0) return false;
-            foreach (var d in t) if (!d.HasEndcord) return false;
+            foreach (var d in t) if (!d.HasLarpCord) return false;
             return true;
         }
 
@@ -1871,7 +1871,7 @@ namespace EndcordInstaller.UI
         static void GetInstallStatus(DiscordInstall d, out string text, out Color col)
         {
             if (d.IsDamaged) { text = Loc.T("card.status.damaged"); col = Ink.Ember; return; }
-            if (d.HasEndcord) { text = Loc.T("card.status.endcord"); col = Ink.Bamboo; return; }
+            if (d.HasLarpCord) { text = Loc.T("card.status.larpcord"); col = Ink.Bamboo; return; }
             if (d.ForeignMods.Count > 0) { text = d.ForeignMods[0].DisplayName; col = Ink.Honey; return; }
             text = Loc.T("card.status.vanilla");
             col = Ink.Ice;

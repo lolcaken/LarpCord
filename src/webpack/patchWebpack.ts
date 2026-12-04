@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated, Nuckyz, and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { Settings } from "@api/Settings";
 import { traceFunctionWithResults } from "@debug/Tracer";
-import { WebpackRequire } from "@endcord/discord-types/webpack";
+import { WebpackRequire } from "@larpcord/discord-types/webpack";
 import { makeLazy } from "@utils/lazy";
 import { Logger } from "@utils/Logger";
 import { interpolateIfDefined } from "@utils/misc";
@@ -386,7 +386,7 @@ function notifyFactoryListeners(moduleId: PropertyKey, factory: AnyModuleFactory
 }
 
 /**
- * Webpack marks a module loaded once its factory has run, and Endcord's searches skip modules that aren't. Newer Webpack
+ * Webpack marks a module loaded once its factory has run, and LarpCord's searches skip modules that aren't. Newer Webpack
  * (Discord's Canary since November 2026) no longer tracks it: its modules are just { id, exports }. Then every search
  * came up empty and plugins broke, so mark them here. Where Webpack does track it, it's false until the factory returns
  * and Webpack sets it right after, so this leaves those alone

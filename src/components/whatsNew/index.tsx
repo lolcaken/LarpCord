@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -7,13 +7,13 @@
 import "./styles.css?screen";
 
 import * as DataStore from "@api/DataStore";
-import { getIsEndcordHidden } from "@api/EndcordVisibility";
+import { getIsLarpCordHidden } from "@api/LarpCordVisibility";
 import { Settings } from "@api/Settings";
-import { EndcordMark } from "@components/EndcordIcons";
-import { EndcordModal } from "@components/EndcordModal";
 import ErrorBoundary from "@components/ErrorBoundary";
-import { RenderModalProps } from "@endcord/discord-types";
-import { classNameFactory, ENDCORD_THEME } from "@utils/css";
+import { LarpCordMark } from "@components/LarpCordIcons";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
+import { classNameFactory, LARPCORD_THEME } from "@utils/css";
 import { useI18n } from "@utils/i18n";
 import { classes } from "@utils/misc";
 import { compareVersions, pickUnseenRelease } from "@utils/releaseNotes";
@@ -23,17 +23,17 @@ import { Release, RELEASES } from "./releases";
 
 const cl = classNameFactory("ec-whats-new-");
 
-const LAST_SEEN_KEY = "Endcord_lastSeenRelease";
+const LAST_SEEN_KEY = "LarpCord_lastSeenRelease";
 const PILL_LIFETIME = 20_000;
 
 function ReleaseModal({ release, ...props }: RenderModalProps & { release: Release; }) {
     const { t } = useI18n();
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...props}
             size="md"
-            title={t("What's new in Endcord {version}", { version: release.version })}
+            title={t("What's new in LarpCord {version}", { version: release.version })}
             subtitle={t(release.summary)}
             actions={[{ text: t("Got it"), variant: "primary", onClick: props.onClose }]}
         >
@@ -48,7 +48,7 @@ function ReleaseModal({ release, ...props }: RenderModalProps & { release: Relea
                     </li>
                 ))}
             </ul>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 
@@ -78,7 +78,7 @@ function WhatsNewPill({ release, onClosed }: { release: Release; onClosed(): voi
 
     return (
         <div
-            className={classes(cl("pill", { leaving }), ENDCORD_THEME)}
+            className={classes(cl("pill", { leaving }), LARPCORD_THEME)}
             role="status"
             onMouseEnter={stopTimer}
             onMouseLeave={startTimer}
@@ -91,8 +91,8 @@ function WhatsNewPill({ release, onClosed }: { release: Release; onClosed(): voi
                     setLeaving(true);
                 }}
             >
-                <span className="ec-mark-tile"><EndcordMark /></span>
-                <span>{t("Endcord updated to {version}", { version: release.version })}</span>
+                <span className="ec-mark-tile"><LarpCordMark /></span>
+                <span>{t("LarpCord updated to {version}", { version: release.version })}</span>
                 <span className={cl("pill-link")}>{t("See what's new")}</span>
             </button>
             <button className={cl("pill-close")} aria-label={t("Close")} onClick={() => setLeaving(true)}>×</button>
@@ -121,7 +121,7 @@ export async function maybeShowWhatsNew(justUpdated: boolean) {
     const lastSeen = await DataStore.get<string>(LAST_SEEN_KEY);
     if (lastSeen !== VERSION) await DataStore.set(LAST_SEEN_KEY, VERSION);
 
-    if (!Settings.autoUpdateNotification || getIsEndcordHidden()) return;
+    if (!Settings.autoUpdateNotification || getIsLarpCordHidden()) return;
 
     const release = pickUnseenRelease(RELEASES, VERSION, lastSeen, justUpdated);
     if (release) showPill(release);

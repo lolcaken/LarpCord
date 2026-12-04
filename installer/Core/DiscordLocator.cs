@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-namespace EndcordInstaller.Core
+namespace LarpCordInstaller.Core
 {
     /// <summary>State of a single Discord "app-x.y.z" folder.</summary>
     public sealed class AppDirInfo
@@ -14,7 +14,7 @@ namespace EndcordInstaller.Core
 
         /// <summary>Mod that replaced Discord's loader (app folder / app.asar stub). Null = vanilla.</summary>
         public KnownMod LoaderMod { get; set; }
-        /// <summary>Mods injected into discord_desktop_core (BetterDiscord style, legacy Endcord).</summary>
+        /// <summary>Mods injected into discord_desktop_core (BetterDiscord style, legacy LarpCord).</summary>
         public List<KnownMod> CoreMods { get; set; }
         /// <summary>Discord's own app.asar can be found (either app.asar or the _app.asar backup).</summary>
         public bool HasOriginalAsar { get; set; }
@@ -31,19 +31,19 @@ namespace EndcordInstaller.Core
             get
             {
                 if (LoaderMod != null) return LoaderMod;
-                foreach (var m in CoreMods) if (!m.IsEndcord) return m;
+                foreach (var m in CoreMods) if (!m.IsLarpCord) return m;
                 return CoreMods.Count > 0 ? CoreMods[0] : null;
             }
         }
 
-        /// <summary>Mods other than Endcord that are present in any form.</summary>
+        /// <summary>Mods other than LarpCord that are present in any form.</summary>
         public List<KnownMod> ForeignMods
         {
             get
             {
                 var list = new List<KnownMod>();
-                if (LoaderMod != null && !LoaderMod.IsEndcord) list.Add(LoaderMod);
-                foreach (var m in CoreMods) if (!m.IsEndcord && !list.Contains(m)) list.Add(m);
+                if (LoaderMod != null && !LoaderMod.IsLarpCord) list.Add(LoaderMod);
+                foreach (var m in CoreMods) if (!m.IsLarpCord && !list.Contains(m)) list.Add(m);
                 return list;
             }
         }
@@ -64,7 +64,7 @@ namespace EndcordInstaller.Core
         public string ProcessName { get { return System.IO.Path.GetFileNameWithoutExtension(ExeName ?? "Discord.exe"); } }
         public string VersionText { get { return Latest != null ? Latest.VersionText : ""; } }
         public KnownMod ActiveMod { get { return Latest != null ? Latest.ActiveMod : null; } }
-        public bool HasEndcord { get { var m = ActiveMod; return m != null && m.IsEndcord; } }
+        public bool HasLarpCord { get { var m = ActiveMod; return m != null && m.IsLarpCord; } }
         public bool IsDamaged { get { return Latest == null || !Latest.HasOriginalAsar; } }
         public List<KnownMod> ForeignMods { get { return Latest != null ? Latest.ForeignMods : new List<KnownMod>(); } }
         public override string ToString() { return DisplayName; }

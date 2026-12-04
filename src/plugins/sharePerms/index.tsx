@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -9,7 +9,7 @@ import { addHeaderBarButton, HeaderBarButton, removeHeaderBarButton } from "@api
 import { definePluginSettings } from "@api/Settings";
 import { FolderIcon as VFolderIcon, SafetyIcon as VSafetyIcon } from "@components/Icons";
 import { Devs } from "@utils/constants";
-import { ENDCORD_THEME } from "@utils/css";
+import { LARPCORD_THEME } from "@utils/css";
 import { t } from "@utils/i18n";
 import { ModalCloseButton,ModalContent, ModalHeader, ModalRoot, openModal } from "@utils/modal";
 import definePlugin, { OptionType } from "@utils/types";
@@ -185,7 +185,7 @@ function SharePermsModal({ rootProps }: { rootProps: any; }) {
                 const channelInfo = newChannelId ? `only in <#${newChannelId}>` : "anywhere";
                 const usesInfo = newUser.maxUses > 0 ? `${newUser.maxUses} times per command` : "Unlimited";
 
-                const messageContent = "🛡 **Endcord Permission Access Granted**\n\n" +
+                const messageContent = "🛡 **LarpCord Permission Access Granted**\n\n" +
                     "Hello! You have been granted administrative remote access to my account permissions.\n\n" +
                     "**Details:**\n" +
                     `- **Server:** ${guild?.name || "Unknown Server"} (${newGuildId})\n` +
@@ -256,7 +256,7 @@ function SharePermsModal({ rootProps }: { rootProps: any; }) {
         if (userToRemove) {
             try {
                 const guild = GuildStore.getGuild(userToRemove.guildId);
-                const messageContent = "🛡 **Endcord Permission Access Revoked**\n\n" +
+                const messageContent = "🛡 **LarpCord Permission Access Revoked**\n\n" +
                     "Your administrative remote access has been revoked.\n\n" +
                     "**Details:**\n" +
                     `- **Server:** ${guild?.name || "Unknown Server"} (${userToRemove.guildId})\n` +
@@ -304,7 +304,7 @@ function SharePermsModal({ rootProps }: { rootProps: any; }) {
     ];
 
     return (
-        <ModalRoot {...rootProps} className={ENDCORD_THEME} size="medium">
+        <ModalRoot {...rootProps} className={LARPCORD_THEME} size="medium">
             <ModalHeader separator={false}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, flex: 1 }}>
                     <VFolderIcon width={24} height={24} />

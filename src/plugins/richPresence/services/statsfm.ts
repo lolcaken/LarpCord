@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { Activity, ActivityButton } from "@endcord/discord-types";
-import { ActivityFlags, ActivityType } from "@endcord/discord-types/enums";
+import { Activity, ActivityButton } from "@larpcord/discord-types";
+import { ActivityFlags, ActivityType } from "@larpcord/discord-types/enums";
 import { settings } from "@plugins/richPresence/settings";
 import { NameFormat } from "@plugins/richPresence/types";
 import { SfmResponse, SfmTrackData } from "@plugins/richPresence/types/statsfm";

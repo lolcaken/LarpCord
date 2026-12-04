@@ -1,14 +1,14 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordModal } from "@components/EndcordModal";
 import { Flex } from "@components/Flex";
 import { Heading } from "@components/Heading";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { Paragraph } from "@components/Paragraph";
-import type { Guild, RenderModalProps } from "@endcord/discord-types";
+import type { Guild, RenderModalProps } from "@larpcord/discord-types";
 import { getErrorMessage } from "@plugins/serverBackup/api";
 import { createBackup, saveBackupFile, serializeBackup } from "@plugins/serverBackup/backup";
 import { ChannelTypes, GuildBackup } from "@plugins/serverBackup/types";
@@ -62,7 +62,7 @@ function ExportModal({ props, guild }: { props: RenderModalProps; guild: Guild; 
     };
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...props}
             size="sm"
             title={t("Export Server Backup")}
@@ -80,7 +80,7 @@ function ExportModal({ props, guild }: { props: RenderModalProps; guild: Guild; 
                         ? <BackupSummary backup={backup} />
                         : <Paragraph color="text-muted">{t("Reading the server data…")}</Paragraph>}
             </Flex>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

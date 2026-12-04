@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -12,8 +12,8 @@ import { useState } from "@webpack/common";
 import { cl } from ".";
 
 // Preview videos live in the repo's previews folder (see previews/README.md) and are fetched from GitHub, so new
-// ones show up as soon as they're pushed, without an Endcord update
-const PREVIEWS_URL = "https://raw.githubusercontent.com/Endcord/Endcord/main/previews/";
+// ones show up as soon as they're pushed, without an LarpCord update
+const PREVIEWS_URL = "https://raw.githubusercontent.com/lolcaken/LarpCord/main/previews/";
 const FILE_NAME = /^[\w.+-]+\.(?:webp|png|gif|webm|mp4)$/;
 
 const logger = new Logger("PluginPreview");

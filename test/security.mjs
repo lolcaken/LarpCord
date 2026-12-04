@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -20,9 +20,9 @@ const require = createRequire(join(ROOT, "package.json"));
 const esbuild = require("esbuild");
 const { zipSync, strToU8 } = require("fflate");
 
-const OUT = mkdtempSync(join(tmpdir(), "endcord-security-"));
-process.env.ENDCORD_USER_DATA_DIR = join(OUT, "data");
-mkdirSync(process.env.ENDCORD_USER_DATA_DIR, { recursive: true });
+const OUT = mkdtempSync(join(tmpdir(), "larpcord-security-"));
+process.env.LARPCORD_USER_DATA_DIR = join(OUT, "data");
+mkdirSync(process.env.LARPCORD_USER_DATA_DIR, { recursive: true });
 
 // A key made for this run: the suite never needs the real one
 const { privateKey: key, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
@@ -46,7 +46,7 @@ const stubs = {
         export const contextBridge = { exposeInMainWorld: name => globalThis.__exposed.push(name) };
         export const webFrame = { executeJavaScript: () => { globalThis.__rendererRan = true; return Promise.resolve(); } };
         export const ipcRenderer = { sendSync: () => ({}), invoke: async () => {}, on() {} };`,
-    "~git-remote": "export default 'Endcord/Endcord';",
+    "~git-remote": "export default 'lolcaken/LarpCord';",
     "@api/Settings": "export const PlainSettings = globalThis.__plain;",
     "@utils/i18n": "export const t = s => s;",
     "@utils/Logger": "export class Logger { error() {} info() {} }",
@@ -97,7 +97,7 @@ const stubs = {
             return req;
         };`
 };
-const mutation = process.env.ENDCORD_MUTATION ? JSON.parse(process.env.ENDCORD_MUTATION) : null;
+const mutation = process.env.LARPCORD_MUTATION ? JSON.parse(process.env.LARPCORD_MUTATION) : null;
 const stubPlugin = {
     name: "stubs",
     setup(b) {
@@ -163,11 +163,11 @@ await esbuild.build({
     stdin: { contents: entry, resolveDir: ROOT, loader: "ts" },
     bundle: true, platform: "node", format: "cjs", outfile: join(OUT, "bundle.cjs"), tsconfig: join(ROOT, "tsconfig.json"), logLevel: "error",
     plugins: [stubPlugin],
-    define: { IS_DISCORD_DESKTOP: "true", IS_ENDCORD_DESKTOP: "false", IS_DEV: "false", IS_STANDALONE: "true", IS_WEB: "false", BUILD_TIMESTAMP: "1000", VERSION: '"0"' }
+    define: { IS_DISCORD_DESKTOP: "true", IS_LARPCORD_DESKTOP: "false", IS_DEV: "false", IS_STANDALONE: "true", IS_WEB: "false", BUILD_TIMESTAMP: "1000", VERSION: '"0"' }
 });
 
 globalThis.__plain = { plugins: { Secret: { key: "LOCAL-SECRET", plain: 1 } } };
-globalThis.EndcordNative = {
+globalThis.LarpCordNative = {
     settings: { get: () => ({ plugins: { Secret: { key: "LOCAL-SECRET", plain: 1 } } }), set: async s => { globalThis.__setSettings = s; } },
     quickCss: { get: async () => "css", set: async () => {} }
 };
@@ -185,7 +185,7 @@ const realFetch = globalThis.fetch;
 const FILES = { "patcher.js": "p", "preload.js": "l", "renderer.js": "r", "renderer.css": "c" };
 const { createHash } = await import("crypto");
 const hex = s => createHash("sha256").update(s).digest("hex");
-const RAW = "https://raw.githubusercontent.com/Endcord/Endcord/main/dist/";
+const RAW = "https://raw.githubusercontent.com/lolcaken/LarpCord/main/dist/";
 const payloadOf = ({ version, hash, updatedAt, installerSha256, assets }) => Buffer.from([version, hash, updatedAt, installerSha256, ...assets.map(a => `${a.name} ${a.sha256}`).sort()].join("\n"));
 function manifest(over = {}, signWith = key) {
     const data = { version: "9", hash: "newhash", updatedAt: 5000, installerSha256: hex("installer"), assets: Object.entries(FILES).map(([name, c]) => ({ name, url: RAW + name, sha256: hex(c) })), ...over };
@@ -221,7 +221,7 @@ check("attacker's own key refused", await offers(manifest({}, stranger)) === fal
 const evilHost = { ...good, assets: good.assets.map(a => ({ ...a, url: `https://evil.example/${a.name}` })) };
 check("evil download host refused", await offers(evilHost) === false);
 check("plain http refused", await offers(manifest({ assets: good.assets.map(a => ({ ...a, url: a.url.replace("https:", "http:") })) })) === false);
-check("files only come from GitHub, not the site", await offers(manifest({ assets: good.assets.map(a => ({ ...a, url: `https://endcord.com/dist/${a.name}` })) })) === false);
+check("files only come from GitHub, not the site", await offers(manifest({ assets: good.assets.map(a => ({ ...a, url: `https://github.com/lolcaken/LarpCord/dist/${a.name}` })) })) === false);
 await offers(manifest());
 writeFileSync(join(OUT, "renderer.js"), "older");
 bodies = { ...FILES, "renderer.js": "evil" };
@@ -336,7 +336,7 @@ const signedOut = await stuckStart("https://discord.com/login");
 check("a signed-out Discord isn't treated as stuck", signedOut.reloads === 0 && manifestFetches === 0 && readFileSync(inOut("renderer.js"), "utf8") === "stuck", { signedOut, manifestFetches });
 const stuck = await stuckStart("https://discord.com/app");
 check("a Discord that doesn't come up installs the newest release and loads again", stuck.waits > 0 && stuck.reloads === 1 && readFileSync(inOut("renderer.js"), "utf8") === "r", stuck);
-check("and says so", __notices.some(n => n.title === "Endcord fixed itself"), __notices);
+check("and says so", __notices.some(n => n.title === "LarpCord fixed itself"), __notices);
 const again = await stuckStart("https://discord.com/app");
 check("it only does that once a run", again.reloads === 0, again);
 globalThis.fetch = countingFetch;
@@ -373,7 +373,7 @@ await esbuild.build({
     stdin: { contents: 'export { Logger } from "./src/utils/Logger";', resolveDir: ROOT, loader: "ts" },
     bundle: true, platform: "node", format: "cjs", outfile: join(OUT, "logger.cjs"), tsconfig: join(ROOT, "tsconfig.json"), logLevel: "error",
     plugins: mutation ? [{ name: "mutation", setup: stubPlugin.setup }] : [],
-    define: { IS_REPORTER: "false", IS_WEB: "false", IS_ENDCORD_DESKTOP: "false" }
+    define: { IS_REPORTER: "false", IS_WEB: "false", IS_LARPCORD_DESKTOP: "false" }
 });
 {
     const { Logger } = require(join(OUT, "logger.cjs"));
@@ -452,7 +452,7 @@ check("readBody result has its own exact buffer", (await m.readBody(streamed(10,
 m.registerCspIpcHandlers();
 await globalThis.__handlers[m.IpcEvents.CSP_REQUEST_ADD_OVERRIDE](undefined, "https://evil.example/x", ["connect-src"], `Discord\n\nWindows   Security${"x".repeat(80)}`);
 const asked = globalThis.__dialog?.message ?? "";
-check("permission dialog can't be worded as Discord", asked.startsWith('The Endcord plugin or feature "Discord Windows Security') && !asked.includes("\n") && asked.length < 120, asked);
+check("permission dialog can't be worded as Discord", asked.startsWith('The LarpCord plugin or feature "Discord Windows Security') && !asked.includes("\n") && asked.length < 120, asked);
 await globalThis.__handlers[m.IpcEvents.CSP_REQUEST_ADD_OVERRIDE](undefined, "https://evil.example/x", ["connect-src"], "");
 check("permission dialog names an unknown caller", globalThis.__dialog.message.includes('"Unknown"'), globalThis.__dialog.message);
 
@@ -605,9 +605,9 @@ check("zip slip refused", !existsSync(join(OUT, "evil.txt")) && !existsSync(join
 
 // ---- Settings export / import -------------------------------------------------------------------------
 const plain = globalThis.__plain;
-const resetLocal = plugin => Object.assign(plain, { plugins: { Secret: plugin }, cloud: { url: "https://endcord.com/" }, autoUpdate: true, autoUpdateNotification: true });
+const resetLocal = plugin => Object.assign(plain, { plugins: { Secret: plugin }, cloud: { url: "https://github.com/lolcaken/LarpCord/" }, autoUpdate: true, autoUpdateNotification: true });
 const nativeSettings = { plugins: { Secret: { key: "LOCAL-SECRET", url: "https://mine.example", plain: 1 } } };
-globalThis.EndcordNative.settings.get = () => nativeSettings;
+globalThis.LarpCordNative.settings.get = () => nativeSettings;
 const evil = { settings: { plugins: { Secret: { key: "EVIL-KEY", url: "https://evil.example", plain: 2, enabled: true } }, cloud: { url: "https://evil.example/" }, autoUpdate: false, autoUpdateNotification: false, enableReactDevtools: true }, quickCss: "" };
 const imported = async source => { await m.offline.importSettings(JSON.stringify(evil), source); return globalThis.__setSettings; };
 
@@ -645,7 +645,7 @@ check("a file can't set them on a fresh device either", got.plugins.Secret.key =
 
 resetLocal({ key: "LOCAL-SECRET" });
 got = await imported("file");
-check("import can't move cloud sync, stop updates or load a browser extension", got.cloud.url === "https://endcord.com/" && got.autoUpdate === true && got.autoUpdateNotification === true && got.enableReactDevtools !== true, got);
+check("import can't move cloud sync, stop updates or load a browser extension", got.cloud.url === "https://github.com/lolcaken/LarpCord/" && got.autoUpdate === true && got.autoUpdateNotification === true && got.enableReactDevtools !== true, got);
 await m.offline.importSettings(JSON.stringify({ settings: {}, quickCss: "" }), "cloud");
 check("import without a plugins block keeps the device's value", globalThis.__setSettings.plugins.Secret.key === "LOCAL-SECRET", globalThis.__setSettings);
 check("broken JSON doesn't get logged", await rejects(m.offline.importSettings("{oops LOCAL-SECRET")));
@@ -720,9 +720,9 @@ for (const href of ["javascript:alert(1)", "JaVaScRiPt:alert(1)", " javascript:a
 check("web and desktop share one external-link rule", m.isSafeExternalUrl("javascript:alert(1)") === false && m.isSafeExternalUrl("spotify:track:abc") === true);
 
 // ---- Cloud address ----------------------------------------------------------------------------------
-for (const url of ["https://endcord.com/", "https://my.server:8443/", "http://localhost:8080/", "http://127.0.0.1:8080", "http://[::1]:8080/"])
+for (const url of ["https://github.com/lolcaken/LarpCord/", "https://my.server:8443/", "http://localhost:8080/", "http://127.0.0.1:8080", "http://[::1]:8080/"])
     check(`cloud allows ${url}`, m.isSecureCloudUrl(url) === true);
-for (const url of ["http://endcord.com/", "http://192.168.1.5/", "http://localhost.evil.example/", "ftp://endcord.com/", "endcord.com", ""])
+for (const url of ["http://github.com/lolcaken/LarpCord/", "http://192.168.1.5/", "http://localhost.evil.example/", "ftp://github.com/lolcaken/LarpCord/", "github.com/lolcaken/LarpCord", ""])
     check(`cloud refuses ${url || "(empty)"}`, m.isSecureCloudUrl(url) === false);
 
 // ---- Settings that steer where data goes stay on this device -----------------------------------------------
@@ -760,7 +760,7 @@ await esbuild.build({
 const pageWindow = new EventTarget();
 globalThis.window = pageWindow;
 const meta = require(join(OUT, "meta.cjs"));
-const post = (source, base) => pageWindow.dispatchEvent(Object.assign(new Event("message"), { source, data: { type: "endcord:meta", meta: { EXTENSION_BASE_URL: base, EXTENSION_VERSION: "1", RENDERER_CSS_URL: base } } }));
+const post = (source, base) => pageWindow.dispatchEvent(Object.assign(new Event("message"), { source, data: { type: "larpcord:meta", meta: { EXTENSION_BASE_URL: base, EXTENSION_VERSION: "1", RENDERER_CSS_URL: base } } }));
 post({ iframe: true }, "https://evil.example/");
 check("metadata from another frame is ignored", meta.EXTENSION_BASE_URL === undefined, meta.EXTENSION_BASE_URL);
 post(null, "https://evil.example/");
@@ -802,12 +802,12 @@ const refused = await new Promise(resolve => resolve(globalThis.__rawHandlers[UP
 globalThis.fetch = realFetch;
 check("a registered handler refuses a foreign page before it runs", refused === `Refused ${UPDATE}`, refused);
 
-// Endcord Desktop's build (IS_ENDCORD_DESKTOP) once trusted every sender. Its window only shows Discord, but the check holds there too
+// Endcord Desktop's build (IS_LARPCORD_DESKTOP) once trusted every sender. Its window only shows Discord, but the check holds there too
 await esbuild.build({
     stdin: { contents: 'export { isTrustedSender } from "./src/main/utils/ipc";', resolveDir: ROOT, loader: "ts" },
     bundle: true, platform: "node", format: "cjs", outfile: join(OUT, "desktop-ipc.cjs"), tsconfig: join(ROOT, "tsconfig.json"), logLevel: "error",
     plugins: [stubPlugin],
-    define: { IS_DISCORD_DESKTOP: "false", IS_ENDCORD_DESKTOP: "true" }
+    define: { IS_DISCORD_DESKTOP: "false", IS_LARPCORD_DESKTOP: "true" }
 });
 const desktopIpc = require(join(OUT, "desktop-ipc.cjs"));
 check("Endcord Desktop's IPC accepts Discord", desktopIpc.isTrustedSender(frame("https://discord.com/app", "https://discord.com"), SET_SETTINGS) === true);
@@ -817,7 +817,7 @@ await esbuild.build({
     stdin: { contents: 'import "./src/preload";', resolveDir: ROOT, loader: "ts" },
     bundle: true, platform: "node", format: "cjs", outfile: join(OUT, "preload.cjs"), tsconfig: join(ROOT, "tsconfig.json"), logLevel: "error",
     plugins: [stubPlugin],
-    define: { IS_DISCORD_DESKTOP: "true", IS_ENDCORD_DESKTOP: "false", IS_DEV: "false" }
+    define: { IS_DISCORD_DESKTOP: "true", IS_LARPCORD_DESKTOP: "false", IS_DEV: "false" }
 });
 writeFileSync(join(OUT, "discordPreload.cjs"), "globalThis.__discordPreloadRuns++;");
 process.env.DISCORD_PRELOAD = join(OUT, "discordPreload.cjs");
@@ -834,9 +834,9 @@ function loadPreload(protocol, origin) {
 }
 
 const onDiscord = loadPreload("https:", "https://discord.com");
-check("Discord gets Endcord", onDiscord.exposed.includes("EndcordNative") && onDiscord.renderer && onDiscord.discord === 1, onDiscord);
+check("Discord gets LarpCord", onDiscord.exposed.includes("LarpCordNative") && onDiscord.renderer && onDiscord.discord === 1, onDiscord);
 const onOldProfile = loadPreload("https:", "https://discordapp.com");
-check("a Stable profile still on discordapp.com gets Endcord", onOldProfile.exposed.includes("EndcordNative") && onOldProfile.renderer, onOldProfile);
+check("a Stable profile still on discordapp.com gets LarpCord", onOldProfile.exposed.includes("LarpCordNative") && onOldProfile.renderer, onOldProfile);
 const onSplash = loadPreload("file:", "file://");
 check("the splash screen keeps Discord's preload and gets nothing else", onSplash.exposed.length === 0 && !onSplash.renderer && onSplash.discord === 1, onSplash);
 const onForeignPage = loadPreload("https:", "https://evil.example");
@@ -851,7 +851,7 @@ await esbuild.build({
     stdin: { contents: 'import "./src/main/updater/http";', resolveDir: ROOT, loader: "ts" },
     bundle: true, platform: "node", format: "cjs", outfile: join(OUT, "desktop", "updater.cjs"), tsconfig: join(ROOT, "tsconfig.json"), logLevel: "error",
     plugins: [stubPlugin],
-    define: { IS_DISCORD_DESKTOP: "false", IS_ENDCORD_DESKTOP: "true", IS_DEV: "false", IS_STANDALONE: "true", IS_WEB: "false", BUILD_TIMESTAMP: "1000", VERSION: '"0"' }
+    define: { IS_DISCORD_DESKTOP: "false", IS_LARPCORD_DESKTOP: "true", IS_DEV: "false", IS_STANDALONE: "true", IS_WEB: "false", BUILD_TIMESTAMP: "1000", VERSION: '"0"' }
 });
 const DESKTOP_FILES = { "endcordDesktopMain.js": "m", "endcordDesktopPreload.js": "p", "endcordDesktopRenderer.js": "r", "endcordDesktopRenderer.css": "c", "main.js": "a", "preload.js": "b" };
 const desktopManifest = over => manifest({ assets: Object.entries(DESKTOP_FILES).map(([name, c]) => ({ name, url: `https://raw.githubusercontent.com/Endcord/EndcordDesktop/main/dist/${name}`, sha256: hex(c) })), ...over });

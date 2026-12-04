@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -8,7 +8,7 @@ import { pluginRequiresRestart, startDependenciesRecursive, startPlugin, stopPlu
 import { getChosenPlugins, IS_SAFE_MODE, isChoosablePlugin } from "@api/SafeMode";
 import { PluginProfile, Settings } from "@api/Settings";
 import { takeSnapshot } from "@api/SettingsSnapshots";
-import { BroadcastIcon, GamepadIcon, HeartIcon, PawIcon, ShieldCheckIcon, SlidersIcon, SparkleIcon } from "@components/EndcordIcons";
+import { BroadcastIcon, GamepadIcon, HeartIcon, PawIcon, ShieldCheckIcon, SlidersIcon, SparkleIcon } from "@components/LarpCordIcons";
 import { BAN_RISK } from "@utils/banRisk";
 import { Logger } from "@utils/Logger";
 import type { IconProps } from "@utils/types";
@@ -32,7 +32,7 @@ export interface StarterPack {
 export const POPULAR_PLUGIN_ORDER: readonly string[] = [
     "CustomProfile",
     "MessageLogger",
-    "HideEndcord",
+    "HideLarpCord",
     "FakeNitro",
     "SmoothType",
     "ViewIcons",
@@ -62,7 +62,7 @@ const PACKS: StarterPack[] = [
     {
         id: "popular",
         name: "Popular",
-        description: "What Endcord users turn on most: your own profile look, deleted messages kept, Nitro emoji and silent typing.",
+        description: "What LarpCord users turn on most: your own profile look, deleted messages kept, Nitro emoji and silent typing.",
         Icon: HeartIcon,
         // Preselected packs never include plugins that break Discord's ToS or are just for fun
         plugins: POPULAR_PLUGIN_ORDER.filter(name => !BAN_RISK[name] && !FUN_PLUGINS.includes(name) && !POPULAR_BY_CHOICE.includes(name)),

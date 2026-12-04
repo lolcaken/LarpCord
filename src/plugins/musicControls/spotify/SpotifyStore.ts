@@ -1,5 +1,5 @@
 /*
- * Endcord, a modification for Discord's desktop app
+ * LarpCord, a modification for Discord's desktop app
  * Copyright (c) 2022 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -95,7 +95,7 @@ export const SpotifyStore = proxyLazyWebpack(() => {
                 ? `spotify:${path.replaceAll("/", (_, idx) => idx === 0 ? "" : ":")}`
                 : `https://open.spotify.com${path}`;
 
-            EndcordNative.native.openExternal(url);
+            LarpCordNative.native.openExternal(url);
         }
 
         // Need to keep track of this manually

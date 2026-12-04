@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -79,8 +79,8 @@ const failedChecksOf = (/** @type {string} */ output) => output.split("\n").filt
 
 function run([name, file, from, to]) {
     const env = { ...process.env };
-    if (file) env.ENDCORD_MUTATION = JSON.stringify({ file, from, to });
-    else delete env.ENDCORD_MUTATION;
+    if (file) env.LARPCORD_MUTATION = JSON.stringify({ file, from, to });
+    else delete env.LARPCORD_MUTATION;
     return new Promise(resolve => {
         const child = spawn(process.execPath, [join(ROOT, "test", "security.mjs")], {
             cwd: ROOT,

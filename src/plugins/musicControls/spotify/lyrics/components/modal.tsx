@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { BaseText } from "@components/BaseText";
-import { EndcordModal } from "@components/EndcordModal";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { SpotifyStore, Track } from "@plugins/musicControls/spotify/SpotifyStore";
 import { openImageModal } from "@utils/discord";
 import { t } from "@utils/i18n";
@@ -55,7 +55,7 @@ export function LyricsModal({ props }: { props: RenderModalProps; }) {
     const currentLyrics = lyricsInfo?.lyricsVersions[lyricsInfo.useLyric];
 
     return (
-        <EndcordModal {...props} size="md" title={getTitleNode(track)}>
+        <LarpCordModal {...props} size="md" title={getTitleNode(track)}>
             <div className={`${cl("lyrics-modal-container")} ${scrollClasses.auto}`}>
                 {currentLyrics ? (
                     currentLyrics.map((line, i) => (
@@ -76,6 +76,6 @@ export function LyricsModal({ props }: { props: RenderModalProps; }) {
                         {t("No lyrics available :(")}</BaseText>
                 )}
             </div>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }

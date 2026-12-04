@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import * as DataStore from "@api/DataStore";
-import { EndcordModal } from "@components/EndcordModal";
 import { HeadingSecondary } from "@components/Heading";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { t } from "@utils/i18n";
 import { Margins } from "@utils/margins";
 import { SearchableSelect, useEffect, useMemo, useState } from "@webpack/common";
@@ -71,7 +71,7 @@ export function SetTimezoneModal({ userId, modalProps, database }: { userId: str
     }
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...modalProps}
             size="sm"
             title={t("Timezones")}
@@ -90,6 +90,6 @@ export function SetTimezoneModal({ userId, modalProps, database }: { userId: str
                     onChange={v => setCurrentValue(v)}
                 />
             </section>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }

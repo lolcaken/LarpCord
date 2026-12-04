@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -21,7 +21,7 @@ import { isS3Configured, uploadToS3 } from "./s3";
 import { parseShareXConfig, resolveShareXTemplate } from "./sharex";
 
 const Native = !IS_WEB
-    ? EndcordNative.pluginHelpers.FileUpload as PluginNative<typeof import("../native")>
+    ? LarpCordNative.pluginHelpers.FileUpload as PluginNative<typeof import("../native")>
     : null;
 
 export const logger = new Logger("FileUpload", "#7cb7ff");
@@ -260,7 +260,7 @@ async function nativeUploadRequest(url: string, options: RequestInit): Promise<X
     const method = (options.method || "GET").toUpperCase();
     const hasBody = !["GET", "HEAD"].includes(method) && options.body != null && !(options.body instanceof ReadableStream);
     // Request serialises the body the way the page would send it, with the multipart boundary in the content type
-    const request = new Request("https://endcord.invalid/", { method, headers: options.headers, body: hasBody ? options.body : undefined });
+    const request = new Request("https://larpcord.invalid/", { method, headers: options.headers, body: hasBody ? options.body : undefined });
     const body = hasBody ? new Uint8Array(await request.arrayBuffer()) : null;
 
     const controller = new AbortController();

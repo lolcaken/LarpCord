@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { disableStyle, enableStyle } from "@api/Styles";
-import { filled, pixelIcon, SOFT } from "@components/EndcordIcons";
+import { filled, pixelIcon, SOFT } from "@components/LarpCordIcons";
 import SettingsPlugin from "@plugins/_core/settings";
 import { Devs } from "@utils/constants";
 import { Logger } from "@utils/Logger";

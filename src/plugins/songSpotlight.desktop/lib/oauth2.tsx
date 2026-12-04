@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { ApplicationIntegrationType } from "@endcord/discord-types/enums";
+import { ApplicationIntegrationType } from "@larpcord/discord-types/enums";
 import { OAuth2AuthorizeModal, openModal,showToast, Toasts } from "@webpack/common";
 
 import { apiConstants, authFetch, getData } from "./api";

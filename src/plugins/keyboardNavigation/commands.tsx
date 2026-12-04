@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { showNotification } from "@api/Notifications";
 import { Settings } from "@api/Settings";
-import { gitHashShort } from "@shared/endcordUserAgent";
+import { gitHashShort } from "@shared/larpcordUserAgent";
 import { copyToClipboard } from "@utils/clipboard";
 import { relaunch } from "@utils/native";
 import { checkForUpdates, getRepo } from "@utils/updater";
@@ -26,15 +26,15 @@ export interface ButtonAction {
 }
 
 export const actions: ButtonAction[] = [
-    { id: "openEndcordSettings", label: "Open Endcord tab", callback: async () => await SettingsRouter.openUserSettings("endcord_main_panel"), registrar: "Endcord" },
-    { id: "openPluginSettings", label: "Open Plugin tab", callback: () => SettingsRouter.openUserSettings("endcord_plugins_panel"), registrar: "Endcord" },
-    { id: "openThemesSettings", label: "Open Themes tab", callback: () => SettingsRouter.openUserSettings("endcord_themes_panel"), registrar: "Endcord" },
-    { id: "openUpdaterSettings", label: "Open Updater tab", callback: () => SettingsRouter.openUserSettings("endcord_updater_panel"), registrar: "Endcord" },
-    { id: "openBackupSettings", label: "Open Backup & Restore tab", callback: () => SettingsRouter.openUserSettings("endcord_backup_restore_panel"), registrar: "Endcord" },
-    { id: "restartClient", label: "Restart Client", callback: () => relaunch(), registrar: "Endcord" },
-    { id: "openQuickCSSFile", label: "Open Quick CSS File", callback: () => EndcordNative.quickCss.openEditor(), registrar: "Endcord" },
-    { id: "openSettingsFolder", label: "Open Settings Folder", callback: () => EndcordNative.settings.openFolder(), registrar: "Endcord" },
-    { id: "openInGithub", label: "Open in Github", callback: async () => EndcordNative.native.openExternal(await getRepo()), registrar: "Endcord" },
+    { id: "openLarpCordSettings", label: "Open LarpCord tab", callback: async () => await SettingsRouter.openUserSettings("larpcord_main_panel"), registrar: "LarpCord" },
+    { id: "openPluginSettings", label: "Open Plugin tab", callback: () => SettingsRouter.openUserSettings("larpcord_plugins_panel"), registrar: "LarpCord" },
+    { id: "openThemesSettings", label: "Open Themes tab", callback: () => SettingsRouter.openUserSettings("larpcord_themes_panel"), registrar: "LarpCord" },
+    { id: "openUpdaterSettings", label: "Open Updater tab", callback: () => SettingsRouter.openUserSettings("larpcord_updater_panel"), registrar: "LarpCord" },
+    { id: "openBackupSettings", label: "Open Backup & Restore tab", callback: () => SettingsRouter.openUserSettings("larpcord_backup_restore_panel"), registrar: "LarpCord" },
+    { id: "restartClient", label: "Restart Client", callback: () => relaunch(), registrar: "LarpCord" },
+    { id: "openQuickCSSFile", label: "Open Quick CSS File", callback: () => LarpCordNative.quickCss.openEditor(), registrar: "LarpCord" },
+    { id: "openSettingsFolder", label: "Open Settings Folder", callback: () => LarpCordNative.settings.openFolder(), registrar: "LarpCord" },
+    { id: "openInGithub", label: "Open in Github", callback: async () => LarpCordNative.native.openExternal(await getRepo()), registrar: "LarpCord" },
 
     {
         id: "openInBrowser", label: "Open in Browser", callback: async () => {
@@ -43,7 +43,7 @@ export const actions: ButtonAction[] = [
 
             try {
                 new URL(newUrl); // Throws if invalid
-                EndcordNative.native.openExternal(newUrl);
+                LarpCordNative.native.openExternal(newUrl);
             } catch {
                 Toasts.show({
                     message: "Invalid URL",
@@ -54,7 +54,7 @@ export const actions: ButtonAction[] = [
                     }
                 });
             }
-        }, registrar: "Endcord"
+        }, registrar: "LarpCord"
     },
 
     {
@@ -79,7 +79,7 @@ export const actions: ButtonAction[] = [
             if (choice && enabled) {
                 return togglePlugin(choice, enabled.id === "enable");
             }
-        }, registrar: "Endcord"
+        }, registrar: "LarpCord"
     },
 
     {
@@ -110,7 +110,7 @@ export const actions: ButtonAction[] = [
                     }
                 });
             }
-        }, registrar: "Endcord"
+        }, registrar: "LarpCord"
     },
 
     {
@@ -125,7 +125,7 @@ export const actions: ButtonAction[] = [
                     position: Toasts.Position.BOTTOM
                 }
             });
-        }, registrar: "Endcord"
+        }, registrar: "LarpCord"
     },
 
     {
@@ -134,12 +134,12 @@ export const actions: ButtonAction[] = [
 
             if (isOutdated) {
                 setTimeout(() => showNotification({
-                    title: "An Endcord update is available!",
+                    title: "An LarpCord update is available!",
                     body: "Click here to view the update",
                     permanent: true,
                     noPersist: true,
                     onClick() {
-                        SettingsRouter.openUserSettings("endcord_updater_panel");
+                        SettingsRouter.openUserSettings("larpcord_updater_panel");
                     }
                 }), 10_000);
             } else {
@@ -152,7 +152,7 @@ export const actions: ButtonAction[] = [
                     }
                 });
             }
-        }, registrar: "Endcord"
+        }, registrar: "LarpCord"
     },
 
     {
@@ -172,7 +172,7 @@ export const actions: ButtonAction[] = [
             if (choice) {
                 NavigationRouter.transitionToGuild(choice.id);
             }
-        }, registrar: "Endcord"
+        }, registrar: "LarpCord"
     }
 ];
 

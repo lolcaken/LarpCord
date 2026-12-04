@@ -45,11 +45,46 @@ export type UseStore = <T>(
     callback: (store: IDBObjectStore) => T | PromiseLike<T>,
 ) => Promise<T>;
 
+const DB_NAME = !IS_REPORTER ? "LarpCordData" : "LarpCordDataReporter";
+const STORE_NAME = "LarpCordStore";
+// What the Endcord build called the database, until this fork renamed the client
+const LEGACY_DB_NAME = !IS_REPORTER ? "EndcordData" : "EndcordDataReporter";
+const LEGACY_STORE_NAME = "EndcordStore";
+
 let defaultGetStoreFunc: UseStore | undefined;
+let legacyCopy: Promise<void> | undefined;
+
+async function databaseExists(name: string) {
+    try {
+        // Chromium has this; without it the copy is tried, and an absent database reads as empty
+        const databases = await indexedDB.databases?.();
+        if (!databases) return true;
+        return databases.some(db => db.name === name);
+    } catch {
+        return true;
+    }
+}
+
+/** A one-time copy of everything the Endcord build saved: notification log, plugin caches, profile data */
+async function copyLegacyStore(store: UseStore) {
+    try {
+        if ((await entries(store)).length) return;
+        if (!await databaseExists(LEGACY_DB_NAME)) return;
+
+        const old = await entries(createStore(LEGACY_DB_NAME, LEGACY_STORE_NAME)).catch(() => [] as [IDBValidKey, any][]);
+        if (old.length) await setMany(old, store);
+    } catch { }
+}
 
 function defaultGetStore() {
     if (!defaultGetStoreFunc) {
-        defaultGetStoreFunc = createStore(!IS_REPORTER ? "EndcordData" : "EndcordDataReporter", "EndcordStore");
+        const store = createStore(DB_NAME, STORE_NAME);
+        legacyCopy = copyLegacyStore(store);
+        // Reads wait for the copy, so the first read after the rename sees the data instead of an empty database
+        defaultGetStoreFunc = async (txMode, callback) => {
+            await legacyCopy;
+            return store(txMode, callback);
+        };
     }
     return defaultGetStoreFunc;
 }

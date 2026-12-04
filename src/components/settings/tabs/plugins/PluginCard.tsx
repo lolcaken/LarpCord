@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -10,8 +10,8 @@ import { getPatchProblemCount } from "@api/PluginHealth";
 import { isPluginEnabled, pluginRequiresRestart, plugins, startDependenciesRecursive, startPlugin, stopPlugin } from "@api/PluginManager";
 import { IS_SAFE_MODE } from "@api/SafeMode";
 import { Settings, useSettings } from "@api/Settings";
-import { EndcordModal } from "@components/EndcordModal";
 import { CogWheel, InfoIcon } from "@components/Icons";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { AddonCard } from "@components/settings/AddonCard";
 import { BAN_RISK } from "@utils/banRisk";
 import { useI18n } from "@utils/i18n";
@@ -80,7 +80,7 @@ function Card({ plugin, disabled, onRestartNeeded, onMouseEnter, onMouseLeave, i
         // Discord's Alerts no longer show a third button, so this uses a modal with its own actions
         const vars = { name: plugin.name, others: conflicts.join(", ") };
         openModal(props => (
-            <EndcordModal
+            <LarpCordModal
                 {...props}
                 size="sm"
                 title={t("{name} and {others} don't mix", vars)}
@@ -109,10 +109,10 @@ function Card({ plugin, disabled, onRestartNeeded, onMouseEnter, onMouseLeave, i
         ));
     }
 
-    // Loading a plugin's code throws with needsRestart when Endcord's files were replaced since Discord started (see
+    // Loading a plugin's code throws with needsRestart when LarpCord's files were replaced since Discord started (see
     // pluginChunkRuntime.js), and only a restart brings the plugin back. The switch used to just slide back
     function explain(e: unknown): never {
-        if ((e as { needsRestart?: boolean; } | null)?.needsRestart) showNotice(t("Endcord was updated. Restart Discord to load {name}.", { name: plugin.name }), t("Restart now"), relaunch);
+        if ((e as { needsRestart?: boolean; } | null)?.needsRestart) showNotice(t("LarpCord was updated. Restart Discord to load {name}.", { name: plugin.name }), t("Restart now"), relaunch);
         throw e;
     }
 

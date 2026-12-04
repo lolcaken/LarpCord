@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-export const ENDCORD_GUILD_ID = "1543323763695820942";
+export const LARPCORD_GUILD_ID = "1543323763695820942";
 export const SUPPORT_CHANNEL_ID = "1543359285503721573";
-export const REPO_URL = "https://github.com/Endcord/Endcord";
+export const REPO_URL = "https://github.com/lolcaken/LarpCord";
 
 const platform = navigator.platform.toLowerCase();
 export const IS_WINDOWS = platform.startsWith("win");
@@ -58,8 +58,8 @@ export const DevsById = /* #__PURE__*/ (() =>
     ))
 )() as Record<string, Dev>;
 
-export const EndcordDevs = Devs;
+export const LarpCordDevs = Devs;
 
 
 
-export const GUILD_IDS = [ENDCORD_GUILD_ID];
+export const GUILD_IDS = [LARPCORD_GUILD_ID];

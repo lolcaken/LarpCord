@@ -75,9 +75,9 @@
         "file": "SmoothType.webm",
         "alt": "The text cursor glides smoothly as you type instead of jumping"
     },
-    "HideEndcord": {
-        "file": "HideEndcord.webm",
-        "alt": "Pressing F8 hides every Endcord button and badge, and pressing it again brings them back"
+    "HideLarpCord": {
+        "file": "HideLarpCord.webm",
+        "alt": "Pressing F8 hides every LarpCord button and badge, and pressing it again brings them back"
     },
     "FakeMessage": {
         "file": "FakeMessage.webm",
@@ -93,7 +93,7 @@
     },
     "oneko": {
         "file": "oneko.webm",
-        "alt": "A pixel cat chases the mouse pointer around the window, followed by a puppy and the Endcord panda"
+        "alt": "A pixel cat chases the mouse pointer around the window, followed by a puppy and the LarpCord panda"
     },
     "StreamerShield": {
         "file": "StreamerShield.webm",
@@ -469,7 +469,7 @@
     },
     "CrashHandler": {
         "file": "CrashHandler.webm",
-        "alt": "When Discord crashes, Endcord shows a short notice and brings it back without a restart"
+        "alt": "When Discord crashes, LarpCord shows a short notice and brings it back without a restart"
     },
     "CtrlEnterSave": {
         "file": "CtrlEnterSave.webm",
@@ -607,9 +607,9 @@
         "file": "EncryptedMessage.webm",
         "alt": "A message is sent scrambled, and people with the key can decrypt it from its menu"
     },
-    "EndcordToolbox": {
-        "file": "EndcordToolbox.webm",
-        "alt": "Clicking the panda in the title bar opens the Endcord Control Center with quick actions"
+    "LarpCordToolbox": {
+        "file": "LarpCordToolbox.webm",
+        "alt": "Clicking the panda in the title bar opens the LarpCord Control Center with quick actions"
     },
     "EventLogs": {
         "file": "EventLogs.webm",
@@ -1101,7 +1101,7 @@
     },
     "NewPluginsManager": {
         "file": "NewPluginsManager.webm",
-        "alt": "After an update, a window lists the plugins that were just added to Endcord"
+        "alt": "After an update, a window lists the plugins that were just added to LarpCord"
     },
     "NoBlockedMessages": {
         "file": "NoBlockedMessages.webm",
@@ -1893,7 +1893,7 @@
     },
     "DraftList": {
         "file": "DraftList.webm",
-        "alt": "The Endcord menu lists every chat with an unsent message, and opening one goes back to it"
+        "alt": "The LarpCord menu lists every chat with an unsent message, and opening one goes back to it"
     },
     "LocalTimes": {
         "file": "LocalTimes.webm",

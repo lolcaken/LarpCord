@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 
-namespace EndcordInstaller.Core
+namespace LarpCordInstaller.Core
 {
     public enum SettingsFormat
     {
-        /// <summary>Settings can't be read by Endcord at all.</summary>
+        /// <summary>Settings can't be read by LarpCord at all.</summary>
         None,
         /// <summary>Vencord-style settings/settings.json, quickCss.css and themes/ (Vencord and its forks).</summary>
         VencordFamily,
@@ -15,7 +15,7 @@ namespace EndcordInstaller.Core
 
     public enum ModKind
     {
-        /// <summary>Injected into the official Discord app (can conflict with Endcord).</summary>
+        /// <summary>Injected into the official Discord app (can conflict with LarpCord).</summary>
         Injector,
         /// <summary>A separate desktop app (Vesktop, Equibop). Never touched, only used as a settings source.</summary>
         Standalone
@@ -37,15 +37,15 @@ namespace EndcordInstaller.Core
             Id = id; DisplayName = name; Markers = markers; DataDirNames = dataDirs; Format = format; Kind = kind;
         }
 
-        public bool IsEndcord { get { return Id == "endcord"; } }
+        public bool IsLarpCord { get { return Id == "larpcord"; } }
         public bool IsUnknown { get { return Id == "unknown"; } }
         public override string ToString() { return DisplayName; }
     }
 
     public static class ModCatalog
     {
-        public static readonly KnownMod Endcord = new KnownMod("endcord", "Endcord",
-            new[] { "endcord" }, new[] { "Endcord" }, SettingsFormat.VencordFamily, ModKind.Injector);
+        public static readonly KnownMod LarpCord = new KnownMod("larpcord", "LarpCord",
+            new[] { "larpcord" }, new[] { "LarpCord" }, SettingsFormat.VencordFamily, ModKind.Injector);
 
         /// <summary>Something replaced Discord's loader but we can't tell what.</summary>
         public static readonly KnownMod Unknown = new KnownMod("unknown", "?",
@@ -55,7 +55,7 @@ namespace EndcordInstaller.Core
         // their loaders sometimes mention Vencord too.
         public static readonly KnownMod[] All =
         {
-            Endcord,
+            LarpCord,
             new KnownMod("equicord", "Equicord", new[] { "equicord" }, new[] { "Equicord" }, SettingsFormat.VencordFamily, ModKind.Injector),
             new KnownMod("nightcord", "Nightcord", new[] { "nightcord" }, new[] { "Nightcord" }, SettingsFormat.VencordFamily, ModKind.Injector),
             new KnownMod("mallcord", "Mallcord", new[] { "mallcord" }, new[] { "Mallcord" }, SettingsFormat.VencordFamily, ModKind.Injector),
@@ -88,7 +88,7 @@ namespace EndcordInstaller.Core
         public static IEnumerable<KnownMod> SettingsSources()
         {
             foreach (var m in All)
-                if (!m.IsEndcord && m.Format != SettingsFormat.None) yield return m;
+                if (!m.IsLarpCord && m.Format != SettingsFormat.None) yield return m;
         }
     }
 }

@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -13,7 +13,7 @@ import { t as translateText } from "@utils/i18n";
 import definePlugin, { OptionType, StartAt } from "@utils/types";
 import { showToast, Toasts } from "@webpack/common";
 
-const { EndcordNative } = window;
+const { LarpCordNative } = window;
 
 interface ThemeItem {
     name: string;
@@ -97,7 +97,7 @@ async function getAllThemes(): Promise<ThemeItem[]> {
     const themes: ThemeItem[] = [];
 
     if (settings.store.includeLocal) {
-        const localThemes: ThemeFile[] = await EndcordNative.themes.getThemesList();
+        const localThemes: ThemeFile[] = await LarpCordNative.themes.getThemesList();
         localThemes.forEach(({ fileName }) => {
             if (!fileName.endsWith(".css") || fileName === "source.theme.css") return;
             themes.push({
@@ -193,7 +193,7 @@ async function reloadThemes() {
 async function watchForLocalThemeChanges() {
     if (!settings.store.autoRefresh || !settings.store.includeLocal) return;
 
-    const currentThemes = await EndcordNative.themes.getThemesList();
+    const currentThemes = await LarpCordNative.themes.getThemesList();
     const currentCount = currentThemes.filter(
         (t: ThemeFile) => t.fileName.endsWith(".css") && t.fileName !== "source.theme.css",
     ).length;

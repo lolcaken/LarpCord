@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -9,8 +9,8 @@ import { openExternally } from "@main/utils/externalLinks";
 import { fetchBuffer, fetchJson } from "@main/utils/http";
 import { handleIpc } from "@main/utils/ipc";
 import { SIGNED_OUT_PAGE } from "@shared/bootGuard";
-import { ENDCORD_USER_AGENT } from "@shared/endcordUserAgent";
 import { IpcEvents } from "@shared/IpcEvents";
+import { LARPCORD_USER_AGENT } from "@shared/larpcordUserAgent";
 import { isDiscordOrigin } from "@shared/trustedOrigins";
 import { createHash, verify } from "crypto";
 import { app, BrowserWindow, Notification } from "electron";
@@ -20,10 +20,10 @@ import { join } from "path";
 
 import gitHash from "~git-hash";
 
-import { ENDCORD_FILES, MANIFEST_URL, serializeErrors, UpdateTrust } from "./common";
+import { LARPCORD_FILES, MANIFEST_URL, serializeErrors, UpdateTrust } from "./common";
 import { confirmUpdate, finishSwap, getRollbackStatus, initUpdateRollback, isRejectedUpdate, keepPreviousVersion, takeRollbackNotice } from "./rollback";
 
-const API_BASE = "https://api.github.com/repos/Endcord/Endcord";
+const API_BASE = "https://api.github.com/repos/lolcaken/LarpCord";
 const ASSET_HOSTS = ["raw.githubusercontent.com"];
 
 interface PendingAsset {
@@ -41,7 +41,7 @@ async function githubGet<T = any>(endpoint: string) {
             Accept: "application/vnd.github+json",
             // "All API requests MUST include a valid User-Agent header.
             // Requests with no User-Agent header will be rejected."
-            "User-Agent": ENDCORD_USER_AGENT
+            "User-Agent": LARPCORD_USER_AGENT
         }
     });
 }
@@ -87,8 +87,8 @@ function isSignedManifest({ version, hash, updatedAt, installerSha256, assets, s
     // inside the installer hash and the signature would still match a release with that file left out
     if (!/^[\w.+-]{1,64}$/.test(version) || !/^[\w.-]{1,64}$/.test(hash) || !SHA256.test(installerSha256)) return false;
     // This build's own files, all of them, once each: another product's release or half of one isn't what was signed
-    if (!Array.isArray(assets) || assets.length !== ENDCORD_FILES.length) return false;
-    if (!ENDCORD_FILES.every(name => assets.some(a => a?.name === name && SHA256.test(a.sha256 ?? "")))) return false;
+    if (!Array.isArray(assets) || assets.length !== LARPCORD_FILES.length) return false;
+    if (!LARPCORD_FILES.every(name => assets.some(a => a?.name === name && SHA256.test(a.sha256 ?? "")))) return false;
 
     const payload = [version, hash, updatedAt, installerSha256, ...assets.map(a => `${a.name} ${a.sha256.toLowerCase()}`).sort()].join("\n");
     try {
@@ -118,7 +118,7 @@ function needsNewApp(version: string, hash: string) {
         announcedApp = hash;
         const [title, body] = NEW_APP_WORDS[app.getLocale().slice(0, 2)] ?? NEW_APP_WORDS.en;
         const notice = new Notification({ title, body });
-        notice.on("click", () => openExternally("https://endcord.com/download#endcord-desktop"));
+        notice.on("click", () => openExternally("https://github.com/lolcaken/LarpCord/releases/latest#larpcord-desktop"));
         notice.show();
     }
     return true;
@@ -159,12 +159,12 @@ async function fetchUpdates() {
 
             // Only consider it an update if the remote release timestamp is strictly greater than our build timestamp!
             if (remoteTs > localTs && apiData.hash !== gitHash) {
-                // Only the four Endcord files, each with a checksum; anything else means the manifest is bad.
+                // Only the four LarpCord files, each with a checksum; anything else means the manifest is bad.
                 const assets = (apiData.assets as any[]).filter(a =>
-                    ENDCORD_FILES.includes(a?.name) && isAllowedAssetUrl(a.url) && /^[a-f0-9]{64}$/i.test(a.sha256 ?? ""));
+                    LARPCORD_FILES.includes(a?.name) && isAllowedAssetUrl(a.url) && /^[a-f0-9]{64}$/i.test(a.sha256 ?? ""));
                 if (assets.length !== apiData.assets.length) return false;
                 if (!isSignedManifest(apiData)) {
-                    console.error("[Endcord] Ignoring update: bad signature");
+                    console.error("[LarpCord] Ignoring update: bad signature");
                     return false;
                 }
                 // Already tried this release and it never came up on this machine
@@ -220,7 +220,7 @@ async function swapInUpdates() {
         return { target: join(__dirname, name), contents };
     }));
 
-    // Stage next to the real files, then swap them in, so a failed write never leaves a half-written Endcord.
+    // Stage next to the real files, then swap them in, so a failed write never leaves a half-written LarpCord.
     // The process id keeps Stable's and Canary's staged files apart
     const staged = (f: typeof files[number]) => `${f.target}.${process.pid}.update`;
     try {
@@ -238,7 +238,7 @@ async function swapInUpdates() {
     return true;
 }
 
-handleIpc(IpcEvents.GET_REPO, serializeErrors(() => "https://github.com/Endcord/Endcord"));
+handleIpc(IpcEvents.GET_REPO, serializeErrors(() => "https://github.com/lolcaken/LarpCord"));
 handleIpc(IpcEvents.GET_UPDATES, serializeErrors(calculateGitChanges));
 handleIpc(IpcEvents.UPDATE, serializeErrors(fetchUpdates));
 handleIpc(IpcEvents.BUILD, serializeErrors(applyUpdates));
@@ -261,18 +261,18 @@ initUpdateRollback();
 const STUCK_AFTER = 3 * 60_000;
 
 const HEALED_WORDS: Record<string, [title: string, body: string]> = {
-    en: ["Endcord fixed itself", "Discord didn't finish starting, so Endcord installed its newest version and is loading it."],
-    tr: ["Endcord kendini onardı", "Discord açılışı tamamlanmadı, bu yüzden Endcord en yeni sürümünü kurdu ve yüklüyor."],
-    es: ["Endcord se ha reparado", "Discord no terminó de iniciarse, así que Endcord instaló su versión más reciente y la está cargando."],
-    fr: ["Endcord s'est réparé", "Discord n'a pas fini de démarrer, Endcord a donc installé sa dernière version et la charge."],
-    ru: ["Endcord исправил себя", "Discord не запустился до конца, поэтому Endcord установил последнюю версию и загружает её."]
+    en: ["LarpCord fixed itself", "Discord didn't finish starting, so LarpCord installed its newest version and is loading it."],
+    tr: ["LarpCord kendini onardı", "Discord açılışı tamamlanmadı, bu yüzden LarpCord en yeni sürümünü kurdu ve yüklüyor."],
+    es: ["LarpCord se ha reparado", "Discord no terminó de iniciarse, así que LarpCord instaló su versión más reciente y la está cargando."],
+    fr: ["LarpCord s'est réparé", "Discord n'a pas fini de démarrer, LarpCord a donc installé sa dernière version et la charge."],
+    ru: ["LarpCord исправил себя", "Discord не запустился до конца, поэтому LarpCord установил последнюю версию и загружает её."]
 };
 const UPDATE_OFF_WORDS: Record<string, [title: string, body: string]> = {
-    en: ["Discord didn't finish starting", "A newer Endcord is out and may fix it, but automatic updates are off. Click to download it."],
-    tr: ["Discord açılışı tamamlanmadı", "Daha yeni bir Endcord var ve bunu düzeltebilir, ama otomatik güncelleme kapalı. İndirmek için tıkla."],
-    es: ["Discord no terminó de iniciarse", "Hay un Endcord más reciente que puede arreglarlo, pero las actualizaciones automáticas están desactivadas. Haz clic para descargarlo."],
-    fr: ["Discord n'a pas fini de démarrer", "Un Endcord plus récent peut corriger ça, mais les mises à jour automatiques sont désactivées. Cliquez pour le télécharger."],
-    ru: ["Discord не запустился до конца", "Вышел новый Endcord, который может это исправить, но автообновление выключено. Нажмите, чтобы скачать."]
+    en: ["Discord didn't finish starting", "A newer LarpCord is out and may fix it, but automatic updates are off. Click to download it."],
+    tr: ["Discord açılışı tamamlanmadı", "Daha yeni bir LarpCord var ve bunu düzeltebilir, ama otomatik güncelleme kapalı. İndirmek için tıkla."],
+    es: ["Discord no terminó de iniciarse", "Hay un LarpCord más reciente que puede arreglarlo, pero las actualizaciones automáticas están desactivadas. Haz clic para descargarlo."],
+    fr: ["Discord n'a pas fini de démarrer", "Un LarpCord plus récent peut corriger ça, mais les mises à jour automatiques sont désactivées. Cliquez pour le télécharger."],
+    ru: ["Discord не запустился до конца", "Вышел новый LarpCord, который может это исправить, но автообновление выключено. Нажмите, чтобы скачать."]
 };
 
 let cameUp = false;
@@ -303,7 +303,7 @@ async function healStuckStart(win: BrowserWindow) {
         const words = (table: typeof HEALED_WORDS) => table[app.getLocale().slice(0, 2)] ?? table.en;
         if (RendererSettings.store.autoUpdate === false) {
             healed = true;
-            notify(words(UPDATE_OFF_WORDS), () => openExternally("https://endcord.com/download"));
+            notify(words(UPDATE_OFF_WORDS), () => openExternally("https://github.com/lolcaken/LarpCord/releases/latest"));
             return;
         }
 
@@ -312,7 +312,7 @@ async function healStuckStart(win: BrowserWindow) {
         notify(words(HEALED_WORDS));
         if (!win.isDestroyed()) win.webContents.reload();
     } catch (err) {
-        console.error("[Endcord] Couldn't update a Discord that didn't start", err);
+        console.error("[LarpCord] Couldn't update a Discord that didn't start", err);
     } finally {
         healing = false;
     }

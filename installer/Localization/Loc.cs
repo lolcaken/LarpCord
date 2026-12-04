@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-namespace EndcordInstaller.Localization
+namespace LarpCordInstaller.Localization
 {
     public sealed class LanguageOption
     {
@@ -145,11 +145,11 @@ namespace EndcordInstaller.Localization
 
             // Intro and language screen
             Add("app.title",
-                "Endcord Installer",
-                "Endcord Kurulumu",
-                "Установщик Endcord",
-                "Instalador de Endcord",
-                "Installateur Endcord");
+                "LarpCord Client Installer",
+                "LarpCord Kurulumu",
+                "Установщик LarpCord",
+                "Instalador de LarpCord",
+                "Installateur LarpCord");
 
             Add("app.subtitle",
                 "A lightweight, friendly Discord mod",
@@ -195,11 +195,11 @@ namespace EndcordInstaller.Localization
                 "Il semble que vous veniez de {0}.");
 
             Add("mig.banner.prompt",
-                "You came over from {0}. Want Endcord to bring your settings along?",
-                "{0} kullanıyormuşsun. Endcord ayarlarını da beraberinde getirsin mi?",
-                "Вы пришли с {0}. Перенести ваши настройки в Endcord?",
-                "Vienes de {0}. ¿Quieres que Endcord traiga tus ajustes contigo?",
-                "Vous venez de {0}. Endcord peut emporter vos paramètres, ça vous dit ?");
+                "You came over from {0}. Want LarpCord to bring your settings along?",
+                "{0} kullanıyormuşsun. LarpCord ayarlarını da beraberinde getirsin mi?",
+                "Вы пришли с {0}. Перенести ваши настройки в LarpCord?",
+                "Vienes de {0}. ¿Quieres que LarpCord traiga tus ajustes contigo?",
+                "Vous venez de {0}. LarpCord peut emporter vos paramètres, ça vous dit ?");
 
             Add("mig.card.title",
                 "Pack your settings?",
@@ -209,11 +209,11 @@ namespace EndcordInstaller.Localization
                 "On fait vos valises ?");
 
             Add("mig.card.body",
-                "Your previous settings were found. You can import compatible preferences and plugin configurations into Endcord.",
-                "Önceki ayarların bulundu. Uyumlu tercihlerini, temalarını ve eklenti yapılandırmalarını Endcord'a aktarabilirsin.",
-                "Найдены ваши предыдущие настройки. Вы можете импортировать совместимые параметры и конфигурации плагинов в Endcord.",
-                "Se encontraron tus ajustes anteriores. Puedes importar las preferencias compatibles y configuraciones de plugins en Endcord.",
-                "Vos anciens paramètres ont été trouvés. Vous pouvez importer vos préférences et configurations de plugins compatibles dans Endcord.");
+                "Your previous settings were found. You can import compatible preferences and plugin configurations into LarpCord.",
+                "Önceki ayarların bulundu. Uyumlu tercihlerini, temalarını ve eklenti yapılandırmalarını LarpCord'a aktarabilirsin.",
+                "Найдены ваши предыдущие настройки. Вы можете импортировать совместимые параметры и конфигурации плагинов в LarpCord.",
+                "Se encontraron tus ajustes anteriores. Puedes importar las preferencias compatibles y configuraciones de plugins en LarpCord.",
+                "Vos anciens paramètres ont été trouvés. Vous pouvez importer vos préférences et configurations de plugins compatibles dans LarpCord.");
 
             Add("mig.card.stats",
                 "{0} plugins and {1} themes can come along. A backup is made first, just in case.",
@@ -252,26 +252,26 @@ namespace EndcordInstaller.Localization
 
             // Client choice and install mode
             Add("main.title",
-                "Where should Endcord live?",
-                "Endcord nereye yerleşsin?",
-                "Где поселится Endcord?",
-                "¿Dónde vivirá Endcord?",
-                "Où installer Endcord ?");
+                "Where should LarpCord live?",
+                "LarpCord nereye yerleşsin?",
+                "Где поселится LarpCord?",
+                "¿Dónde vivirá LarpCord?",
+                "Où installer LarpCord ?");
 
             Add("main.subtitle",
-                "Pick the Discords you want Endcord on.",
-                "Endcord'un geleceği Discord'ları seç.",
-                "Выберите, в какие Discord установить Endcord.",
-                "Elige en qué Discord quieres Endcord.",
-                "Choisissez les Discord qui auront Endcord.");
+                "Pick the Discords you want LarpCord on.",
+                "LarpCord'un geleceği Discord'ları seç.",
+                "Выберите, в какие Discord установить LarpCord.",
+                "Elige en qué Discord quieres LarpCord.",
+                "Choisissez les Discord qui auront LarpCord.");
 
-            // Under the install list and on Endcord Desktop's setup: what goes over the network (endcord.com/code-signing-policy)
+            // Under the install list and on Endcord Desktop's setup: what goes over the network (github.com/lolcaken/LarpCord/code-signing-policy)
             Add("privacy.note",
-                "Endcord sends nothing to us. It checks GitHub for updates (Settings > Updater decides whether they install on their own), and plugins you turn on may use their own services.",
-                "Endcord bize hiçbir şey göndermez. Güncellemeler için GitHub'a bakar (kendiliğinden kurulup kurulmayacaklarını Ayarlar > Updater'dan seçersin) ve açtığın eklentiler kendi servislerini kullanabilir.",
-                "Endcord ничего нам не отправляет. Он проверяет обновления на GitHub (ставятся ли они сами, решается в Настройках > Updater), а включённые вами плагины могут обращаться к своим сервисам.",
-                "Endcord no nos envía nada. Busca actualizaciones en GitHub (en Ajustes > Updater decides si se instalan solas) y los plugins que actives pueden usar sus propios servicios.",
-                "Endcord ne nous envoie rien. Il cherche les mises à jour sur GitHub (Paramètres > Updater décide si elles s'installent toutes seules), et les plugins que vous activez peuvent utiliser leurs propres services.");
+                "LarpCord sends nothing to us. It checks GitHub for updates (Settings > Updater decides whether they install on their own), and plugins you turn on may use their own services.",
+                "LarpCord bize hiçbir şey göndermez. Güncellemeler için GitHub'a bakar (kendiliğinden kurulup kurulmayacaklarını Ayarlar > Updater'dan seçersin) ve açtığın eklentiler kendi servislerini kullanabilir.",
+                "LarpCord ничего нам не отправляет. Он проверяет обновления на GitHub (ставятся ли они сами, решается в Настройках > Updater), а включённые вами плагины могут обращаться к своим сервисам.",
+                "LarpCord no nos envía nada. Busca actualizaciones en GitHub (en Ajustes > Updater decides si se instalan solas) y los plugins que actives pueden usar sus propios servicios.",
+                "LarpCord ne nous envoie rien. Il cherche les mises à jour sur GitHub (Paramètres > Updater décide si elles s'installent toutes seules), et les plugins que vous activez peuvent utiliser leurs propres services.");
 
             Add("tab.install",
                 "Install",
@@ -323,32 +323,32 @@ namespace EndcordInstaller.Localization
                 "Rouvrir Discord à la fin");
 
             Add("action.install",
-                "Install Endcord",
-                "Endcord'u Kur",
-                "Установить Endcord",
-                "Instalar Endcord",
-                "Installer Endcord");
+                "Install LarpCord Client",
+                "LarpCord'u Kur",
+                "Установить LarpCord",
+                "Instalar LarpCord",
+                "Installer LarpCord");
 
             Add("action.update",
-                "Update Endcord",
-                "Endcord'u Güncelle",
-                "Обновить Endcord",
-                "Actualizar Endcord",
-                "Mettre à jour Endcord");
+                "Update LarpCord",
+                "LarpCord'u Güncelle",
+                "Обновить LarpCord",
+                "Actualizar LarpCord",
+                "Mettre à jour LarpCord");
 
             Add("action.repair",
-                "Repair Endcord",
+                "Repair LarpCord Client",
                 "Kurulumu Onar",
-                "Восстановить Endcord",
-                "Reparar Endcord",
-                "Réparer Endcord");
+                "Восстановить LarpCord",
+                "Reparar LarpCord",
+                "Réparer LarpCord");
 
             Add("action.uninstall",
-                "Uninstall Endcord",
-                "Endcord'u Kaldır",
-                "Удалить Endcord",
-                "Desinstalar Endcord",
-                "Désinstaller Endcord");
+                "Uninstall LarpCord Client",
+                "LarpCord'u Kaldır",
+                "Удалить LarpCord",
+                "Desinstalar LarpCord",
+                "Désinstaller LarpCord");
 
             Add("action.cancel",
                 "Cancel",
@@ -360,12 +360,12 @@ namespace EndcordInstaller.Localization
             // Badges and card states
             Add("card.running", "Running", "Çalışıyor", "Запущен", "Abierto", "En cours");
             Add("card.closed", "Closed", "Kapalı", "Закрыт", "Cerrado", "Fermé");
-            Add("card.status.endcord",
-                "Has Endcord",
-                "Endcord'lu",
-                "С Endcord",
-                "Con Endcord",
-                "Avec Endcord");
+            Add("card.status.larpcord",
+                "Has LarpCord",
+                "LarpCord'lu",
+                "С LarpCord",
+                "Con LarpCord",
+                "Avec LarpCord");
             Add("card.status.vanilla",
                 "Ready",
                 "Hazır",
@@ -396,32 +396,32 @@ namespace EndcordInstaller.Localization
 
             // Progress and done screens
             Add("prog.installingTitle",
-                "Installing Endcord",
-                "Endcord Kuruluyor",
-                "Установка Endcord",
-                "Instalando Endcord",
-                "Installation d'Endcord");
+                "Installing LarpCord",
+                "LarpCord Kuruluyor",
+                "Установка LarpCord",
+                "Instalando LarpCord",
+                "Installation d'LarpCord");
 
             Add("prog.updatingTitle",
-                "Updating Endcord",
-                "Endcord Güncelleniyor",
-                "Обновление Endcord",
-                "Actualizando Endcord",
-                "Mise à jour d'Endcord");
+                "Updating LarpCord",
+                "LarpCord Güncelleniyor",
+                "Обновление LarpCord",
+                "Actualizando LarpCord",
+                "Mise à jour d'LarpCord");
 
             Add("prog.repairingTitle",
-                "Repairing Endcord",
-                "Endcord Onarılıyor",
-                "Восстановление Endcord",
-                "Reparando Endcord",
-                "Réparation d'Endcord");
+                "Repairing LarpCord",
+                "LarpCord Onarılıyor",
+                "Восстановление LarpCord",
+                "Reparando LarpCord",
+                "Réparation d'LarpCord");
 
             Add("prog.uninstallingTitle",
                 "Restoring Vanilla Discord",
                 "Orijinal Discord'a Dönülüyor",
-                "Удаление Endcord",
+                "Удаление LarpCord",
                 "Restaurando Discord",
-                "Désinstallation d'Endcord");
+                "Désinstallation d'LarpCord");
 
             Add("status.preparingInstall",
                 "Fluffing the pillows...",
@@ -455,25 +455,25 @@ namespace EndcordInstaller.Localization
                 "Dejando todo como estaba...",
                 "On remet tout comme avant...");
             Add("status.checkingRelease",
-                "Checking the installed Endcord {0} against the current release...",
-                "Kurulu Endcord {0} güncel sürümle karşılaştırılıyor...",
-                "Сверяем установленный Endcord {0} с текущим выпуском...",
-                "Comprobando el Endcord {0} instalado con la versión actual...",
-                "Vérification de l'Endcord {0} installé avec la version actuelle...");
+                "Checking the installed LarpCord {0} against the current release...",
+                "Kurulu LarpCord {0} güncel sürümle karşılaştırılıyor...",
+                "Сверяем установленный LarpCord {0} с текущим выпуском...",
+                "Comprobando el LarpCord {0} instalado con la versión actual...",
+                "Vérification de l'LarpCord {0} installé avec la version actuelle...");
             Add("status.keepingNewer",
-                "Keeping Endcord {0}, newer than this installer's {1}...",
-                "Endcord {0} korunuyor, bu installer'daki {1} sürümünden yeni...",
-                "Оставляем Endcord {0}: он новее, чем {1} в установщике...",
-                "Conservando Endcord {0}, más nuevo que el {1} de este instalador...",
-                "On garde Endcord {0}, plus récent que la {1} de cet installateur...");
+                "Keeping LarpCord {0}, newer than this installer's {1}...",
+                "LarpCord {0} korunuyor, bu installer'daki {1} sürümünden yeni...",
+                "Оставляем LarpCord {0}: он новее, чем {1} в установщике...",
+                "Conservando LarpCord {0}, más nuevo que el {1} de este instalador...",
+                "On garde LarpCord {0}, plus récent que la {1} de cet installateur...");
             Add("status.waitingLockedFile", "Waiting for locked file: {0}", "Kilitli dosya bekleniyor: {0}", "Ожидание файла: {0}", "Esperando archivo: {0}", "Attente du fichier : {0}");
 
             Add("status.installComplete",
-                "All set! Endcord is here",
-                "Hepsi tamam! Endcord burada",
-                "Готово! Endcord на месте",
-                "¡Listo! Endcord ya está aquí",
-                "Et voilà ! Endcord est là");
+                "All set! LarpCord is here",
+                "Hepsi tamam! LarpCord burada",
+                "Готово! LarpCord на месте",
+                "¡Listo! LarpCord ya está aquí",
+                "Et voilà ! LarpCord est là");
             Add("status.updateComplete",
                 "Fresh and updated!",
                 "Tertemiz güncellendi!",
@@ -494,25 +494,25 @@ namespace EndcordInstaller.Localization
                 "Retour au Discord d'origine");
 
             Add("done.banner.installed",
-                "Endcord is on {0} Discord install(s). Open Discord and say hi!",
-                "Endcord {0} Discord kurulumunda hazır. Discord'u aç ve merhaba de!",
-                "Endcord установлен ({0}). Откройте Discord и поздоровайтесь!",
-                "Endcord está en {0} Discord. ¡Abre Discord y saluda!",
-                "Endcord est sur {0} Discord. Ouvrez Discord et dites bonjour !");
+                "LarpCord is on {0} Discord install(s). Open Discord and say hi!",
+                "LarpCord {0} Discord kurulumunda hazır. Discord'u aç ve merhaba de!",
+                "LarpCord установлен ({0}). Откройте Discord и поздоровайтесь!",
+                "LarpCord está en {0} Discord. ¡Abre Discord y saluda!",
+                "LarpCord est sur {0} Discord. Ouvrez Discord et dites bonjour !");
 
             Add("done.banner.keptNewer",
-                "Your Endcord {0} is newer than this installer ({1}), so it stayed. Discord is hooked up again on {2} install(s).",
-                "Endcord {0} bu installer'dan ({1}) daha yeni, o yüzden korundu. Discord {2} kurulumda yeniden bağlandı.",
-                "Ваш Endcord {0} новее этого установщика ({1}), поэтому он оставлен. Discord снова подключён ({2}).",
-                "Tu Endcord {0} es más nuevo que este instalador ({1}), así que se quedó. Discord está conectado de nuevo en {2}.",
-                "Votre Endcord {0} est plus récent que cet installateur ({1}), il a donc été gardé. Discord est reconnecté sur {2}.");
+                "Your LarpCord {0} is newer than this installer ({1}), so it stayed. Discord is hooked up again on {2} install(s).",
+                "LarpCord {0} bu installer'dan ({1}) daha yeni, o yüzden korundu. Discord {2} kurulumda yeniden bağlandı.",
+                "Ваш LarpCord {0} новее этого установщика ({1}), поэтому он оставлен. Discord снова подключён ({2}).",
+                "Tu LarpCord {0} es más nuevo que este instalador ({1}), así que se quedó. Discord está conectado de nuevo en {2}.",
+                "Votre LarpCord {0} est plus récent que cet installateur ({1}), il a donc été gardé. Discord est reconnecté sur {2}.");
 
             Add("done.banner.uninstalled",
-                "Endcord is off {0} Discord install(s). Your Endcord settings are kept.",
-                "Endcord {0} Discord kurulumundan kaldırıldı. Endcord ayarların duruyor.",
-                "Endcord удалён ({0}). Настройки Endcord сохранены.",
-                "Endcord se quitó de {0} Discord. Tus ajustes de Endcord se conservan.",
-                "Endcord a été retiré de {0} Discord. Vos réglages Endcord sont conservés.");
+                "LarpCord is off {0} Discord install(s). Your LarpCord settings are kept.",
+                "LarpCord {0} Discord kurulumundan kaldırıldı. LarpCord ayarların duruyor.",
+                "LarpCord удалён ({0}). Настройки LarpCord сохранены.",
+                "LarpCord se quitó de {0} Discord. Tus ajustes de LarpCord se conservan.",
+                "LarpCord a été retiré de {0} Discord. Vos réglages LarpCord sont conservés.");
 
             Add("done.banner.migrated",
                 "Brought over {0} plugins, {1} preferences and {2} themes from {3}.",
@@ -551,11 +551,11 @@ namespace EndcordInstaller.Localization
                 "On remplace {0} ?");
 
             Add("conflict.message",
-                "{0} is living in {1} right now. Endcord will gently move it aside and take its spot. Your {0} settings stay untouched.",
-                "{0} şu an {1} içinde yaşıyor. Endcord onu nazikçe kenara alıp yerine geçecek. {0} ayarlarına hiç dokunulmaz.",
-                "{0} сейчас живёт в {1}. Endcord аккуратно подвинет его и займёт место. Настройки {0} останутся как есть.",
-                "{0} vive ahora en {1}. Endcord lo apartará con cuidado y ocupará su lugar. Tus ajustes de {0} no se tocan.",
-                "{0} habite dans {1} en ce moment. Endcord va le pousser doucement et prendre sa place. Vos paramètres {0} restent intacts.");
+                "{0} is living in {1} right now. LarpCord will gently move it aside and take its spot. Your {0} settings stay untouched.",
+                "{0} şu an {1} içinde yaşıyor. LarpCord onu nazikçe kenara alıp yerine geçecek. {0} ayarlarına hiç dokunulmaz.",
+                "{0} сейчас живёт в {1}. LarpCord аккуратно подвинет его и займёт место. Настройки {0} останутся как есть.",
+                "{0} vive ahora en {1}. LarpCord lo apartará con cuidado y ocupará su lugar. Tus ajustes de {0} no se tocan.",
+                "{0} habite dans {1} en ce moment. LarpCord va le pousser doucement et prendre sa place. Vos paramètres {0} restent intacts.");
 
             Add("conflict.btn.confirm",
                 "Swap and install",
@@ -584,11 +584,11 @@ namespace EndcordInstaller.Localization
                 "No quedó nada a medias. Todo está como antes.",
                 "Rien n'est resté à moitié fait. Tout est comme avant.");
             Add("err.cancelled.uninstallBody",
-                "Installs that were already done are plain Discord again; the rest still have Endcord.",
-                "Bitmiş kurulumlar yeniden sade Discord; diğerlerinde Endcord duruyor.",
-                "Уже обработанные установки снова обычный Discord, в остальных Endcord остался.",
-                "Las instalaciones ya terminadas vuelven a ser Discord normal; las demás siguen con Endcord.",
-                "Les installations déjà traitées sont revenues à Discord d'origine ; les autres gardent Endcord.");
+                "Installs that were already done are plain Discord again; the rest still have LarpCord.",
+                "Bitmiş kurulumlar yeniden sade Discord; diğerlerinde LarpCord duruyor.",
+                "Уже обработанные установки снова обычный Discord, в остальных LarpCord остался.",
+                "Las instalaciones ya terminadas vuelven a ser Discord normal; las demás siguen con LarpCord.",
+                "Les installations déjà traitées sont revenues à Discord d'origine ; les autres gardent LarpCord.");
             Add("err.rollbackFailed",
                 "Not everything could be put back. Run Repair, or reinstall Discord if it won't start.",
                 "Her şey eski haline döndürülemedi. Onar'ı çalıştır; Discord açılmazsa Discord'u yeniden kur.",
@@ -609,11 +609,11 @@ namespace EndcordInstaller.Localization
                 "Faltan permisos",
                 "Il faut un peu plus de droits");
             Add("err.permission.body",
-                "Endcord can't write to '{0}'. Right-click the installer and choose Run as administrator.",
-                "Endcord '{0}' konumuna yazamıyor. Kurulum dosyasına sağ tıklayıp Yönetici olarak çalıştır'ı seç.",
-                "Endcord не может записать в «{0}». Нажмите правой кнопкой на установщик и выберите «Запуск от имени администратора».",
-                "Endcord no puede escribir en '{0}'. Haz clic derecho en el instalador y elige Ejecutar como administrador.",
-                "Endcord ne peut pas écrire dans « {0} ». Faites un clic droit sur l'installateur et choisissez Exécuter en tant qu'administrateur.");
+                "LarpCord can't write to '{0}'. Right-click the installer and choose Run as administrator.",
+                "LarpCord '{0}' konumuna yazamıyor. Kurulum dosyasına sağ tıklayıp Yönetici olarak çalıştır'ı seç.",
+                "LarpCord не может записать в «{0}». Нажмите правой кнопкой на установщик и выберите «Запуск от имени администратора».",
+                "LarpCord no puede escribir en '{0}'. Haz clic derecho en el instalador y elige Ejecutar como administrador.",
+                "LarpCord ne peut pas écrire dans « {0} ». Faites un clic droit sur l'installateur et choisissez Exécuter en tant qu'administrateur.");
 
             Add("err.locked.title",
                 "Discord is still busy",
@@ -653,7 +653,7 @@ namespace EndcordInstaller.Localization
             Add("mig.reason.compatiblePlugin", "Supported plugin", "Desteklenen eklenti", "Поддерживаемый плагин", "Plugin compatible", "Plugin pris en charge");
             Add("mig.reason.compatibleCss", "QuickCSS stylesheet", "QuickCSS stil dosyası", "Стили QuickCSS", "Hoja QuickCSS", "Feuille QuickCSS");
             Add("mig.reason.compatibleTheme", "CSS Theme", "CSS Teması", "Тема CSS", "Tema CSS", "Thème CSS");
-            Add("mig.reason.unsupportedPlugin", "Not in Endcord", "Endcord'da yok", "Нет в Endcord", "No está en Endcord", "Absent d'Endcord");
+            Add("mig.reason.unsupportedPlugin", "Not in LarpCord", "LarpCord'da yok", "Нет в LarpCord", "No está en LarpCord", "Absent d'LarpCord");
             Add("mig.reason.clientSpecificSetting", "Client-specific flag", "İstemciye özgü ayar", "Опция другого клиента", "Opción de otro cliente", "Option spécifique");
             Add("mig.reason.cloudAuth", "External cloud token (skipped)", "Harici bulut anahtarı (atlandı)", "Токен облака (пропущен)", "Token en la nube (omitido)", "Jeton cloud (ignoré)");
             Add("mig.reason.bdPluginFormat", "BetterDiscord JS incompatible", "BetterDiscord JS uyumsuz", "BD JS несовместим", "BD JS incompatible", "BD JS incompatible");
@@ -674,8 +674,8 @@ namespace EndcordInstaller.Localization
                 "Pas encore de copie. Une est faite automatiquement avant tout transfert.");
 
             // Endcord Desktop's setup (UI/DesktopSetupWindow.cs)
-            Add("desktop.tagline", "Discord in Endcord's own window: lighter than Discord's app, with all of Endcord's plugins and themes.", "Discord, Endcord'un kendi penceresinde: Discord uygulamasından hafif, Endcord'un tüm eklentileri ve temalarıyla.", "Discord в собственном окне Endcord: легче приложения Discord, со всеми плагинами и темами Endcord.", "Discord en la ventana propia de Endcord: más ligero que la app de Discord, con todos los plugins y temas de Endcord.", "Discord dans la fenêtre d'Endcord : plus léger que l'appli Discord, avec tous les plugins et thèmes d'Endcord.");
-            Add("desktop.note", "Windows 10 and 11, 64-bit. A 140 MB download. Your Endcord settings come along.", "Windows 10 ve 11, 64 bit. 140 MB'lık bir indirme. Endcord ayarların da gelir.", "Windows 10 и 11, 64 бит. Загрузка 140 МБ. Настройки Endcord переносятся.", "Windows 10 y 11, 64 bits. Una descarga de 140 MB. Tus ajustes de Endcord vienen contigo.", "Windows 10 et 11, 64 bits. Un téléchargement de 140 Mo. Vos réglages Endcord suivent.");
+            Add("desktop.tagline", "Discord in LarpCord's own window: lighter than Discord's app, with all of LarpCord's plugins and themes.", "Discord, LarpCord'un kendi penceresinde: Discord uygulamasından hafif, LarpCord'un tüm eklentileri ve temalarıyla.", "Discord в собственном окне LarpCord: легче приложения Discord, со всеми плагинами и темами LarpCord.", "Discord en la ventana propia de LarpCord: más ligero que la app de Discord, con todos los plugins y temas de LarpCord.", "Discord dans la fenêtre d'LarpCord : plus léger que l'appli Discord, avec tous les plugins et thèmes d'LarpCord.");
+            Add("desktop.note", "Windows 10 and 11, 64-bit. A 140 MB download. Your LarpCord settings come along.", "Windows 10 ve 11, 64 bit. 140 MB'lık bir indirme. LarpCord ayarların da gelir.", "Windows 10 и 11, 64 бит. Загрузка 140 МБ. Настройки LarpCord переносятся.", "Windows 10 y 11, 64 bits. Una descarga de 140 MB. Tus ajustes de LarpCord vienen contigo.", "Windows 10 et 11, 64 bits. Un téléchargement de 140 Mo. Vos réglages LarpCord suivent.");
             Add("desktop.btn.install", "Install Endcord Desktop", "Endcord Desktop'ı kur", "Установить Endcord Desktop", "Instalar Endcord Desktop", "Installer Endcord Desktop");
             Add("desktop.btn.update", "Update Endcord Desktop", "Endcord Desktop'ı güncelle", "Обновить Endcord Desktop", "Actualizar Endcord Desktop", "Mettre à jour Endcord Desktop");
             Add("desktop.btn.remove", "Remove Endcord Desktop", "Endcord Desktop'ı kaldır", "Удалить Endcord Desktop", "Quitar Endcord Desktop", "Supprimer Endcord Desktop");
@@ -686,14 +686,14 @@ namespace EndcordInstaller.Localization
             Add("desktop.done.title", "Endcord Desktop is ready", "Endcord Desktop hazır", "Endcord Desktop готов", "Endcord Desktop está listo", "Endcord Desktop est prêt");
             Add("desktop.done.body", "It's in the Start menu and updates itself from now on.", "Başlat menüsünde. Bundan sonra kendini kendisi günceller.", "Он в меню «Пуск» и дальше обновляется сам.", "Está en el menú Inicio y a partir de ahora se actualiza solo.", "Il est dans le menu Démarrer et se met à jour tout seul désormais.");
             Add("desktop.remove.title", "Remove Endcord Desktop?", "Endcord Desktop kaldırılsın mı?", "Удалить Endcord Desktop?", "¿Quitar Endcord Desktop?", "Supprimer Endcord Desktop ?");
-            Add("desktop.remove.body", "The app and its shortcuts go. Endcord in Discord's own app stays as it is.", "Uygulama ve kısayolları silinir. Discord uygulamasındaki Endcord olduğu gibi kalır.", "Приложение и его ярлыки будут удалены. Endcord в приложении Discord останется как есть.", "Se borran la app y sus accesos directos. Endcord en la app de Discord se queda como está.", "L'appli et ses raccourcis sont supprimés. Endcord dans l'appli Discord reste tel quel.");
+            Add("desktop.remove.body", "The app and its shortcuts go. LarpCord in Discord's own app stays as it is.", "Uygulama ve kısayolları silinir. Discord uygulamasındaki LarpCord olduğu gibi kalır.", "Приложение и его ярлыки будут удалены. LarpCord в приложении Discord останется как есть.", "Se borran la app y sus accesos directos. LarpCord en la app de Discord se queda como está.", "L'appli et ses raccourcis sont supprimés. LarpCord dans l'appli Discord reste tel quel.");
             Add("desktop.remove.data", "Also delete its sign-in, settings and themes", "Oturumunu, ayarlarını ve temalarını da sil", "Удалить также вход, настройки и темы", "Borrar también la sesión, los ajustes y los temas", "Supprimer aussi la connexion, les réglages et les thèmes");
             Add("desktop.removed.title", "Endcord Desktop was removed", "Endcord Desktop kaldırıldı", "Endcord Desktop удалён", "Endcord Desktop se ha quitado", "Endcord Desktop a été supprimé");
             Add("desktop.err.title", "Couldn't finish", "Tamamlanamadı", "Не удалось завершить", "No se pudo terminar", "Impossible de terminer");
             Add("desktop.status.checking", "Checking the release…", "Sürüm denetleniyor…", "Проверка выпуска…", "Comprobando la versión…", "Vérification de la version…");
             Add("desktop.status.downloading", "Downloading Endcord Desktop…", "Endcord Desktop indiriliyor…", "Загрузка Endcord Desktop…", "Descargando Endcord Desktop…", "Téléchargement d'Endcord Desktop…");
             Add("desktop.status.unpacking", "Unpacking…", "Dosyalar çıkarılıyor…", "Распаковка…", "Descomprimiendo…", "Décompression…");
-            Add("desktop.status.files", "Getting the newest Endcord…", "En yeni Endcord alınıyor…", "Получение новейшего Endcord…", "Obteniendo el Endcord más reciente…", "Récupération du dernier Endcord…");
+            Add("desktop.status.files", "Getting the newest LarpCord…", "En yeni LarpCord alınıyor…", "Получение новейшего LarpCord…", "Obteniendo el LarpCord más reciente…", "Récupération du dernier LarpCord…");
             Add("desktop.status.closing", "Closing Endcord Desktop…", "Endcord Desktop kapatılıyor…", "Закрытие Endcord Desktop…", "Cerrando Endcord Desktop…", "Fermeture d'Endcord Desktop…");
             Add("desktop.status.installing", "Installing…", "Kuruluyor…", "Установка…", "Instalando…", "Installation…");
             Add("desktop.status.shortcuts", "Adding it to the Start menu…", "Başlat menüsüne ekleniyor…", "Добавление в меню «Пуск»…", "Añadiéndolo al menú Inicio…", "Ajout au menu Démarrer…");
@@ -701,7 +701,7 @@ namespace EndcordInstaller.Localization
             Add("desktop.status.removing", "Removing…", "Kaldırılıyor…", "Удаление…", "Quitando…", "Suppression…");
             Add("desktop.status.removed", "Removed", "Kaldırıldı", "Удалено", "Quitado", "Supprimé");
             Add("desktop.err.offline", "Couldn't reach GitHub, where Endcord Desktop is downloaded from. Check your connection and try again.", "Endcord Desktop'ın indirildiği GitHub'a ulaşılamadı. Bağlantını kontrol edip tekrar dene.", "Не удалось связаться с GitHub, откуда загружается Endcord Desktop. Проверьте подключение и повторите.", "No se pudo conectar con GitHub, desde donde se descarga Endcord Desktop. Revisa la conexión y reintenta.", "Impossible de joindre GitHub, d'où Endcord Desktop est téléchargé. Vérifiez la connexion et réessayez.");
-            Add("desktop.err.unsigned", "The release on GitHub isn't signed with Endcord's key, so nothing was installed.", "GitHub'daki sürüm Endcord'un anahtarıyla imzalı değil, bu yüzden hiçbir şey kurulmadı.", "Выпуск на GitHub не подписан ключом Endcord, поэтому ничего не установлено.", "La versión de GitHub no está firmada con la clave de Endcord, así que no se instaló nada.", "La version sur GitHub n'est pas signée avec la clé d'Endcord, rien n'a été installé.");
+            Add("desktop.err.unsigned", "The release on GitHub isn't signed with LarpCord's key, so nothing was installed.", "GitHub'daki sürüm LarpCord'un anahtarıyla imzalı değil, bu yüzden hiçbir şey kurulmadı.", "Выпуск на GitHub не подписан ключом LarpCord, поэтому ничего не установлено.", "La versión de GitHub no está firmada con la clave de LarpCord, así que no se instaló nada.", "La version sur GitHub n'est pas signée avec la clé d'LarpCord, rien n'a été installé.");
             Add("desktop.err.badDownload", "The download doesn't match the signed release, so nothing was installed. Try again.", "İndirilen dosya imzalı sürümle eşleşmiyor, bu yüzden hiçbir şey kurulmadı. Tekrar dene.", "Загруженный файл не совпадает с подписанным выпуском, поэтому ничего не установлено. Повторите.", "La descarga no coincide con la versión firmada, así que no se instaló nada. Reintenta.", "Le téléchargement ne correspond pas à la version signée, rien n'a été installé. Réessayez.");
             Add("desktop.err.failed", "Something went wrong: {0}", "Bir sorun çıktı: {0}", "Что-то пошло не так: {0}", "Algo salió mal: {0}", "Un problème est survenu : {0}");
 

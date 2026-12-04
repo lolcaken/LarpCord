@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -48,12 +48,12 @@ export interface SearchQuery {
     limit?: number;
 }
 
-const DB_NAME = "EndcordMessageVault";
+const DB_NAME = "LarpCordMessageVault";
 const MESSAGES = "messages";
 const SAVED = "saved";
 const MAX_SCAN = 400_000;
 
-const OWNER_KEY = "EndcordMessageVault_owner";
+const OWNER_KEY = "LarpCordMessageVault_owner";
 const dbPromises = new Map<string, Promise<IDBDatabase>>();
 
 /**

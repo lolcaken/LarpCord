@@ -1,15 +1,15 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordModal } from "@components/EndcordModal";
 import { Flex } from "@components/Flex";
 import { FormSwitch } from "@components/FormSwitch";
 import { Heading } from "@components/Heading";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { Paragraph } from "@components/Paragraph";
-import type { Guild, RenderModalProps } from "@endcord/discord-types";
+import type { Guild, RenderModalProps } from "@larpcord/discord-types";
 import { getErrorMessage } from "@plugins/serverBackup/api";
 import { parseBackup, readBackupFile } from "@plugins/serverBackup/backup";
 import { restoreBackup } from "@plugins/serverBackup/restore";
@@ -111,7 +111,7 @@ function RestoreModal({ props, guild }: { props: RenderModalProps; guild: Guild;
         : 0;
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...props}
             size="md"
             title={t("Restore Server Backup")}
@@ -199,7 +199,7 @@ function RestoreModal({ props, guild }: { props: RenderModalProps; guild: Guild;
 
                 {report ? <RestoreResult report={report} /> : null}
             </Flex>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

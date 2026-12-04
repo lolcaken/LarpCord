@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -190,7 +190,7 @@ export const TidalStore = proxyLazyWebpack(() => {
         });
 
         public openExternal(path: string) {
-            EndcordNative.native.openExternal(path.replace("http://www.tidal.com", "tidal://"));
+            LarpCordNative.native.openExternal(path.replace("http://www.tidal.com", "tidal://"));
 
         }
 

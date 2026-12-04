@@ -1,6 +1,6 @@
 #!/usr/bin/node
 /*
- * Endcord, a modification for Discord's desktop app
+ * LarpCord, a modification for Discord's desktop app
  * Copyright (c) 2022 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -61,16 +61,16 @@ const nodeCommonOpts = {
 
 // Startup timing marks around the renderer bundle, readable via performance.getEntriesByName
 // "use strict" must stay the first statement so the bundle keeps running in strict mode
-const rendererBanner = { js: `${banner.js}\n"use strict";performance.mark("endcord:renderer:start");` };
-const rendererFooter = s => `performance.mark("endcord:renderer:end");\n//# sourceURL=file:///${s}\n`;
+const rendererBanner = { js: `${banner.js}\n"use strict";performance.mark("larpcord:renderer:start");` };
+const rendererFooter = s => `performance.mark("larpcord:renderer:end");\n//# sourceURL=file:///${s}\n`;
 
-const sourceMapFooter = s => watch ? "" : `//# sourceMappingURL=endcord://${s}.js.map`;
+const sourceMapFooter = s => watch ? "" : `//# sourceMappingURL=larpcord://${s}.js.map`;
 const sourcemap = watch ? "inline" : "external";
 
 /**
  * The native.ts of every plugin this kind of build includes. Plugins left out of it (a .dev plugin in a release, a
  * .web one on desktop) don't bring their native code either
- * @type {(kind: "discordDesktop" | "endcordDesktop") => import("esbuild").Plugin}
+ * @type {(kind: "discordDesktop" | "larpcordDesktop") => import("esbuild").Plugin}
  */
 const globNativesPlugin = kind => ({
     name: "glob-natives-plugin",
@@ -132,7 +132,7 @@ const globNativesPlugin = kind => ({
  * The methods each plugin's native.ts exports, for the preload: the main process registers one IPC channel per method
  * under a fixed name (src/main/ipcPlugins.ts), so the preload can build its callers from this list instead of asking
  * the main process for it with a synchronous call while Discord is starting
- * @type {(kind: "discordDesktop" | "endcordDesktop") => import("esbuild").Plugin}
+ * @type {(kind: "discordDesktop" | "larpcordDesktop") => import("esbuild").Plugin}
  */
 const nativeMethodsPlugin = kind => ({
     name: "native-methods",
@@ -198,7 +198,7 @@ const discordRendererPlugins = chunks => [
 /** Endcord Desktop keeps its plugin code and translations the same way (see desktop/) */
 /** @param {import("./common.mjs").PluginChunkState} [chunks] */
 const desktopRendererPlugins = chunks => [
-    globPlugins("endcordDesktop", chunks),
+    globPlugins("larpcordDesktop", chunks),
     externalLocalesPlugin,
     ...commonRendererPlugins
 ];
@@ -210,7 +210,7 @@ const buildConfigs = ([
         ...nodeCommonOpts,
         entryPoints: ["src/main/index.ts"],
         outfile: "dist/patcher.js",
-        footer: { js: `//# sourceURL=file:///EndcordPatcher\n${sourceMapFooter("patcher")}` },
+        footer: { js: `//# sourceURL=file:///LarpCordPatcher\n${sourceMapFooter("patcher")}` },
         sourcemap,
         plugins: [
             // @ts-ignore this is never undefined
@@ -220,24 +220,24 @@ const buildConfigs = ([
         define: {
             ...defines,
             IS_DISCORD_DESKTOP: "true",
-            IS_ENDCORD_DESKTOP: "false"
+            IS_LARPCORD_DESKTOP: "false"
         }
     },
     {
         ...commonOpts,
-        entryPoints: ["src/Endcord.ts"],
+        entryPoints: ["src/LarpCord.ts"],
         outfile: "dist/renderer.js",
         format: "iife",
         target: ["esnext"],
         banner: rendererBanner,
-        footer: { js: rendererFooter("EndcordRenderer") + sourceMapFooter("renderer") },
-        globalName: "Endcord",
+        footer: { js: rendererFooter("LarpCordRenderer") + sourceMapFooter("renderer") },
+        globalName: "LarpCord",
         sourcemap,
         plugins: discordRendererPlugins(),
         define: {
             ...defines,
             IS_DISCORD_DESKTOP: "true",
-            IS_ENDCORD_DESKTOP: "false"
+            IS_LARPCORD_DESKTOP: "false"
         }
     },
     {
@@ -254,7 +254,7 @@ const buildConfigs = ([
         define: {
             ...defines,
             IS_DISCORD_DESKTOP: "true",
-            IS_ENDCORD_DESKTOP: "false"
+            IS_LARPCORD_DESKTOP: "false"
         }
     },
 
@@ -267,29 +267,29 @@ const buildConfigs = ([
         sourcemap,
         plugins: [
             ...nodeCommonOpts.plugins,
-            globNativesPlugin("endcordDesktop")
+            globNativesPlugin("larpcordDesktop")
         ],
         define: {
             ...defines,
             IS_DISCORD_DESKTOP: "false",
-            IS_ENDCORD_DESKTOP: "true"
+            IS_LARPCORD_DESKTOP: "true"
         }
     },
     {
         ...commonOpts,
-        entryPoints: ["src/Endcord.ts"],
+        entryPoints: ["src/LarpCord.ts"],
         outfile: "dist/endcordDesktopRenderer.js",
         format: "iife",
         target: ["esnext"],
         banner: rendererBanner,
         footer: { js: rendererFooter("EndcordDesktopRenderer") + sourceMapFooter("endcordDesktopRenderer") },
-        globalName: "Endcord",
+        globalName: "LarpCord",
         sourcemap,
         plugins: desktopRendererPlugins(),
         define: {
             ...defines,
             IS_DISCORD_DESKTOP: "false",
-            IS_ENDCORD_DESKTOP: "true"
+            IS_LARPCORD_DESKTOP: "true"
         }
     },
     {
@@ -301,19 +301,19 @@ const buildConfigs = ([
         plugins: [
             // @ts-ignore this is never undefined
             ...nodeCommonOpts.plugins,
-            nativeMethodsPlugin("endcordDesktop")
+            nativeMethodsPlugin("larpcordDesktop")
         ],
         define: {
             ...defines,
             IS_DISCORD_DESKTOP: "false",
-            IS_ENDCORD_DESKTOP: "true"
+            IS_LARPCORD_DESKTOP: "true"
         }
     }
 ]);
 
 // Both desktop renderers keep the code of lazy plugins outside their script (see ./pluginChunks.mjs).
 // Watch and reporter builds keep everything in the script
-const CHUNKED_RENDERER = !watch && !IS_REPORTER && !process.env.ENDCORD_NO_PLUGIN_CHUNKS;
+const CHUNKED_RENDERER = !watch && !IS_REPORTER && !process.env.LARPCORD_NO_PLUGIN_CHUNKS;
 /** @type {[string, (chunks?: import("./common.mjs").PluginChunkState) => import("esbuild").Plugin[]][]} */
 const chunkedRenderers = [["dist/renderer.js", discordRendererPlugins], ["dist/endcordDesktopRenderer.js", desktopRendererPlugins]];
 const chunkedConfigs = CHUNKED_RENDERER ? chunkedRenderers.map(([outfile, plugins]) => /** @type {const} */ ([buildConfigs.find(c => c.outfile === outfile), plugins])) : [];

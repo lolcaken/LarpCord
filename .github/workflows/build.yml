@@ -51,7 +51,7 @@ jobs:
 
             - name: Clean up obsolete files
               run: |
-                  rm -rf dist/*-unpacked dist/vendor Endcord.user.css endcordDesktopRenderer.css endcordDesktopRenderer.css.map
+                  rm -rf dist/*-unpacked dist/vendor LarpCord.user.css endcordDesktopRenderer.css endcordDesktopRenderer.css.map
 
             - name: Get some values needed for the release
               id: release_values
@@ -59,9 +59,9 @@ jobs:
                   echo "release_tag=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
 
             - name: Upload DevBuild as release
-              if: github.repository == 'Endcord/Endcord'
+              if: github.repository == 'lolcaken/LarpCord'
               run: |
-                  gh release create devbuild --prerelease --title "DevBuild" --notes "Automated build of the latest commit. Not a release: these files are unsigned and the updater never installs them. Install Endcord from https://endcord.com/download" || true
+                  gh release create devbuild --prerelease --title "DevBuild" --notes "Automated build of the latest commit. Not a release: these files are unsigned and the updater never installs them. Install LarpCord from https://github.com/lolcaken/LarpCord/releases/latest" || true
                   gh release upload devbuild --clobber dist/*
                   # A prerelease is never "latest", which the site's download links follow to the real release
                   gh release edit devbuild --prerelease --title "DevBuild $RELEASE_TAG"
@@ -70,7 +70,7 @@ jobs:
                   RELEASE_TAG: ${{ env.release_tag }}
 
             - name: Upload DevBuild to builds repo
-              if: github.repository == 'Endcord/Endcord'
+              if: github.repository == 'lolcaken/LarpCord'
               continue-on-error: true
               run: |
                   git config --global user.name "$USERNAME"

@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 rootpoi and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -70,7 +70,7 @@ for (const stopOrder of orders) for (const startOrder of orders) {
 }
 check("any order of stopping and starting works", allGood);
 
-// Something outside Endcord replaces the method on top of ours
+// Something outside LarpCord replaces the method on top of ours
 store = fresh();
 const ours = wrapMethod(store, "getChannel", function (original, id) { return `ours(${original.call(this, id)})`; });
 const theirsInner = store.getChannel;

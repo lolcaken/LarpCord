@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -122,7 +122,7 @@ function StudioTab() {
     }
 
     function exportFile() {
-        saveFile(new File([toThemeFile(getThemeCss(design))], "endcord-studio.theme.css", { type: "text/css" }));
+        saveFile(new File([toThemeFile(getThemeCss(design))], "larpcord-studio.theme.css", { type: "text/css" }));
     }
 
     return (
@@ -235,7 +235,7 @@ function StudioTab() {
 
             <section className={Margins.bottom20}>
                 <HeadingSecondary>{t("Share")}</HeadingSecondary>
-                <Paragraph className={Margins.bottom8}>{t("A short code for this look. Anyone with Endcord can paste it here to get the same one.")}</Paragraph>
+                <Paragraph className={Margins.bottom8}>{t("A short code for this look. Anyone with LarpCord can paste it here to get the same one.")}</Paragraph>
                 <div className={cl("share")}>
                     <TextInput placeholder="ECS1:..." value={code} onChange={setCode} />
                     <Button size="small" disabled={!code.trim()} onClick={applyCode}>{t("Apply")}</Button>

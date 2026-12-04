@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { playAudio } from "@api/AudioPlayer";
 import { showNotification } from "@api/Notifications";
-import type { Quest } from "@endcord/discord-types";
+import type { Quest } from "@larpcord/discord-types";
 import { getQuestifySettings } from "@plugins/questify/settings/access";
 import { getIgnoredQuestIDs } from "@plugins/questify/settings/ignoredQuests";
 import { sleep } from "@utils/misc";
@@ -20,7 +20,7 @@ import { QL } from "./logging";
 import { isQuestHidden } from "./questState";
 import { QUEST_PAGE } from "./ui";
 
-const QuestifyNative = EndcordNative?.pluginHelpers?.Questify as PluginNative<typeof import("../native")> | undefined;
+const QuestifyNative = LarpCordNative?.pluginHelpers?.Questify as PluginNative<typeof import("../native")> | undefined;
 
 export function snakeToCamel(obj: any): any {
     if (Array.isArray(obj)) {

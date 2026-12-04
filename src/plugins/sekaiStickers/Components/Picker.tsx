@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordModal } from "@components/EndcordModal";
 import { Flex } from "@components/Flex";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { characters } from "@plugins/sekaiStickers/characters";
 import { t } from "@utils/i18n";
 import { React, ScrollerThin, TextInput } from "@webpack/common";
@@ -31,7 +31,7 @@ export default function CharSelectModal({ modalProps, setCharacter }: { modalPro
         });
     }, [search, characters]);
     return (
-        <EndcordModal {...modalProps} size="lg" title={t("Select character menu")}>
+        <LarpCordModal {...modalProps} size="lg" title={t("Select character menu")}>
             <Flex flexDirection="column" style={{ paddingTop: 12 }}>
                 <TextInput content="mafuyu" placeholder={t("Mafuyu")} onChange={(e: string) => setSearch(e)} />
                 <ScrollerThin style={{ height: 520 }}>
@@ -40,6 +40,6 @@ export default function CharSelectModal({ modalProps, setCharacter }: { modalPro
                     </div>
                 </ScrollerThin>
             </Flex>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }

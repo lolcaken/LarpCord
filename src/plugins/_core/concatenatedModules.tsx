@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -71,7 +71,7 @@ export default definePlugin({
     description: "Extract modules that have been concatenated by the bundler",
     authors: [Devs.Ven],
 
-    // Endcord.Plugins.plugins.ConcatenatedModules.iconsModule works too, without IconViewer
+    // LarpCord.Plugins.plugins.ConcatenatedModules.iconsModule works too, without IconViewer
     iconsModule,
     loadAllIcons,
 

@@ -3,29 +3,29 @@
   "hash": "3a44fe1",
   "updatedAt": 1795625865185,
   "date": "2026-11-25T16:57:45.185Z",
-  "downloadUrl": "https://endcord.com/download",
-  "bundle": "https://endcord.com/EndcordFiles.tar.gz",
+  "downloadUrl": "https://github.com/lolcaken/LarpCord/releases/latest",
+  "bundle": "https://github.com/lolcaken/LarpCord/releases/latest/download/LarpCordFiles.tar.gz",
   "installerSha256": "0002ae6fa64d3881b0c68fd91185de2e2240f29210aa4195beab3d1a9576dd66",
   "signature": "MEUCIQD8/529K6IZhD5W27eE+xWYsTL117mvWc1yiS4miJj9EAIgKEr91v2+libX80dVJIuD3prDX9mpo8WIa6NO6Vu/EoQ=",
   "assets": [
     {
       "name": "patcher.js",
-      "url": "https://raw.githubusercontent.com/Endcord/Endcord/main/dist/patcher.js",
+      "url": "https://raw.githubusercontent.com/lolcaken/LarpCord/main/dist/patcher.js",
       "sha256": "eac0ae337cd81f4f68e3b7db5d502b8ec8a036e19ded6cce50cd5b1222159382"
     },
     {
       "name": "preload.js",
-      "url": "https://raw.githubusercontent.com/Endcord/Endcord/main/dist/preload.js",
+      "url": "https://raw.githubusercontent.com/lolcaken/LarpCord/main/dist/preload.js",
       "sha256": "96c0ab48000ae6c4690787af29242e5b8846a416948035ba2ef441b22f41b5cb"
     },
     {
       "name": "renderer.js",
-      "url": "https://raw.githubusercontent.com/Endcord/Endcord/main/dist/renderer.js",
+      "url": "https://raw.githubusercontent.com/lolcaken/LarpCord/main/dist/renderer.js",
       "sha256": "c3ab49d0b3856853fb093f736c1e4bd9d82bd4a828411c881a793c13cb082957"
     },
     {
       "name": "renderer.css",
-      "url": "https://raw.githubusercontent.com/Endcord/Endcord/main/dist/renderer.css",
+      "url": "https://raw.githubusercontent.com/lolcaken/LarpCord/main/dist/renderer.css",
       "sha256": "a1c1c9a1179eea0289d5faa1c2e97f40d4d8189766d37919b9e34fbd9f2a21d0"
     }
   ]

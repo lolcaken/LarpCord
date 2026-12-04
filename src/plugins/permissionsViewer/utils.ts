@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { Guild, GuildMember, Role } from "@endcord/discord-types";
-import { PermissionOverwriteType } from "@endcord/discord-types/enums";
+import { Guild, GuildMember, Role } from "@larpcord/discord-types";
+import { PermissionOverwriteType } from "@larpcord/discord-types/enums";
 import { classNameFactory } from "@utils/css";
 import { extractAndLoadChunksLazy, findByPropsLazy } from "@webpack";
 import { GuildRoleStore } from "@webpack/common";

@@ -1,56 +1,56 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 export const enum IpcEvents {
-    INIT_FILE_WATCHERS = "EndcordInitFileWatchers",
+    INIT_FILE_WATCHERS = "LarpCordInitFileWatchers",
 
-    OPEN_QUICKCSS = "EndcordOpenQuickCss",
-    GET_QUICK_CSS = "EndcordGetQuickCss",
-    SET_QUICK_CSS = "EndcordSetQuickCss",
-    QUICK_CSS_UPDATE = "EndcordQuickCssUpdate",
+    OPEN_QUICKCSS = "LarpCordOpenQuickCss",
+    GET_QUICK_CSS = "LarpCordGetQuickCss",
+    SET_QUICK_CSS = "LarpCordSetQuickCss",
+    QUICK_CSS_UPDATE = "LarpCordQuickCssUpdate",
 
-    GET_SETTINGS = "EndcordGetSettings",
-    SET_SETTINGS = "EndcordSetSettings",
+    GET_SETTINGS = "LarpCordGetSettings",
+    SET_SETTINGS = "LarpCordSetSettings",
 
-    GET_THEMES_LIST = "EndcordGetThemesList",
-    GET_THEME_DATA = "EndcordGetThemeData",
-    GET_THEME_SYSTEM_VALUES = "EndcordGetThemeSystemValues",
-    THEME_UPDATE = "EndcordThemeUpdate",
+    GET_THEMES_LIST = "LarpCordGetThemesList",
+    GET_THEME_DATA = "LarpCordGetThemeData",
+    GET_THEME_SYSTEM_VALUES = "LarpCordGetThemeSystemValues",
+    THEME_UPDATE = "LarpCordThemeUpdate",
 
-    OPEN_EXTERNAL = "EndcordOpenExternal",
-    OPEN_THEMES_FOLDER = "EndcordOpenThemesFolder",
-    OPEN_SETTINGS_FOLDER = "EndcordOpenSettingsFolder",
+    OPEN_EXTERNAL = "LarpCordOpenExternal",
+    OPEN_THEMES_FOLDER = "LarpCordOpenThemesFolder",
+    OPEN_SETTINGS_FOLDER = "LarpCordOpenSettingsFolder",
 
-    GET_UPDATES = "EndcordGetUpdates",
-    GET_REPO = "EndcordGetRepo",
-    UPDATE = "EndcordUpdate",
-    BUILD = "EndcordBuild",
-    CONFIRM_UPDATE = "EndcordConfirmUpdate",
-    GET_UPDATE_TRUST = "EndcordGetUpdateTrust",
-    TAKE_ROLLBACK_NOTICE = "EndcordTakeRollbackNotice",
+    GET_UPDATES = "LarpCordGetUpdates",
+    GET_REPO = "LarpCordGetRepo",
+    UPDATE = "LarpCordUpdate",
+    BUILD = "LarpCordBuild",
+    CONFIRM_UPDATE = "LarpCordConfirmUpdate",
+    GET_UPDATE_TRUST = "LarpCordGetUpdateTrust",
+    TAKE_ROLLBACK_NOTICE = "LarpCordTakeRollbackNotice",
 
-    BOOT_CONFIRM = "EndcordBootConfirm",
-    BOOT_REPORT_CRASH = "EndcordBootReportCrash",
-    BOOT_REQUEST_SAFE_MODE = "EndcordBootRequestSafeMode",
+    BOOT_CONFIRM = "LarpCordBootConfirm",
+    BOOT_REPORT_CRASH = "LarpCordBootReportCrash",
+    BOOT_REQUEST_SAFE_MODE = "LarpCordBootRequestSafeMode",
 
-    GET_MEMORY_STATS = "EndcordGetMemoryStats",
-    TRIM_MEMORY = "EndcordTrimMemory",
+    GET_MEMORY_STATS = "LarpCordGetMemoryStats",
+    TRIM_MEMORY = "LarpCordTrimMemory",
 
-    OPEN_MONACO_EDITOR = "EndcordOpenMonacoEditor",
-    GET_MONACO_THEME = "EndcordGetMonacoTheme",
+    OPEN_MONACO_EDITOR = "LarpCordOpenMonacoEditor",
+    GET_MONACO_THEME = "LarpCordGetMonacoTheme",
 
-    GET_PLUGIN_IPC_METHOD_MAP = "EndcordGetPluginIpcMethodMap",
+    GET_PLUGIN_IPC_METHOD_MAP = "LarpCordGetPluginIpcMethodMap",
 
-    CSP_IS_DOMAIN_ALLOWED = "EndcordCspIsDomainAllowed",
-    CSP_REMOVE_OVERRIDE = "EndcordCspRemoveOverride",
-    CSP_REQUEST_ADD_OVERRIDE = "EndcordCspRequestAddOverride",
+    CSP_IS_DOMAIN_ALLOWED = "LarpCordCspIsDomainAllowed",
+    CSP_REMOVE_OVERRIDE = "LarpCordCspRemoveOverride",
+    CSP_REQUEST_ADD_OVERRIDE = "LarpCordCspRequestAddOverride",
 
-    GET_RENDERER_CSS = "EndcordGetRendererCss",
-    RENDERER_CSS_UPDATE = "EndcordRendererCssUpdate",
-    PRELOAD_GET_RENDERER_JS = "EndcordPreloadGetRendererJs",
+    GET_RENDERER_CSS = "LarpCordGetRendererCss",
+    RENDERER_CSS_UPDATE = "LarpCordRendererCssUpdate",
+    PRELOAD_GET_RENDERER_JS = "LarpCordPreloadGetRendererJs",
 
-    SUPPORTS_WINDOWS_MATERIAL = "EndcordSupportsWindowsMaterial",
+    SUPPORTS_WINDOWS_MATERIAL = "LarpCordSupportsWindowsMaterial",
 }

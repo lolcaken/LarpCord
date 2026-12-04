@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 nin0
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -35,7 +35,7 @@ export default function UserpluginInstallButton({ props }: any) {
             }}
                 variant={installed ? "secondary" : "primary"}
                 onClick={async () => {
-                    if (installed) return void OpenSettingsModule.openUserSettings("endcord_userplugins_panel");
+                    if (installed) return void OpenSettingsModule.openUserSettings("larpcord_userplugins_panel");
                     try {
                         const { name, native } = JSON.parse(await Native.initPluginInstall(gitLink[0], gitLink[[1, 4][idpl]], gitLink[[2, 5][idpl]], gitLink[[3, 6][idpl]]));
                         showInstallFinishedAlert(name, native);

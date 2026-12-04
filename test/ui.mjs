@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-// The logic behind Endcord's own screens that can run without Discord around it
+// The logic behind LarpCord's own screens that can run without Discord around it
 import { mkdtempSync, readFileSync, rmSync } from "fs";
 import { createRequire } from "module";
 import { tmpdir } from "os";
@@ -14,7 +14,7 @@ const ROOT = join(import.meta.dirname, "..");
 const require = createRequire(join(ROOT, "package.json"));
 const esbuild = require("esbuild");
 
-const OUT = mkdtempSync(join(tmpdir(), "endcord-ui-"));
+const OUT = mkdtempSync(join(tmpdir(), "larpcord-ui-"));
 await esbuild.build({
     stdin: {
         contents: `
@@ -73,13 +73,13 @@ check("a skipped release shows the newest one", pick("4.3.0", "4.0.33", true) ==
 check("a release newer than this client stays hidden", pick("4.2.0", "4.1.0", true) === undefined);
 
 // ---- Plugins that became on by default -----------------------------------------------------------------------
-const stored = { pluginDefaultsVersion: 0, plugins: { EndcordToolbox: { enabled: false }, ThemeLibrary: { enabled: false }, Other: { enabled: false } } };
+const stored = { pluginDefaultsVersion: 0, plugins: { LarpCordToolbox: { enabled: false }, ThemeLibrary: { enabled: false }, Other: { enabled: false } } };
 m.applyNewPluginDefaults(stored);
-check("a settings file that recorded them as off gets them turned on", stored.plugins.EndcordToolbox.enabled && stored.plugins.ThemeLibrary.enabled);
+check("a settings file that recorded them as off gets them turned on", stored.plugins.LarpCordToolbox.enabled && stored.plugins.ThemeLibrary.enabled);
 check("other plugins are left alone", !stored.plugins.Other.enabled);
-stored.plugins.EndcordToolbox.enabled = false;
+stored.plugins.LarpCordToolbox.enabled = false;
 m.applyNewPluginDefaults(stored);
-check("someone who turns one off afterwards keeps it off", !stored.plugins.EndcordToolbox.enabled);
+check("someone who turns one off afterwards keeps it off", !stored.plugins.LarpCordToolbox.enabled);
 
 // ---- Theme Studio -------------------------------------------------------------------------------------------
 const scales = {
@@ -114,7 +114,7 @@ check("corners scale from Discord's own sizes", css({ radius: 0.5 }).includes("-
 check("no blur is written unless asked for", !css({ accent: "#ff3d9a" }).includes("backdrop-filter"));
 check("glass only touches menus", css({ glass: 8 }).includes("blur(8px)"));
 check("every preset produces CSS or is Discord's own", m.PRESETS.every(({ name, design }) => name === "Discord" || m.generateThemeCss(design, scales).length > 0));
-check("an exported theme carries its name", m.toThemeFile("a{}").includes("@name Endcord Studio Theme"));
+check("an exported theme carries its name", m.toThemeFile("a{}").includes("@name LarpCord Studio Theme"));
 check("a typeface reaches Discord's font variables", css({ font: "serif" }).includes("--font-primary: Georgia"));
 check("flat takes the shadows off", css({ flat: true }).includes("--elevation-high: none"));
 check("accent scrollbars follow the accent", css({ scrollbars: "accent" }).includes("--scrollbar-thin-thumb: var(--brand-500)"));
@@ -143,7 +143,7 @@ const someRussian = Object.values(plainRu).find(text => /[а-я]{6}/.test(text))
 check("the code that runs holds none of the translations", !m.stripLocales(externalRu).includes(someRussian) && externalRu.includes(someRussian));
 check("the code that runs still ends in a newline", m.stripLocales(externalRu).endsWith("\n"));
 check("only the tables the build wrote can be read", m.findLocaleTable(externalRu, "../x", "dict") === null && m.findLocaleTable(externalRu, "ru", "x") === null && m.findLocaleTable(externalRu, "tr", "dict") === null);
-const sneakyTables = "code();\n/*endcord-locales\ntr.dict {\"a\":\"b *\\/ c\"}\n*/\n";
+const sneakyTables = "code();\n/*larpcord-locales\ntr.dict {\"a\":\"b *\\/ c\"}\n*/\n";
 check("a translation can't end the comment it sits in", JSON.parse(m.findLocaleTable(sneakyTables, "tr", "dict")).a === "b */ c" && m.stripLocales(sneakyTables) === "code();\n");
 
 // ---- Safe mode -----------------------------------------------------------------------------------------------
@@ -247,7 +247,7 @@ const pressArrow = m.createKeySequence(["ArrowUp", "ArrowUp", "ArrowDown"], () =
 check("an extra key at the start of a repeating sequence still matches", arrowMatches === 1, arrowMatches);
 
 // ---- Supporter badges ----------------------------------------------------------------------------------------
-// Only the list the bot in Endcord/badges writes counts, and only its well formed entries, with pictures from its
+// Only the list the bot in LarpCord/badges writes counts, and only its well formed entries, with pictures from its
 // own icons folder
 const SUP = "170000000000000002";
 const supporters = m.parseSupporters({
@@ -269,7 +269,7 @@ check("a picture name that isn't the bot's is refused", !supporters["17000000000
 check("ids that aren't Discord's are refused", Object.keys(supporters).length === 1, Object.keys(supporters));
 check("a broken list is an empty one", Object.keys(m.parseSupporters(null)).length === 0 && Object.keys(m.parseSupporters({ supporters: [] })).length === 0);
 
-// ---- Plugins tab after Endcord's files were replaced while Discord runs ----------------------------------------
+// ---- Plugins tab after LarpCord's files were replaced while Discord runs ----------------------------------------
 // Reading a plugin whose code is gone throws needsRestart (scripts/build/module/pluginChunkRuntime.js). Searching
 // settings and listing plugins used to let that take the whole tab down
 const STALE_STUB = `
@@ -291,7 +291,7 @@ const STALE_STUB = `
     export const getCurrentLang = () => "en";
     export class Logger { error() {} }
 `;
-const STALE_OUT = mkdtempSync(join(tmpdir(), "endcord-stale-"));
+const STALE_OUT = mkdtempSync(join(tmpdir(), "larpcord-stale-"));
 await esbuild.build({
     stdin: {
         contents: `

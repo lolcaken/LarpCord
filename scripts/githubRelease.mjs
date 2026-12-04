@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 rootpoi and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -7,7 +7,7 @@
 // @ts-check
 
 // Publishes a release's downloads (the installers, the extension, the update files' archive) as a GitHub release of
-// Endcord/Endcord, tagged v<version>. endcord.com links to github.com/Endcord/Endcord/releases/latest/download/<file>
+// lolcaken/LarpCord, tagged v<version>. github.com/lolcaken/LarpCord links to github.com/lolcaken/LarpCord/releases/latest/download/<file>
 // instead of serving them itself: a site that hands out executables gets listed as a malware source by URL filters.
 //
 //   node scripts/githubRelease.mjs <version>      uploads dist/release/ again for a release that's already pushed
@@ -21,15 +21,15 @@ import { basename, dirname, join, resolve } from "path";
 import { fileURLToPath } from "url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-export const RELEASE_REPO = "Endcord/Endcord";
+export const RELEASE_REPO = "lolcaken/LarpCord";
 export const RELEASE_DIR = join(ROOT, "dist", "release");
 /** What dist/release/ holds after a release build, in the order the release page lists them */
 export const RELEASE_FILES = [
-    "EndcordInstaller.exe",
-    "EndcordInstaller.zip",
-    "EndcordInstaller-macOS.zip",
-    "EndcordWeb.zip",
-    "EndcordFiles.tar.gz",
+    "LarpCordInstaller.exe",
+    "LarpCordInstaller.zip",
+    "LarpCordInstaller-macOS.zip",
+    "LarpCordWeb.zip",
+    "LarpCordFiles.tar.gz",
     "SHA256SUMS"
 ];
 
@@ -59,7 +59,7 @@ async function github(auth, url, init = {}) {
         headers: {
             Accept: "application/vnd.github+json",
             Authorization: `Bearer ${auth}`,
-            "User-Agent": "endcord-release",
+            "User-Agent": "larpcord-release",
             "X-GitHub-Api-Version": "2022-11-28",
             ...init.headers
         }
@@ -80,11 +80,11 @@ export function releaseNotes({ changelog, version, intro, link }) {
     return `${intro}\n\n${section || `See [CHANGELOG.md](${link}).`}`;
 }
 
-const endcordNotes = (/** @type {string} */ version) => releaseNotes({
+const larpcordNotes = (/** @type {string} */ version) => releaseNotes({
     changelog: join(ROOT, "CHANGELOG.md"),
     version,
-    intro: "Install from [endcord.com/download](https://endcord.com/download), or download a file below. Endcord updates itself after that.\n\n"
-        + "Check a download against SHA256SUMS, or against the signed version.json on [endcord.com/trust](https://endcord.com/trust).",
+    intro: "Install from [github.com/lolcaken/LarpCord/download](https://github.com/lolcaken/LarpCord/releases/latest), or download a file below. LarpCord updates itself after that.\n\n"
+        + "Check a download against SHA256SUMS, or against the signed version.json on [github.com/lolcaken/LarpCord/trust](https://github.com/lolcaken/LarpCord/releases).",
     link: `https://github.com/${RELEASE_REPO}/blob/main/CHANGELOG.md`
 });
 
@@ -135,9 +135,9 @@ export async function publishGithubRelease({ repo = RELEASE_REPO, tag, name, not
     return `https://github.com/${repo}/releases/tag/${tag}`;
 }
 
-/** Endcord's own release v<version> at the given commit of Endcord/Endcord */
-export const publishEndcordRelease = (/** @type {string} */ version, /** @type {string} */ commit) =>
-    publishGithubRelease({ tag: `v${version}`, name: `Endcord ${version}`, notes: endcordNotes(version), target: commit });
+/** LarpCord's own release v<version> at the given commit of lolcaken/LarpCord */
+export const publishLarpCordRelease = (/** @type {string} */ version, /** @type {string} */ commit) =>
+    publishGithubRelease({ tag: `v${version}`, name: `LarpCord ${version}`, notes: larpcordNotes(version), target: commit });
 
 export const DESKTOP_RELEASE_REPO = "Endcord/EndcordDesktop";
 export const DESKTOP_RELEASE_DIR = join(ROOT, "dist", "release-desktop");
@@ -170,7 +170,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
     if (version === "--desktop") {
         // Endcord Desktop's release again, from what the last uploadRelease.mjs --desktop left in dist/
         const build = JSON.parse(readFileSync(join(ROOT, "dist", "desktop-build.json"), "utf8"));
-        const desktopRepo = process.env.ENDCORD_DESKTOP_REPO ?? join(ROOT, "..", "endcord-desktop");
+        const desktopRepo = process.env.LARPCORD_DESKTOP_REPO ?? join(ROOT, "..", "larpcord-desktop");
         console.log(await publishDesktopRelease({ tag: `desktop-${build.version}-electron${build.electron}`, version: build.version, zip: build.zip, desktopRepo }));
         process.exit(0);
     }
@@ -178,7 +178,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
         console.error("Usage: node scripts/githubRelease.mjs <version> | --desktop");
         process.exit(1);
     }
-    const publicRepo = process.env.ENDCORD_PUBLIC_REPO ?? join(ROOT, "..", "endcord");
+    const publicRepo = process.env.LARPCORD_PUBLIC_REPO ?? join(ROOT, "..", "larpcord");
     const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: publicRepo, encoding: "utf8" }).trim();
-    console.log(await publishEndcordRelease(version, commit));
+    console.log(await publishLarpCordRelease(version, commit));
 }

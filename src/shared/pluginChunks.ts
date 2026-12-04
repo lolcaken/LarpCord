@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -16,7 +16,7 @@
  */
 
 // Must match CHUNKS_MARKER in scripts/build/pluginChunks.mjs
-export const CHUNKS_MARKER = "\n/*endcord-chunks ";
+export const CHUNKS_MARKER = "\n/*larpcord-chunks ";
 
 export interface ChunkIndex {
     /** Byte offset (from the start of the chunk data) and byte length of each chunk */
@@ -34,7 +34,7 @@ export const CHUNK_REQUIRED = 2;
  * The last line of a renderer.js with chunks: the byte offsets where the chunk section, its data, and the translation
  * tables (or -1) start. Lets a reader take just the parts it needs
  */
-export const LAYOUT_TRAILER = /\/\*endcord-layout (\d+) (\d+) (-?\d+)\*\/\n?$/;
+export const LAYOUT_TRAILER = /\/\*larpcord-layout (\d+) (\d+) (-?\d+)\*\/\n?$/;
 
 export interface RendererLayout {
     chunksAt: number;
@@ -56,7 +56,7 @@ export const RENDERER_FILE = IS_DISCORD_DESKTOP ? "renderer.js" : "endcordDeskto
  * don't keep replacing each other's
  */
 export const startupFileOf = (rendererPath: string) => `${rendererPath.replace(/\.js$/, "")}.startup.cache`;
-export const STARTUP_HEADER = /^\/\*endcord-startup (\d+) (\d+) (\d+) (\d+) (\S+)\*\/\n/;
+export const STARTUP_HEADER = /^\/\*larpcord-startup (\d+) (\d+) (\d+) (\d+) (\S+)\*\/\n/;
 
 /** Identifies a renderer.js by what stat gives, so checking it doesn't open the file, which is what Defender scans */
 export const startupKey = ({ size, mtimeMs, ino }: { size: number; mtimeMs: number; ino: number; }) => `${size}:${mtimeMs}:${ino}`;

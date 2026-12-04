@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 rootpoi and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-// Endcord's stand-in for Webpack's defineExports (src/webpack/defineExports.ts), fed what Discord's modules pass it.
+// LarpCord's stand-in for Webpack's defineExports (src/webpack/defineExports.ts), fed what Discord's modules pass it.
 // Discord's Canary once started passing plain values after the getters, which this used to drop: Discord then
-// stopped at its splash screen for everyone with Endcord
+// stopped at its splash screen for everyone with LarpCord
 import esbuild from "esbuild";
 import { join } from "path";
 
@@ -43,7 +43,7 @@ const both = {};
 d(both, { get: () => "g" }, { val: "v" });
 check("getters and values together", both.get === "g" && both.val === "v");
 
-// What Endcord needs of every export: findable, and able to be hidden from searches later
+// What LarpCord needs of every export: findable, and able to be hidden from searches later
 const desc = Object.getOwnPropertyDescriptor(both, "val");
 check("exports are enumerable and configurable", desc.enumerable && desc.configurable && Object.getOwnPropertyDescriptor(both, "get").configurable);
 Object.defineProperty(both, "val", { enumerable: false });

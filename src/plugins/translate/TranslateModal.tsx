@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { Divider } from "@components/Divider";
-import { EndcordModal } from "@components/EndcordModal";
 import { FormSwitch } from "@components/FormSwitch";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { t } from "@utils/i18n";
 import { Margins } from "@utils/margins";
 import { Forms, openModal, SearchableSelect, useMemo } from "@webpack/common";
@@ -65,7 +65,7 @@ function AutoTranslateToggle() {
 
 function TranslateModal({ rootProps }: { rootProps: RenderModalProps; }) {
     return (
-        <EndcordModal
+        <LarpCordModal
             {...rootProps}
             title={t("Translate")}
         >
@@ -80,7 +80,7 @@ function TranslateModal({ rootProps }: { rootProps: RenderModalProps; }) {
             <Divider className={Margins.bottom16} />
 
             <AutoTranslateToggle />
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { Activity } from "@endcord/discord-types";
-import { ActivityFlags, ActivityStatusDisplayType } from "@endcord/discord-types/enums";
+import { Activity } from "@larpcord/discord-types";
+import { ActivityFlags, ActivityStatusDisplayType } from "@larpcord/discord-types/enums";
 import { settings } from "@plugins/richPresence/settings";
 import { Logger } from "@utils/Logger";
 import { parseUrl } from "@utils/misc";
@@ -89,7 +89,7 @@ async function fetchNowPlaying(signal?: AbortSignal): Promise<NdTrack | null> {
         const token = md5Hex((nd_password ?? "") + salt);
 
         const baseUrl = parsedUrl.href.replace(/\/$/, "");
-        const queryParams = `u=${encodeURIComponent(nd_username)}&t=${token}&s=${salt}&v=1.12.0&c=endcord-rpc&f=json`;
+        const queryParams = `u=${encodeURIComponent(nd_username)}&t=${token}&s=${salt}&v=1.12.0&c=larpcord-rpc&f=json`;
 
         const res = await fetch(`${baseUrl}/rest/getNowPlaying?${queryParams}`, { signal });
         if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);

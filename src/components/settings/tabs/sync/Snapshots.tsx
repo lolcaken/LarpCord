@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -8,8 +8,8 @@ import "./Snapshots.css?screen";
 
 import { deleteSnapshot, listSnapshots, restoreSnapshot, SnapshotInfo, takeSnapshot } from "@api/SettingsSnapshots";
 import { Button } from "@components/Button";
-import { EndcordModal } from "@components/EndcordModal";
 import { HeadingSecondary } from "@components/Heading";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { Paragraph } from "@components/Paragraph";
 import { classNameFactory } from "@utils/css";
 import { t, useI18n } from "@utils/i18n";
@@ -34,7 +34,7 @@ const formatDate = (at: number) => new Date(at).toLocaleString(undefined, { date
 
 function confirmRestore(snapshot: SnapshotInfo) {
     openModal(props => (
-        <EndcordModal
+        <LarpCordModal
             {...props}
             size="sm"
             title={t("Go back to {date}?", { date: formatDate(snapshot.at) })}
@@ -83,7 +83,7 @@ export function SnapshotsSection() {
                 </Button>
             </div>
             <Paragraph className={Margins.bottom8}>
-                {t("Endcord keeps a copy of your settings once a day while Discord runs fine, and before anything that changes many plugins at once. They stay on this device.")}
+                {t("LarpCord keeps a copy of your settings once a day while Discord runs fine, and before anything that changes many plugins at once. They stay on this device.")}
             </Paragraph>
 
             {snapshots?.length

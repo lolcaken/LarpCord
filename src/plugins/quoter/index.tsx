@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { definePluginSettings } from "@api/Settings";
-import { EndcordModal } from "@components/EndcordModal";
 import { FormSwitch } from "@components/FormSwitch";
-import { Message, RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { Message, RenderModalProps } from "@larpcord/discord-types";
 import { Devs } from "@utils/constants";
 import { getCurrentChannel } from "@utils/discord";
 import { t } from "@utils/i18n";
@@ -33,7 +33,7 @@ const settings = definePluginSettings({
     watermark: {
         type: OptionType.STRING,
         description: "Custom watermark text (max 32 characters)",
-        default: "Made with Endcord"
+        default: "Made with LarpCord"
     },
     grayscale: {
         type: OptionType.BOOLEAN,
@@ -167,7 +167,7 @@ function QuoteModal({ message, ...props }: RenderModalProps & { message: Message
     };
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...props}
             size="md"
             title={t("Catch Them In 4K.")}
@@ -209,6 +209,6 @@ function QuoteModal({ message, ...props }: RenderModalProps & { message: Message
                     />
                 </div>
             )}
-        </EndcordModal>
+        </LarpCordModal>
     );
 }

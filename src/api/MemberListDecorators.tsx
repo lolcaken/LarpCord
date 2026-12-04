@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordOnly } from "@api/EndcordVisibility";
+import { LarpCordOnly } from "@api/LarpCordVisibility";
 import ErrorBoundary from "@components/ErrorBoundary";
-import { Channel, User } from "@endcord/discord-types";
+import { Channel, User } from "@larpcord/discord-types";
 import { JSX } from "react";
 
 export interface DecoratorProps {
@@ -49,10 +49,10 @@ export function __getDecorators(props: DecoratorProps, type: "guild" | "dm"): JS
     );
 
     return (
-        <EndcordOnly>
+        <LarpCordOnly>
             <div className="vc-member-list-decorators-wrapper">
                 {decorators}
             </div>
-        </EndcordOnly>
+        </LarpCordOnly>
     );
 }

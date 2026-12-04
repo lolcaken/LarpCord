@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -12,27 +12,27 @@ import { OptionType } from "@utils/types";
 import { useEffect, UserStore, useState } from "@webpack/common";
 
 const settings = definePluginSettings({
-    showEndcordDonor: {
+    showLarpCordDonor: {
         type: OptionType.BOOLEAN,
-        description: "Enable to show Endcord Donor badges in chat.",
+        description: "Enable to show LarpCord Donor badges in chat.",
         hidden: true,
         default: true
     },
-    EndcordDonorPosition: {
+    LarpCordDonorPosition: {
         type: OptionType.NUMBER,
-        description: "The position of the Endcord Donor badges.",
+        description: "The position of the LarpCord Donor badges.",
         hidden: true,
         default: 0
     },
-    showEndcordContributor: {
+    showLarpCordContributor: {
         type: OptionType.BOOLEAN,
-        description: "Enable to show Endcord Contributor badges in chat.",
+        description: "Enable to show LarpCord Contributor badges in chat.",
         hidden: true,
         default: true
     },
-    EndcordContributorPosition: {
+    LarpCordContributorPosition: {
         type: OptionType.NUMBER,
-        description: "The position of the Endcord Contributor badge.",
+        description: "The position of the LarpCord Contributor badge.",
         hidden: true,
         default: 1
     },
@@ -71,8 +71,8 @@ export default settings;
 
 const BadgeSettings = () => {
     const [images, setImages] = useState([
-        { src: "https://cdn.discordapp.com/emojis/1026533070955872337.png", shown: settings.store.showEndcordDonor, title: "Endcord donor badges", key: "EndcordDonor", position: settings.store.EndcordDonorPosition },
-        { src: DEVELOPER_ICON, shown: settings.store.showEndcordContributor, title: "Endcord developer and contributor badges", key: "EndcordContributor", position: settings.store.EndcordContributorPosition },
+        { src: "https://cdn.discordapp.com/emojis/1026533070955872337.png", shown: settings.store.showLarpCordDonor, title: "LarpCord donor badges", key: "LarpCordDonor", position: settings.store.LarpCordDonorPosition },
+        { src: DEVELOPER_ICON, shown: settings.store.showLarpCordContributor, title: "LarpCord developer and contributor badges", key: "LarpCordContributor", position: settings.store.LarpCordContributorPosition },
         { src: "https://cdn.discordapp.com/badge-icons/bf01d1073931f921909045f3a39fd264.png", shown: settings.store.showDiscordProfile, title: "Discord profile badges (HypeSquad, Discord Staff, Early Supporter, etc.)", key: "DiscordProfile", position: settings.store.DiscordProfilePosition },
         { src: "https://cdn.discordapp.com/badge-icons/2ba85e8026a8614b640c2837bcdfe21b.png", shown: settings.store.showDiscordNitro, title: "Nitro badge", key: "DiscordNitro", position: settings.store.DiscordNitroPosition }
     ]);
@@ -80,13 +80,13 @@ const BadgeSettings = () => {
     useEffect(() => {
         images.forEach(image => {
             switch (image.key) {
-                case "EndcordDonor":
-                    settings.store.EndcordDonorPosition = image.position;
-                    settings.store.showEndcordDonor = image.shown;
+                case "LarpCordDonor":
+                    settings.store.LarpCordDonorPosition = image.position;
+                    settings.store.showLarpCordDonor = image.shown;
                     break;
-                case "EndcordContributor":
-                    settings.store.EndcordContributorPosition = image.position;
-                    settings.store.showEndcordContributor = image.shown;
+                case "LarpCordContributor":
+                    settings.store.LarpCordContributorPosition = image.position;
+                    settings.store.showLarpCordContributor = image.shown;
                     break;
                 case "DiscordProfile":
                     settings.store.DiscordProfilePosition = image.position;

@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import * as DataStore from "@api/DataStore";
-import { Guild } from "@endcord/discord-types";
+import { Guild } from "@larpcord/discord-types";
 import { proxyLazyWebpack } from "@webpack";
 import { Flux, FluxDispatcher, GuildStore, SortedGuildStore } from "@webpack/common";
 

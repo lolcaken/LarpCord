@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -18,11 +18,11 @@ export default definePlugin({
             replacement: [
                 {
                     match: /(?<=!1[;}])\i=null;(?=.{0,120}getPremiumSubscription\(\))/g,
-                    replace: "if(Endcord.Api.Notices.currentNotice)return false;$&"
+                    replace: "if(LarpCord.Api.Notices.currentNotice)return false;$&"
                 },
                 {
                     match: /(?<=,NOTICE_DISMISS:function\(\i\){)return null!=(\i)/,
-                    replace: (m, notice) => `if(${notice}?.id=="EndcordNotice")return(${notice}=null,Endcord.Api.Notices.nextNotice(),true);${m}`
+                    replace: (m, notice) => `if(${notice}?.id=="LarpCordNotice")return(${notice}=null,LarpCord.Api.Notices.nextNotice(),true);${m}`
                 }
             ]
         }

@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -8,8 +8,8 @@ import "./styles.css?screen";
 
 import { isPluginEnabled } from "@api/PluginManager";
 import { PlainSettings } from "@api/Settings";
-import { EndcordModal } from "@components/EndcordModal";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { IS_MAC, IS_WINDOWS } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { t, useI18n } from "@utils/i18n";
@@ -43,16 +43,16 @@ const pluginSetting = (plugin: string, key: string) => PlainSettings.plugins[plu
 
 /** Shortcuts of the enabled plugins, read from settings so no plugin code gets loaded */
 function collectShortcuts(): ShortcutGroup[] {
-    const endcord: Shortcut[] = [
+    const larpcord: Shortcut[] = [
         { keys: [MOD, "Shift", "/"], label: t("Show this list") }
     ];
 
     if (isPluginEnabled("CommandPalette")) {
         const hotkey = pluginSetting("CommandPalette", "hotkey");
-        endcord.push({ keys: Array.isArray(hotkey) && hotkey.length ? parseKeys(hotkey) : [MOD, "Shift", "P"], label: t("Open the command palette") });
+        larpcord.push({ keys: Array.isArray(hotkey) && hotkey.length ? parseKeys(hotkey) : [MOD, "Shift", "P"], label: t("Open the command palette") });
     }
-    if (isPluginEnabled("HideEndcord")) endcord.push({ keys: ["F8"], label: t("Hide or show Endcord's settings") });
-    if (IS_WINDOWS && !IS_WEB && PlainSettings.winCtrlQ) endcord.push({ keys: ["Ctrl", "Q"], label: t("Close Discord") });
+    if (isPluginEnabled("HideLarpCord")) larpcord.push({ keys: ["F8"], label: t("Hide or show LarpCord's settings") });
+    if (IS_WINDOWS && !IS_WEB && PlainSettings.winCtrlQ) larpcord.push({ keys: ["Ctrl", "Q"], label: t("Close Discord") });
 
     const messages: Shortcut[] = [];
     if (isPluginEnabled("QuickReply")) {
@@ -87,7 +87,7 @@ function collectShortcuts(): ShortcutGroup[] {
     }
 
     return [
-        { title: "Endcord", shortcuts: endcord },
+        { title: "LarpCord", shortcuts: larpcord },
         { title: t("Messages"), shortcuts: messages },
         { title: t("Getting around"), shortcuts: navigation }
     ].filter(group => group.shortcuts.length);
@@ -98,12 +98,12 @@ function ShortcutsModal({ onClose, transitionState }: RenderModalProps) {
     const groups = collectShortcuts();
 
     return (
-        <EndcordModal
+        <LarpCordModal
             transitionState={transitionState}
             onClose={onClose}
             size="md"
             title={t("Keyboard shortcuts")}
-            subtitle={t("Endcord's and those of the plugins you have on. Discord's own are under {keys}.", { keys: `${MOD}+/` })}
+            subtitle={t("LarpCord's and those of the plugins you have on. Discord's own are under {keys}.", { keys: `${MOD}+/` })}
             actions={[{ text: t("Close"), variant: "primary", onClick: onClose }]}
         >
             {groups.map(({ title, shortcuts }) => (
@@ -121,7 +121,7 @@ function ShortcutsModal({ onClose, transitionState }: RenderModalProps) {
                     </ul>
                 </section>
             ))}
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

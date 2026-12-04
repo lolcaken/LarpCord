@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import type { Channel } from "@endcord/discord-types";
-import { ChannelType } from "@endcord/discord-types/enums";
+import type { Channel } from "@larpcord/discord-types";
+import { ChannelType } from "@larpcord/discord-types/enums";
 import { Logger } from "@utils/Logger";
 import { ChannelStore, GuildChannelStore, GuildStore, PermissionsBits, PermissionStore, RestAPI, showToast, Toasts } from "@webpack/common";
 

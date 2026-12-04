@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -12,9 +12,9 @@ import { dirname, join } from "path";
 
 const HERE = dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, "$1"));
 const DIR = process.argv[2] ?? join(HERE, "results");
-const ORDER = ["endcord", "desktop", "vencord", "equicord", "vanilla"];
-const NAMES = { endcord: "Endcord", desktop: "Endcord Desktop", vencord: "Vencord", equicord: "Equicord", vanilla: "Vanilla Discord" };
-const COLORS = { endcord: "#3d74e0", desktop: "#3d74e0", vencord: "#8d9bb5", equicord: "#b3bfd4", vanilla: "#5a6985" };
+const ORDER = ["larpcord", "desktop", "vencord", "equicord", "vanilla"];
+const NAMES = { larpcord: "LarpCord", desktop: "Endcord Desktop", vencord: "Vencord", equicord: "Equicord", vanilla: "Vanilla Discord" };
+const COLORS = { larpcord: "#3d74e0", desktop: "#3d74e0", vencord: "#8d9bb5", equicord: "#b3bfd4", vanilla: "#5a6985" };
 
 const runs = {};
 for (const f of readdirSync(DIR).filter(f => /^[a-z]+_\d+\.json$/.test(f))) {
@@ -80,7 +80,7 @@ function chart(m) {
     mods.forEach((mod, i) => {
         const y = top + i * rowH;
         const v = values[i];
-        s += `<text x="${left - 12}" y="${y + 17}" font-size="13" fill="${mod === "endcord" ? "#f3f6fb" : "#b3bfd4"}" text-anchor="end"${mod === "endcord" ? ' font-weight="600"' : ""}>${NAMES[mod]}</text>`;
+        s += `<text x="${left - 12}" y="${y + 17}" font-size="13" fill="${mod === "larpcord" ? "#f3f6fb" : "#b3bfd4"}" text-anchor="end"${mod === "larpcord" ? ' font-weight="600"' : ""}>${NAMES[mod]}</text>`;
         s += `<rect x="${left}" y="${y + 4}" width="${Math.max(2, bar(v))}" height="18" rx="4" fill="${COLORS[mod]}"/>`;
         s += `<text x="${left + bar(v) + 8}" y="${y + 17}" font-size="13" fill="#f3f6fb">${fmt(v, m.digits)}</text>`;
     });

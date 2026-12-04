@@ -1,14 +1,14 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordModal } from "@components/EndcordModal";
 import { Flex } from "@components/Flex";
 import { Heading } from "@components/Heading";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { Paragraph } from "@components/Paragraph";
-import { RenderModalProps } from "@endcord/discord-types";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { settings } from "@plugins/gifCollections/settings";
 import { Collection, Gif } from "@plugins/gifCollections/types";
 import { cache_collections, createCollection, getItemCollectionNameFromId, moveGifToCollection, renameCollection } from "@plugins/gifCollections/utils/collectionManager";
@@ -52,7 +52,7 @@ export function openRenameCollectionModal(name: string) {
 
 function InfoModal({ props, title, rows }: { props: RenderModalProps; title: string; rows: { label: string; value: string; }[]; }) {
     return (
-        <EndcordModal
+        <LarpCordModal
             {...props}
             size="sm"
             title={title}
@@ -68,13 +68,13 @@ function InfoModal({ props, title, rows }: { props: RenderModalProps; title: str
                     </Flex>
                 ))}
             </section>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 
 function MoveToCollectionModal({ props, gifId }: { props: RenderModalProps; gifId: string; }) {
     return (
-        <EndcordModal
+        <LarpCordModal
             {...props}
             size="sm"
             title={t("Move To Collection")}
@@ -103,7 +103,7 @@ function MoveToCollectionModal({ props, gifId }: { props: RenderModalProps; gifI
                         </Button>
                     ))}
             </div>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 
@@ -117,7 +117,7 @@ function CreateCollectionModal({ props, gif }: { props: RenderModalProps; gif: G
     }, [name, gif, props]);
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...props}
             size="sm"
             title={t("Create Collection")}
@@ -129,7 +129,7 @@ function CreateCollectionModal({ props, gif }: { props: RenderModalProps; gif: G
                 <Heading className={cl("rename-text")}>{t("Collection Name")}</Heading>
                 <TextInput onChange={setName} />
             </form>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 
@@ -147,7 +147,7 @@ function RenameCollectionModal({ props, name }: { props: RenderModalProps; name:
     }, [newName, name, tooLong, props]);
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...props}
             size="sm"
             title={t("Rename Collection")}
@@ -160,6 +160,6 @@ function RenameCollectionModal({ props, name }: { props: RenderModalProps; name:
                 <TextInput value={newName} className={classes(cl("rename-input"), tooLong ? cl("input-warning") : "")} onChange={setNewName} />
                 {tooLong && <Paragraph className={cl("warning-text")}>{t("Name can't be longer than 24 characters")}</Paragraph>}
             </form>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }

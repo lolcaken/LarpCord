@@ -1,21 +1,21 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import SettingsPlugin from "@plugins/_core/settings";
 import { detectClient } from "@plugins/_core/supportHelper";
-import { gitHashShort } from "@shared/endcordUserAgent";
+import { gitHashShort } from "@shared/larpcordUserAgent";
 import { React } from "@webpack/common";
 import { JSX } from "react";
 
-import { ChromiumIcon, ClientIcon, DevBannerIcon, DiscordIcon, ElectronIcon, EndcordIcon, names, settings } from ".";
+import { ChromiumIcon, ClientIcon, DevBannerIcon, DiscordIcon, ElectronIcon, LarpCordIcon, names, settings } from ".";
 
 function getPlatformLabel() {
     if (IS_DEV) return "Dev";
     if (IS_WEB) return "Web";
-    if (IS_ENDCORD_DESKTOP) return "Endcord Desktop";
+    if (IS_LARPCORD_DESKTOP) return "Endcord Desktop";
     if (IS_STANDALONE) return "Standalone";
     return "Desktop";
 }
@@ -25,7 +25,7 @@ export function makeDevBanner(state?: string): string | JSX.Element {
         return renderDevBanner(state);
     } catch (error) {
         console.error("[DiscordDevBanner] Failed to render banner", error);
-        return "Endcord";
+        return "LarpCord";
     }
 }
 
@@ -34,8 +34,8 @@ function renderDevBanner(state?: string): string | JSX.Element {
     const releaseChannel = String(env.RELEASE_CHANNEL || "stable");
     const buildChannel = names[releaseChannel] || releaseChannel.charAt(0).toUpperCase() + releaseChannel.slice(1);
     const { chromiumVersion, electronVersion } = SettingsPlugin;
-    const format = settings.store.format ?? "{devbannerIcon} {buildChannel} {buildNumber} ({buildHash}) | {endcordIcon} {endcordName} {endcordVersion} ({endcordHash})";
-    const baseFormat = (state ?? format).replace(/\bEquicord\b/g, "Endcord");
+    const format = settings.store.format ?? "{devbannerIcon} {buildChannel} {buildNumber} ({buildHash}) | {larpcordIcon} {larpcordName} {larpcordVersion} ({larpcordHash})";
+    const baseFormat = (state ?? format).replace(/\bEquicord\b/g, "LarpCord");
 
     const clientInfo = detectClient();
 
@@ -43,10 +43,10 @@ function renderDevBanner(state?: string): string | JSX.Element {
         .replace(/{buildChannel}/g, buildChannel)
         .replace(/{buildNumber}/g, String(env.BUILD_NUMBER ?? ""))
         .replace(/{buildHash}/g, String(env.VERSION_HASH ?? "").slice(0, 9))
-        .replace(/{endcordName}|{equicordName}/g, "Endcord")
-        .replace(/{endcordVersion}|{equicordVersion}/g, VERSION)
-        .replace(/{endcordHash}|{equicordHash}/g, gitHashShort)
-        .replace(/{endcordPlatform}|{equicordPlatform}/g, getPlatformLabel())
+        .replace(/{larpcordName}|{equicordName}/g, "LarpCord")
+        .replace(/{larpcordVersion}|{equicordVersion}/g, VERSION)
+        .replace(/{larpcordHash}|{equicordHash}/g, gitHashShort)
+        .replace(/{larpcordPlatform}|{equicordPlatform}/g, getPlatformLabel())
         .replace(/{electronVersion}/g, electronVersion ?? "")
         .replace(/{chromiumVersion}/g, chromiumVersion ?? "")
         .replace(/{clientName}/g, clientInfo.name)
@@ -64,9 +64,9 @@ function renderDevBanner(state?: string): string | JSX.Element {
         switch (part) {
             case "{discordIcon}":
                 return <span key={`icon-discord-${i}`} className="vc-discord-dev-banner-icons"><DiscordIcon /></span>;
-            case "{endcordIcon}":
+            case "{larpcordIcon}":
             case "{equicordIcon}":
-                return <span key={`icon-endcord-${i}`} className="vc-discord-dev-banner-icons"><EndcordIcon /></span>;
+                return <span key={`icon-larpcord-${i}`} className="vc-discord-dev-banner-icons"><LarpCordIcon /></span>;
             case "{electronIcon}":
                 return <span key={`icon-electron-${i}`} className="vc-discord-dev-banner-icons"><ElectronIcon /></span>;
             case "{chromiumIcon}":

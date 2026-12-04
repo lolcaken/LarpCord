@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -64,9 +64,9 @@ export interface Settings {
     disableMinSize: boolean;
     disableBackgroundMemoryTrim: boolean;
     uiSounds: boolean;
-    /** Endcord's screens with the installer's pixel corners, icons and lettering instead of smooth ones */
+    /** LarpCord's screens with the installer's pixel corners, icons and lettering instead of smooth ones */
     pixelStyle: boolean;
-    /** Leaves the Endcord Contributor badge off profiles, on this PC */
+    /** Leaves the LarpCord Contributor badge off profiles, on this PC */
     hideContributorBadge: boolean;
     /** How dates on badges are written, such as "Subscriber since" on Nitro */
     badgeDateFormat: BadgeDateFormat;
@@ -75,6 +75,8 @@ export interface Settings {
     pluginDefaultsVersion: number;
     /** GPU rasterization and out-of-process canvas: smoother on some GPUs, but more memory in the GPU process */
     gpuRasterization: boolean;
+    /** Lighter memory, cache and UI settings for weak laptops; "auto" follows the hardware (see @shared/lowEndMode) */
+    lowEndMode: "auto" | "on" | "off";
     winNativeTitleBar: boolean;
     /** Named sets of plugins to switch between, see @api/PluginProfiles */
     pluginProfiles: PluginProfile[];
@@ -130,6 +132,7 @@ const DefaultSettings: Settings = {
     pandaVisits: true,
     pluginDefaultsVersion: 0,
     gpuRasterization: false,
+    lowEndMode: "auto",
     winNativeTitleBar: false,
     pluginProfiles: [],
     welcomePending: false,
@@ -149,15 +152,15 @@ const DefaultSettings: Settings = {
 
     cloud: {
         authenticated: false,
-        url: "https://endcord.com/",
+        url: "https://github.com/lolcaken/LarpCord/",
         settingsSync: false,
         settingsSyncVersion: 0
     }
 };
 
-const settings = !IS_REPORTER ? EndcordNative.settings.get() : {} as Settings;
+const settings = !IS_REPORTER ? LarpCordNative.settings.get() : {} as Settings;
 
-// Endcord always writes a plugins list. Without one this is a fresh install (or one the installer only set the
+// LarpCord always writes a plugins list. Without one this is a fresh install (or one the installer only set the
 // language on), so the welcome screen can show
 if (!IS_REPORTER && !Object.keys(settings.plugins ?? {}).length) settings.welcomePending = true;
 
@@ -206,7 +209,7 @@ export const SettingsStore = new SettingsStoreClass(settings, {
 if (!IS_REPORTER) {
     SettingsStore.addGlobalChangeListener((_, path) => {
         SettingsStore.plain.cloud.settingsSyncVersion = Date.now();
-        EndcordNative.settings.set(SettingsStore.plain, path);
+        LarpCordNative.settings.set(SettingsStore.plain, path);
     });
 }
 

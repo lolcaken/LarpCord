@@ -1,5 +1,5 @@
 /*
- * Endcord, a modification for Discord's desktop app
+ * LarpCord, a modification for Discord's desktop app
  * Copyright (c) 2023 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -135,6 +135,6 @@ export function getNative(): PluginNative<typeof import("../native")> {
 
     }
 
-    return EndcordNative.pluginHelpers.MessageLoggerEnhanced as PluginNative<typeof import("../native")>;
+    return LarpCordNative.pluginHelpers.MessageLoggerEnhanced as PluginNative<typeof import("../native")>;
 
 }

@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import "./style.css";
 
-import { EndcordModal } from "@components/EndcordModal";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { t } from "@utils/i18n";
 import { closeAllModals, openModal, React, TextInput, useEffect, useState } from "@webpack/common";
 
@@ -37,7 +37,7 @@ export function SimpleTextInput({ modalProps, onSelect, placeholder, info }: Sim
     }, []);
 
     return (
-        <EndcordModal {...modalProps} size="sm" title={t("Text Input")}>
+        <LarpCordModal {...modalProps} size="sm" title={t("Text Input")}>
             <div className="vc-command-palette-simple-text" onKeyDown={handleKeyDown}>
                 <TextInput
                     value={inputValue}
@@ -47,7 +47,7 @@ export function SimpleTextInput({ modalProps, onSelect, placeholder, info }: Sim
                 />
                 {info && <div className="vc-command-palette-textinfo">{info}</div>}
             </div>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

@@ -1,0 +1,353 @@
+/* Shared by LarpCord's screens: the installer's colors and one set of motion curves */
+:root {
+    --ec-night: #10182a;
+    --ec-panel: #162137;
+    --ec-panel-hi: #1d2b46;
+    --ec-line: #253452;
+    --ec-line-strong: #33456a;
+    --ec-ice: #9ccbff;
+    --ec-cobalt: #3d74e0;
+    --ec-cobalt-hi: #5288f0;
+    --ec-paper: #f3f6fb;
+    --ec-mist: #b3bfd4;
+    --ec-bamboo: #74d49a;
+    --ec-honey: #f2c14e;
+    --ec-ember: #f0776b;
+    --ec-coral: #ff9a8f;
+    --ec-night-gradient: linear-gradient(135deg, var(--ec-panel-hi) 0%, var(--ec-panel) 45%, var(--ec-night) 100%);
+    --ec-dots: radial-gradient(rgb(156 203 255 / 11%) 1px, transparent 1.4px);
+    --ec-font-display: "Barlow", "Bahnschrift", "Segoe UI", system-ui, sans-serif;
+
+    /* Rounded corners; pixel style swaps them for the installer's stepped ones */
+    --ec-pc: none;
+    --ec-pc4: none;
+    --ec-radius: 8px;
+    --ec-radius-lg: 12px;
+    --ec-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* Overshoot easing for small interactive things: knobs, icons, presses */
+    --ec-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ec-motion-fast: 140ms;
+    --ec-motion-base: 260ms;
+    --ec-motion-slow: 420ms;
+}
+
+:root[data-ec-pixel] {
+    /* Stepped corners, two steps each, like the installer's buttons. --ec-pc4 has bigger steps, for large frames */
+    --ec-pc: polygon(0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px));
+    --ec-pc4: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px));
+    --ec-radius: 0px;
+    --ec-radius-lg: 0px;
+}
+
+.reduce-motion {
+    --ec-motion-fast: 0ms;
+    --ec-motion-base: 0ms;
+    --ec-motion-slow: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --ec-motion-fast: 0ms;
+        --ec-motion-base: 0ms;
+        --ec-motion-slow: 0ms;
+    }
+}
+
+.ec-mark-tile {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--ec-radius);
+    background: var(--ec-panel-hi);
+    clip-path: var(--ec-pc);
+}
+
+.ec-theme ::selection {
+    background: rgb(156 203 255 / 30%);
+    color: var(--white);
+}
+
+.ec-theme li::marker {
+    color: var(--ec-ice);
+}
+
+/* Cards and tiles: the border is a background behind a 1px-inset fill, so it follows pixel corners too */
+.ec-theme :is(.vc-addon-card, .vc-card-normal, .vc-settings-quickActions-pill, .ec-security-root, .ec-diagnostics-tile, .ec-studio-preset, .vc-plugins-stat, .ec-home-logo, .ec-home-action) {
+    position: relative;
+    isolation: isolate;
+    border: 0;
+    border-radius: var(--ec-radius);
+    background: var(--ec-edge, var(--ec-line));
+    clip-path: var(--ec-pc);
+}
+
+.ec-theme :is(.vc-addon-card, .vc-card-normal, .vc-settings-quickActions-pill, .ec-security-root, .ec-diagnostics-tile, .ec-studio-preset, .vc-plugins-stat, .ec-home-logo, .ec-home-action)::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    border-radius: max(0px, var(--ec-radius) - 1px);
+    background: var(--ec-fill, var(--ec-panel));
+    clip-path: var(--ec-pc);
+    transition: background-color var(--ec-motion-fast) ease;
+}
+
+.ec-theme :is(.vc-addon-card, .vc-settings-quickActions-pill, .ec-studio-preset, .vc-plugins-stat, .ec-home-logo, .ec-home-action):hover {
+    --ec-edge: var(--ec-line-strong);
+    --ec-fill: var(--ec-panel-hi);
+}
+
+.ec-theme :is(.vc-settings-quickActions-pill, .ec-studio-preset, .vc-plugins-stat, .ec-home-action):focus-visible {
+    --ec-edge: var(--ec-ice);
+
+    outline: none;
+}
+
+/* Buttons and switches keep Discord's shapes unless pixel style is on */
+[data-ec-pixel] .ec-theme :is(.vc-btn-base, [data-mana-component="button"], .vc-switch-container, .ec-whats-new-icon) {
+    border-radius: 0;
+    clip-path: var(--ec-pc);
+}
+
+.ec-theme :is(.vc-btn-base, [data-mana-component="button"]):focus-visible,
+.ec-theme .vc-switch-focusVisible {
+    box-shadow: none;
+    outline: 2px solid var(--ec-ice);
+    outline-offset: -2px;
+}
+
+[data-ec-pixel] .ec-theme .vc-switch-slider rect {
+    rx: 0;
+}
+
+/* Discord's class names carry build hashes, so these only match the stable prefix */
+[data-ec-pixel] .ec-theme[role="dialog"] > [class*="outerContainer_"] > [class*="container_"] {
+    border-radius: 0;
+    clip-path: var(--ec-pc4);
+}
+
+/* Progress bar, split into blocks in pixel style like the installer's */
+.ec-pixel-meter {
+    display: block;
+    overflow: hidden;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--ec-line);
+}
+
+.ec-pixel-meter > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--ec-meter, var(--ec-ice));
+    animation: ec-meter-fill var(--ec-motion-slow) var(--ec-ease-out);
+}
+
+[data-ec-pixel] .ec-pixel-meter {
+    height: 8px;
+    border-radius: 0;
+    background: repeating-linear-gradient(90deg, var(--ec-line) 0 6px, transparent 6px 8px);
+}
+
+[data-ec-pixel] .ec-pixel-meter > span {
+    min-width: 6px;
+    background: repeating-linear-gradient(90deg, var(--ec-meter, var(--ec-ice)) 0 6px, transparent 6px 8px);
+    animation-timing-function: steps(12);
+}
+
+/* Icons ship in both styles; only the active one is shown */
+:root:not([data-ec-pixel]) .ec-icon-pixel,
+[data-ec-pixel] .ec-icon-smooth {
+    display: none;
+}
+
+.ec-wordmark {
+    color: var(--ec-paper);
+    font-family: var(--ec-font-display);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.15;
+}
+
+/*
+ * LarpCord's entries in Discord's settings sidebar share one hover highlight that slides between them (positioned
+ * by settings.tsx), in LarpCord blue, and their icons get a spring. Discord's own entries keep Discord's hover
+ */
+.ec-glide {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: -1;
+    border-radius: var(--radius-sm, 8px);
+    background: color-mix(in srgb, var(--ec-cobalt) 18%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        transform var(--ec-motion-base) var(--ec-ease-out),
+        height var(--ec-motion-base) var(--ec-ease-out),
+        opacity var(--ec-motion-base) ease,
+        background-color var(--ec-motion-fast) ease;
+}
+
+[data-ec-pixel] .ec-glide {
+    border-radius: 0;
+    clip-path: var(--ec-pc);
+}
+
+.ec-side-lit {
+    opacity: 1;
+}
+
+[data-ec-side] > [role="link"]:not([aria-current="page"]):hover {
+    background-color: transparent;
+}
+
+.ec-side-icon {
+    display: contents;
+}
+
+.ec-side-icon > * {
+    transition: transform var(--ec-motion-slow) var(--ec-ease-spring);
+}
+
+[data-ec-side] > [role="link"]:hover .ec-side-icon > * {
+    transform: scale(1.12) rotate(-6deg);
+}
+
+[data-ec-side] > [role="link"]:active .ec-side-icon > * {
+    transform: scale(0.86);
+    transition-duration: var(--ec-motion-fast);
+}
+
+/*
+ * Modals (LarpCord's own, and plugins' through LarpCordModal) animate like the settings pages: staggered entrance and
+ * a press effect on buttons. Uses `scale` rather than `transform` so Discord's own button transforms aren't
+ * overridden. Delays are multiples of the motion duration, so reduced motion means no delay
+ */
+:where(.ec-modal-marker ~ *) {
+    animation: ec-modal-piece calc(var(--ec-motion-base) * 1.3) var(--ec-ease-out) backwards;
+}
+
+:where(.ec-modal-marker ~ :nth-child(3)) { animation-delay: calc(var(--ec-motion-base) * 0.08); }
+:where(.ec-modal-marker ~ :nth-child(4)) { animation-delay: calc(var(--ec-motion-base) * 0.16); }
+:where(.ec-modal-marker ~ :nth-child(5)) { animation-delay: calc(var(--ec-motion-base) * 0.24); }
+:where(.ec-modal-marker ~ :nth-child(6)) { animation-delay: calc(var(--ec-motion-base) * 0.32); }
+:where(.ec-modal-marker ~ :nth-child(n + 7)) { animation-delay: calc(var(--ec-motion-base) * 0.4); }
+
+@keyframes ec-modal-piece {
+    from {
+        opacity: 0;
+        translate: 0 8px;
+    }
+}
+
+/* Keep Discord's own color transitions in the list */
+.ec-theme[role="dialog"] :is([data-mana-component="button"], .vc-btn-base) {
+    transition:
+        background-color 0.17s ease,
+        color 0.17s ease,
+        border-color 0.17s ease,
+        box-shadow 0.17s ease,
+        scale var(--ec-motion-slow) var(--ec-ease-spring);
+}
+
+.ec-theme[role="dialog"] :is([data-mana-component="button"], .vc-btn-base):active:not(:disabled) {
+    scale: 0.95;
+    transition-duration: var(--ec-motion-fast);
+}
+
+/*
+ * Unstyled form fields inside LarpCord modals get LarpCord's field style instead of the browser defaults. :where()
+ * keeps specificity at zero, so any style a plugin gives its own fields still wins
+ */
+:where(.ec-theme[role="dialog"]) :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"]), select, textarea):not([class]) {
+    box-sizing: border-box;
+    min-height: 34px;
+    padding: 7px 10px;
+    border: 1px solid var(--ec-line);
+    border-radius: var(--ec-radius);
+    background: var(--ec-night);
+    color: var(--ec-paper);
+    font: inherit;
+    font-size: 14px;
+    color-scheme: dark;
+    outline: none;
+    transition: border-color var(--ec-motion-fast) ease, background-color var(--ec-motion-fast) ease;
+}
+
+:where(.ec-theme[role="dialog"]) :where(input, select, textarea):not([class]):hover {
+    border-color: var(--ec-line-strong);
+}
+
+:where(.ec-theme[role="dialog"]) :where(input, select, textarea):not([class]):focus {
+    border-color: var(--ec-ice);
+}
+
+:where(.ec-theme[role="dialog"]) :where(input, textarea):not([class])::placeholder {
+    color: var(--ec-mist);
+    opacity: 0.7;
+}
+
+:where(.ec-theme[role="dialog"]) :where(button):not([class], [style]) {
+    min-height: 32px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--ec-radius);
+    background: var(--ec-panel-hi);
+    color: var(--ec-paper);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--ec-motion-fast) ease, scale var(--ec-motion-slow) var(--ec-ease-spring);
+}
+
+:where(.ec-theme[role="dialog"]) :where(button):not([class], [style]):hover {
+    background: var(--ec-line-strong);
+}
+
+:where(.ec-theme[role="dialog"]) :where(button):not([class], [style]):active {
+    scale: 0.95;
+    transition-duration: var(--ec-motion-fast);
+}
+
+:where(.ec-theme[role="dialog"]) input[type="file"]:not([class])::file-selector-button {
+    margin-right: 10px;
+    padding: 7px 14px;
+    border: 0;
+    border-radius: var(--ec-radius);
+    background: var(--ec-cobalt);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ec-theme :where(input[type="checkbox"], input[type="radio"], input[type="range"], progress) {
+    accent-color: var(--ec-cobalt);
+}
+
+@keyframes ec-meter-fill {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+}
+
+@keyframes ec-rise {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+}
+
+@keyframes ec-sink {
+    to {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+}

@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 nin0
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -54,7 +54,7 @@ export type SongLinkResult = {
     };
 };
 
-export const Native = EndcordNative.pluginHelpers.SongLink as PluginNative<typeof import("./native")>;
+export const Native = LarpCordNative.pluginHelpers.SongLink as PluginNative<typeof import("./native")>;
 
 function formatMessage(data: SongLinkResult): string | null {
     const lines: string[] = [];

@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -12,7 +12,7 @@ import { Heading } from "@components/Heading";
 import { Paragraph } from "@components/Paragraph";
 import { TooltipContainer as TooltipContainerComponent } from "@components/TooltipContainer";
 import { TooltipFallback } from "@components/TooltipFallback";
-import * as t from "@endcord/discord-types";
+import * as t from "@larpcord/discord-types";
 import { LazyComponent } from "@utils/lazyReact";
 import { filters, find, findCssClassesLazy, mapMangledCssClasses, mapMangledModuleLazy, proxyLazyWebpack, waitFor } from "@webpack";
 
@@ -20,9 +20,9 @@ import { waitForComponent } from "./internal";
 
 export const Forms = {
     // TODO: Stop using this and use Heading/Paragraph directly
-    /** @deprecated use Heading from Endcord */
+    /** @deprecated use Heading from LarpCord */
     FormTitle: Heading,
-    /** @deprecated use Paragraph from Endcord */
+    /** @deprecated use Paragraph from LarpCord */
     FormText: Paragraph,
     /** @deprecated don't use this */
     FormSection: "section" as never, // Kept for plugins written against the old name
@@ -31,17 +31,17 @@ export const Forms = {
 };
 
 // TODO: Stop using this and use Paragraph/Span directly
-/** @deprecated use Paragraph, Span, or BaseText from Endcord */
+/** @deprecated use Paragraph, Span, or BaseText from LarpCord */
 export const Text = TextCompat;
-/** @deprecated use Button from Endcord */
+/** @deprecated use Button from LarpCord */
 export const Button = ButtonCompat;
-/** @deprecated Use FormSwitch from Endcord */
+/** @deprecated Use FormSwitch from LarpCord */
 export const Switch = FormSwitchCompat as never;
 
 export const Checkbox = waitForComponent<t.Checkbox>("Checkbox", filters.componentByCode('"data-toggleable-component":"checkbox'));
 
 export const Tooltip = waitForComponent<t.Tooltip>("Tooltip", m => m.prototype?.shouldShowTooltip && m.prototype.render, TooltipFallback);
-/** @deprecated import from @endcord/components */
+/** @deprecated import from @larpcord/components */
 export const TooltipContainer = TooltipContainerComponent as never;
 
 // FIXME: t.TextInput was for the old void components, and is not 100% correct for the mana component

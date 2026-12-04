@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { definePluginSettings } from "@api/Settings";
-import { EndcordModal } from "@components/EndcordModal";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { isSafeMediaUrl, isSnowflake } from "@shared/hosts";
 import { Devs } from "@utils/constants";
 import { sendMessage } from "@utils/discord";
@@ -53,7 +53,7 @@ const settings = definePluginSettings({
     },
     syncWithFriends: {
         type: OptionType.BOOLEAN,
-        description: "Sync wallpapers in DMs with friends who also use Endcord.",
+        description: "Sync wallpapers in DMs with friends who also use LarpCord.",
         default: true,
         restartNeeded: false,
     },
@@ -68,7 +68,7 @@ const settings = definePluginSettings({
         sensitive: true,
         type: OptionType.STRING,
         description: "Password for the sync server.",
-        default: "endcord",
+        default: "larpcord",
         restartNeeded: true,
     },
 });
@@ -227,7 +227,7 @@ function WallpaperUrlModal({ modalProps, onApply }: { modalProps: RenderModalPro
     };
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...modalProps}
             size="sm"
             title={t("Wallpaper from a URL")}
@@ -239,7 +239,7 @@ function WallpaperUrlModal({ modalProps, onApply }: { modalProps: RenderModalPro
         >
             <TextInput autoFocus value={url} placeholder="https://" onChange={(value: string) => setUrl(value)} onKeyDown={(e: React.KeyboardEvent) => { if (e.key === "Enter") apply(); }} />
             {tried && !valid && <Text variant="text-sm/normal" color="text-feedback-critical" style={{ marginTop: 8 }}>{t("That isn't a link to an image or a video.")}</Text>}
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

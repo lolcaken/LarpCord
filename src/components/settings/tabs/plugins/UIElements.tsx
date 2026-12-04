@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -11,11 +11,11 @@ import { MessagePopoverButtonMap } from "@api/MessagePopover";
 import { SettingsPluginUiElements, useSettings } from "@api/Settings";
 import { BaseText } from "@components/BaseText";
 import { Card } from "@components/Card";
-import { EndcordModal } from "@components/EndcordModal";
 import { PlaceholderIcon } from "@components/Icons";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { Paragraph } from "@components/Paragraph";
 import { Switch } from "@components/Switch";
-import { RenderModalProps } from "@endcord/discord-types";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { classNameFactory } from "@utils/css";
 import { useI18n } from "@utils/i18n";
 import { Margins } from "@utils/margins";
@@ -99,7 +99,7 @@ function UIElementsModal(props: RenderModalProps) {
     const { uiElements } = useSettings(["uiElements.*"]);
 
     return (
-        <EndcordModal {...props} size="md" title={t("Manage plugin UI elements")}>
+        <LarpCordModal {...props} size="md" title={t("Manage plugin UI elements")}>
             <div className={cl("modal-content")}>
                 <Section
                     title={t("Chatbar Buttons")}
@@ -114,6 +114,6 @@ function UIElementsModal(props: RenderModalProps) {
                     settings={uiElements.messagePopoverButtons}
                 />
             </div>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }

@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 /**
- * Endcord's stand-in for Webpack's defineExports (wreq.d), which Discord's modules call to fill in their exports. It does
+ * LarpCord's stand-in for Webpack's defineExports (wreq.d), which Discord's modules call to fill in their exports. It does
  * what Webpack's does, except that every export stays configurable, so a specific one can later be left out of Webpack
  * searches by making it non-enumerable.
  *

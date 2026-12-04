@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -31,7 +31,7 @@ const ALLOWED_MEDIA_HOSTS = new Set([
     "media4.giphy.com",
 ]);
 
-const MediaNative = EndcordNative?.pluginHelpers?.gifMaker as PluginNative<typeof import("../native")> | undefined;
+const MediaNative = LarpCordNative?.pluginHelpers?.gifMaker as PluginNative<typeof import("../native")> | undefined;
 
 const blobUrlMap = new WeakMap<HTMLElement, string>();
 

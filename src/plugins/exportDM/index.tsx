@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { addHeaderBarButton, HeaderBarButton, removeHeaderBarButton } from "@api/HeaderBar";
 import { Devs } from "@utils/constants";
-import { ENDCORD_THEME } from "@utils/css";
+import { LARPCORD_THEME } from "@utils/css";
 import { ModalCloseButton,ModalContent, ModalHeader, ModalRoot, openModal } from "@utils/modal";
 import definePlugin from "@utils/types";
 import { findByPropsLazy, findStoreLazy } from "@webpack";
@@ -505,7 +505,7 @@ function ExportDMModal({ rootProps }: { rootProps: any; }) {
         : channels;
 
     return (
-        <ModalRoot {...rootProps} className={ENDCORD_THEME} size="medium">
+        <ModalRoot {...rootProps} className={LARPCORD_THEME} size="medium">
             <ModalHeader separator={false}>
                 <Forms.FormTitle tag="h4" style={{ margin: 0, display: "flex", alignItems: "center", gap: 8, color: "#fff" }}>
                     <ExportIcon width={16} height={16} /> {t("Export DMs")}
@@ -619,6 +619,6 @@ export default definePlugin({
     authors: [Devs.vpg],
     dependencies: ["HeaderBarAPI"],
 
-    start() { addHeaderBarButton("endcord-export-dm", () => <ExportButton />, 4); },
-    stop() { removeHeaderBarButton("endcord-export-dm"); },
+    start() { addHeaderBarButton("larpcord-export-dm", () => <ExportButton />, 4); },
+    stop() { removeHeaderBarButton("larpcord-export-dm"); },
 });

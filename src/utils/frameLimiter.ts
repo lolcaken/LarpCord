@@ -1,10 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 type FrameHost = Pick<Window, "requestAnimationFrame" | "cancelAnimationFrame" | "setTimeout" | "clearTimeout">;
+
+/** 0 lifts the limit */
+export type SetFrameRate = ((framesPerSecond: number) => void) & { current?(): number; };
 
 /**
  * Chromium has no switch to cap a page's frame rate, but almost everything Discord animates asks for its frames through
@@ -13,7 +16,7 @@ type FrameHost = Pick<Window, "requestAnimationFrame" | "cancelAnimationFrame" |
  * Libraries keep their own reference to requestAnimationFrame, so this goes in before Discord's code loads, whether or
  * not a limit is ever set. With no limit it passes straight through.
  */
-export function createFrameLimiter(host: FrameHost) {
+export function createFrameLimiter(host: FrameHost): SetFrameRate {
     const nativeRequest = host.requestAnimationFrame.bind(host);
     const nativeCancel = host.cancelAnimationFrame.bind(host);
 
@@ -61,8 +64,7 @@ export function createFrameLimiter(host: FrameHost) {
         else nativeCancel(id);
     };
 
-    /** 0 lifts the limit */
-    return function setFrameRate(framesPerSecond: number) {
+    const setFrameRate = ((framesPerSecond: number) => {
         frameInterval = framesPerSecond ? 1000 / framesPerSecond : 0;
         nextFrame = 0;
 
@@ -72,10 +74,18 @@ export function createFrameLimiter(host: FrameHost) {
             timer = undefined;
             nativeRequest(runFrame);
         }
-    };
+    }) as SetFrameRate;
+
+    // Lets a second caller (low-end mode) see whether something else, like GameMode, already limits frames
+    setFrameRate.current = () => frameInterval ? Math.round(1000 / frameInterval) : 0;
+
+    return setFrameRate;
 }
 
-export let setFrameRate: ReturnType<typeof createFrameLimiter> = () => { };
+export let setFrameRate: SetFrameRate = () => { };
+
+/** The limit currently in force, in frames per second; 0 when nothing limits frames */
+export const getFrameRate = () => setFrameRate.current?.() ?? 0;
 
 export function installFrameLimiter() {
     setFrameRate = createFrameLimiter(window);

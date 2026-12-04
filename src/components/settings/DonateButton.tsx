@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { Heart } from "@components/Heart";
-import { ButtonProps } from "@endcord/discord-types";
+import { ButtonProps } from "@larpcord/discord-types";
 import { t } from "@utils/i18n";
 import { Button } from "@webpack/common";
 export default function DonateButton({
@@ -18,7 +18,7 @@ export default function DonateButton({
             {...props}
             look={look}
             color={color}
-            onClick={() => EndcordNative.native.openExternal("https://github.com/Endcord/Endcord")}
+            onClick={() => LarpCordNative.native.openExternal("https://github.com/lolcaken/LarpCord")}
             className="vc-donate-button"
         >
             <Heart />

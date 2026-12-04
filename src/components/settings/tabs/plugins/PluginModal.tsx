@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -10,9 +10,9 @@ import { generateId } from "@api/Commands";
 import { hasAnyVisibleSettings, isSettingHidden } from "@api/PluginManager";
 import { useSettings } from "@api/Settings";
 import { BaseText } from "@components/BaseText";
-import { EndcordModal } from "@components/EndcordModal";
 import ErrorBoundary from "@components/ErrorBoundary";
-import { RenderModalProps, User } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps, User } from "@larpcord/discord-types";
 import { debounce } from "@shared/debounce";
 import { BAN_RISK, BAN_RISK_LEAD } from "@utils/banRisk";
 import { Devs, REPO_URL } from "@utils/constants";
@@ -188,7 +188,7 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
     const pluginMeta = PluginMeta[plugin.name];
 
     return (
-        <EndcordModal
+        <LarpCordModal
             transitionState={transitionState}
             onClose={onClose}
             size="lg"
@@ -271,7 +271,7 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
                     {renderSettings()}
                 </section>
             </div>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

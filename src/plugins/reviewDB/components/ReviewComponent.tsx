@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -13,7 +13,7 @@ import { openUserProfile } from "@utils/discord";
 import { t } from "@utils/i18n";
 import { classes } from "@utils/misc";
 import { findCssClassesLazy } from "@webpack";
-import { ConfirmModal, IconUtils, openModal as openEndcordModal, Parser, Timestamp, useEffect, useState } from "@webpack/common";
+import { ConfirmModal, IconUtils, openModal as openLarpCordModal, Parser, Timestamp, useEffect, useState } from "@webpack/common";
 
 import { openBlockModal } from "./BlockedUserModal";
 import { BlockButton, DeleteButton, ReportButton } from "./MessageButton";
@@ -43,7 +43,7 @@ export default function ReviewComponent({ review, refetch, profileId }: { review
     }
 
     function delReview() {
-        openEndcordModal(props => (
+        openLarpCordModal(props => (
             <ConfirmModal
                 {...props}
                 title={t("Are you sure?")}
@@ -62,7 +62,7 @@ export default function ReviewComponent({ review, refetch, profileId }: { review
     }
 
     function reportRev() {
-        openEndcordModal(props => (
+        openLarpCordModal(props => (
             <ConfirmModal
                 {...props}
                 title={t("Are you sure?")}
@@ -85,7 +85,7 @@ export default function ReviewComponent({ review, refetch, profileId }: { review
         if (isAuthorBlocked)
             return unblockUser(review.sender.discordID);
 
-        openEndcordModal(props => (
+        openLarpCordModal(props => (
             <ConfirmModal
                 {...props}
                 title={t("Are you sure?")}

@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import "./styles.css";
 
-import { EndcordModal } from "@components/EndcordModal";
-import { Guild, RenderModalProps, User } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { Guild, RenderModalProps, User } from "@larpcord/discord-types";
 import { classNameFactory } from "@utils/css";
 import { getGuildAcronym, openImageModal, openUserProfile } from "@utils/discord";
 import { t } from "@utils/i18n";
@@ -75,7 +75,7 @@ function GuildInfoModal({ guild, modalProps }: GuildProps & { modalProps: Render
     });
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...modalProps}
             size="lg"
             title={
@@ -151,7 +151,7 @@ function GuildInfoModal({ guild, modalProps }: GuildProps & { modalProps: Render
                 {currentTab === Tabs.BlockedUsers && <BlockedUsersTab guild={guild} setCount={setBlockedCount} />}
                 {currentTab === Tabs.IgnoredUsers && <IgnoredUserTab guild={guild} setCount={setIgnoredCount} />}
             </div>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -8,7 +8,7 @@ import "./styles.css";
 
 import { ChatBarButton, ChatBarButtonFactory } from "@api/ChatButtons";
 import { Devs } from "@utils/constants";
-import { ENDCORD_THEME } from "@utils/css";
+import { LARPCORD_THEME } from "@utils/css";
 import { t } from "@utils/i18n";
 import { localStorage } from "@utils/localStorage";
 import definePlugin from "@utils/types";
@@ -30,7 +30,7 @@ function randomSeconds(date: Date): Date {
 }
 
 // ---- Persistence ----
-const STORAGE_KEY = "endcord_fakedm_fakes";
+const STORAGE_KEY = "larpcord_fakedm_fakes";
 // What was saved before the key was renamed
 const OLD_STORAGE_KEY = "nightcord_fakedm_fakes";
 
@@ -467,7 +467,7 @@ function FakeDMPanel({ onClose, btnRect }: { onClose(): void; btnRect: DOMRect; 
             <div className="fdm-backdrop" onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 999999, backgroundColor: "rgba(0,0,0,0.4)" }} />
             <div
                 ref={panelRef}
-                className={`fdm-panel ${ENDCORD_THEME}`}
+                className={`fdm-panel ${LARPCORD_THEME}`}
                 style={{ ...pos, backgroundColor: "var(--ec-night)", border: "1px solid var(--ec-line)", borderRadius: "12px", boxShadow: "0 16px 48px rgba(0,0,0,0.65), 0 2px 8px rgba(0,0,0,0.4)", overflow: "hidden" }}
                 onClick={e => e.stopPropagation()}
                 onMouseDown={e => e.stopPropagation()}

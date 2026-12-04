@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -42,7 +42,7 @@ const KIND_ICONS: Record<CustomCommandKind, PaletteCommand["icon"]> = {
 function runCustomCommand(data: CustomCommandData) {
     switch (data.kind) {
         case "url":
-            EndcordNative.native.openExternal(data.value);
+            LarpCordNative.native.openExternal(data.value);
             break;
         case "settings":
             void openSettingsPage(data.value);

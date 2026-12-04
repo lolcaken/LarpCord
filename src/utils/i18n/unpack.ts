@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -21,7 +21,7 @@ export function unpackTable(packed: string): LangTable {
  */
 export function loadExternalTable(lang: string, kind: LocaleKind): LangTable {
     try {
-        const json = EndcordNative.i18n.readTable(lang, kind);
+        const json = LarpCordNative.i18n.readTable(lang, kind);
         if (json) return JSON.parse(json);
         new Logger("i18n").warn(`No ${lang} translations next to the script, showing English`);
     } catch (err) {

@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -57,7 +57,7 @@ export default definePlugin({
         // Earlier builds saved defaults pointing at a repository that doesn't exist
         for (const key of ["imageSource", "audioSource"] as const) {
             const value = settings.store[key];
-            if (value?.includes("github.com/Endcord/Equibored/")) settings.store[key] = value.replace("github.com/Endcord/", "github.com/Equicord/");
+            if (value?.includes("github.com/LarpCord/Equibored/")) settings.store[key] = value.replace("github.com/LarpCord/", "github.com/Equicord/");
         }
 
         getJumpscareRoot().render(

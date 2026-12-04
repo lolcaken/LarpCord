@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordOnly } from "@api/EndcordVisibility";
+import { LarpCordOnly } from "@api/LarpCordVisibility";
 import ErrorBoundary from "@components/ErrorBoundary";
-import { Channel, Message } from "@endcord/discord-types";
+import { Channel, Message } from "@larpcord/discord-types";
 import { Logger } from "@utils/Logger";
 import { IconComponent } from "@utils/types";
 import type { ComponentType, MouseEventHandler } from "react";
@@ -53,7 +53,7 @@ export function removeMessagePopoverButton(identifier: string) {
     MessagePopoverButtonMap.delete(identifier);
 }
 
-function EndcordPopoverButtons(props: { Component: React.ComponentType<MessagePopoverButtonItem>, message: Message; }) {
+function LarpCordPopoverButtons(props: { Component: React.ComponentType<MessagePopoverButtonItem>, message: Message; }) {
     const { Component, message } = props;
 
     const { messagePopoverButtons } = useSettings(["uiElements.messagePopoverButtons.*"]).uiElements;
@@ -84,5 +84,5 @@ export function _buildPopoverElements(
     Component: React.ComponentType<MessagePopoverButtonItem>,
     message: Message
 ) {
-    return <EndcordOnly><EndcordPopoverButtons Component={Component} message={message} /></EndcordOnly>;
+    return <LarpCordOnly><LarpCordPopoverButtons Component={Component} message={message} /></LarpCordOnly>;
 }

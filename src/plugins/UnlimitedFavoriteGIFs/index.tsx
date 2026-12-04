@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -67,7 +67,7 @@ const settings = definePluginSettings({
 // Patch the addFavoriteGif function directly at runtime
 function applyRuntimePatch() {
     try {
-        const webpackReq = wreq ?? (window as any).Endcord?.Webpack?.wreq;
+        const webpackReq = wreq ?? (window as any).LarpCord?.Webpack?.wreq;
         if (!webpackReq?.m) return false;
 
         for (const key of Object.keys(webpackReq.m)) {

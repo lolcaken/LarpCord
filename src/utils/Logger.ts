@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -34,13 +34,13 @@ export class Logger {
     private _log(level: "log" | "error" | "warn" | "info" | "debug", levelColor: string, rawArgs: any[], customFmt = "") {
         const args = rawArgs.map(scrub);
 
-        if (IS_REPORTER && IS_WEB && !IS_ENDCORD_DESKTOP) {
-            console[level]("[Endcord]", `${this.name}:`, ...args);
+        if (IS_REPORTER && IS_WEB && !IS_LARPCORD_DESKTOP) {
+            console[level]("[LarpCord]", `${this.name}:`, ...args);
             return;
         }
 
         console[level](
-            `%c Endcord %c %c ${this.name} ${customFmt}`,
+            `%c LarpCord %c %c ${this.name} ${customFmt}`,
             `background: ${levelColor}; color: black; font-weight: bold; border-radius: 5px;`,
             "",
             `background: ${this.color}; color: black; font-weight: bold; border-radius: 5px;`

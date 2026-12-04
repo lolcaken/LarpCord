@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -97,8 +97,8 @@ export default definePlugin({
             registerAction({
                 id: "openDevSettings",
                 label: "Open Dev tab",
-                callback: () => SettingsRouter.openUserSettings("endcord_patch_helper_panel"),
-                registrar: "Endcord"
+                callback: () => SettingsRouter.openUserSettings("larpcord_patch_helper_panel"),
+                registrar: "LarpCord"
             });
         }
     },

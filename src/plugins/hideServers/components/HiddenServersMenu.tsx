@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { BaseText } from "@components/BaseText";
-import { EndcordModal } from "@components/EndcordModal";
 import { Heading } from "@components/Heading";
-import { Guild, RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { Guild, RenderModalProps } from "@larpcord/discord-types";
 import { HiddenServersStore } from "@plugins/hideServers/HiddenServersStore";
 import { classNameFactory } from "@utils/css";
 import { getGuildAcronym } from "@utils/discord";
@@ -22,9 +22,9 @@ const IconClasses = findCssClassesLazy("icon", "acronym", "childWrapper");
 function HiddenServersModal({ modalProps, close }: { modalProps: RenderModalProps; close(): void; }) {
     const guilds = useStateFromStores([HiddenServersStore], () => HiddenServersStore.hiddenGuildsDetail());
     return (
-        <EndcordModal {...modalProps} size="lg" title={t("Hidden Servers")}>
+        <LarpCordModal {...modalProps} size="lg" title={t("Hidden Servers")}>
             <HiddenServersMenu guilds={guilds} />
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -9,9 +9,9 @@ import { get, set } from "@api/DataStore";
 import { updateMessage } from "@api/MessageUpdater";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Flex } from "@components/Flex";
-import { Message, RenderModalProps } from "@endcord/discord-types";
+import { Message, RenderModalProps } from "@larpcord/discord-types";
 import { Devs } from "@utils/constants";
-import { ENDCORD_THEME } from "@utils/css";
+import { LARPCORD_THEME } from "@utils/css";
 import { t as translateText } from "@utils/i18n";
 import { ModalCloseButton, ModalContent, ModalHeader, ModalRoot, ModalSize, openModal } from "@utils/modal";
 import definePlugin from "@utils/types";
@@ -85,7 +85,7 @@ function TagsModal({ rootProps }: { rootProps: RenderModalProps; }) {
         .sort((a, b) => (b[1].time ?? 0) - (a[1].time ?? 0));
 
     return (
-        <ModalRoot {...rootProps} className={ENDCORD_THEME} size={ModalSize.LARGE}>
+        <ModalRoot {...rootProps} className={LARPCORD_THEME} size={ModalSize.LARGE}>
             <ModalHeader>
                 <Flex style={{ flexDirection: "column", gap: 8, width: "100%" }}>
                     <Flex style={{ alignItems: "center" }}>
@@ -149,7 +149,7 @@ const TagChips = ErrorBoundary.wrap(TagChipsInner, { noop: true });
 
 export default definePlugin({
     name: "MessageTags",
-    description: "Tag messages with private local labels (TODO, Important, ...), see them as chips, and browse/jump to them from the Endcord Toolbox in the title bar.",
+    description: "Tag messages with private local labels (TODO, Important, ...), see them as chips, and browse/jump to them from the LarpCord Toolbox in the title bar.",
     authors: [Devs.rootpoi, Devs.kraethis, Devs.ewlle],
     tags: ["Utility", "Organisation"],
     dependencies: ["ContextMenuAPI", "MessageAccessoriesAPI", "MessageUpdaterAPI"],

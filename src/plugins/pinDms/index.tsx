@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -8,7 +8,7 @@ import "./styles.css";
 
 import { definePluginSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
-import { Channel } from "@endcord/discord-types";
+import { Channel } from "@larpcord/discord-types";
 import { Devs } from "@utils/constants";
 import { t } from "@utils/i18n";
 import { classes } from "@utils/misc";
@@ -80,7 +80,7 @@ export default definePlugin({
             replacement: [
                 {
                     // Filter out pinned channels from the private channel list
-                    match: /(?<=channels:\i,)privateChannelIds:(\i|Endcord\.Plugins\.plugins\[[^\]]+\]\.\w+\(\i\))(?=,listRef:)/,
+                    match: /(?<=channels:\i,)privateChannelIds:(\i|LarpCord\.Plugins\.plugins\[[^\]]+\]\.\w+\(\i\))(?=,listRef:)/,
                     replace: "privateChannelIds:$1.filter(c=>!$self.isPinned(c))"
                 },
                 {

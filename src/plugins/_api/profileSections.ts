@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -17,7 +17,7 @@ export default definePlugin({
             find: ".SIDEBAR,disableToolbar:",
             replacement: {
                 match: /(#{intl::USER_PROFILE_MEMBER_SINCE}\),.{0,100}userId:(\i\.id)\}\)\}\))(?=.{0,100}user:\i,widgets:)/,
-                replace: "$1,Endcord.Api.ProfileSections.renderProfileSections({userId:$2,isSideBar:true})",
+                replace: "$1,LarpCord.Api.ProfileSections.renderProfileSections({userId:$2,isSideBar:true})",
             }
         },
         // user profile modal
@@ -25,7 +25,7 @@ export default definePlugin({
             find: ",applicationRoleConnection:",
             replacement: {
                 match: /(#{intl::USER_PROFILE_MEMBER_SINCE}\),.{0,100}userId:(\i\.id),.{0,100}}\)}\)),/,
-                replace: "$1,Endcord.Api.ProfileSections.renderProfileSections({userId:$2,isSideBar:false}),",
+                replace: "$1,LarpCord.Api.ProfileSections.renderProfileSections({userId:$2,isSideBar:false}),",
             }
         },
         // user profile modal v2
@@ -33,7 +33,7 @@ export default definePlugin({
             find: ".MODAL_V2,onClose:",
             replacement: {
                 match: /(#{intl::USER_PROFILE_MEMBER_SINCE}\),.{0,100}userId:(\i\.id),.{0,100}}\)}\)),/,
-                replace: "$1,Endcord.Api.ProfileSections.renderProfileSections({userId:$2,isSideBar:false}),",
+                replace: "$1,LarpCord.Api.ProfileSections.renderProfileSections({userId:$2,isSideBar:false}),",
             }
         }
     ]

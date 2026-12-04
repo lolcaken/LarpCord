@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -17,13 +17,14 @@ import { RendererSettings } from "./settings";
 import { IS_VANILLA, THEMES_DIR } from "./utils/constants";
 import { ensureSafePath } from "./utils/ensureSafePath";
 import { installExt } from "./utils/extensions";
+import { isLowEndMode } from "./utils/lowEnd";
 
-if (IS_ENDCORD_DESKTOP) preOpenRenderer();
+if (IS_LARPCORD_DESKTOP) preOpenRenderer();
 
-if (IS_ENDCORD_DESKTOP || !IS_VANILLA) {
+if (IS_LARPCORD_DESKTOP || !IS_VANILLA) {
     app.whenReady().then(() => {
-        protocol.handle("endcord", ({ url: unsafeUrl }) => {
-            let url = decodeURI(unsafeUrl).slice("endcord://".length).replace(/\?v=\d+$/, "");
+        protocol.handle("larpcord", ({ url: unsafeUrl }) => {
+            let url = decodeURI(unsafeUrl).slice("larpcord://".length).replace(/\?v=\d+$/, "");
 
             if (url.endsWith("/")) url = url.slice(0, -1);
 
@@ -61,8 +62,8 @@ if (IS_ENDCORD_DESKTOP || !IS_VANILLA) {
         try {
             if (RendererSettings.store.enableReactDevtools)
                 installExt("fmkadmapgofadopljbjfkapdkoienihi")
-                    .then(() => console.info("[Endcord] Installed React Developer Tools"))
-                    .catch(err => console.error("[Endcord] Failed to install React Developer Tools", err));
+                    .then(() => console.info("[LarpCord] Installed React Developer Tools"))
+                    .catch(err => console.error("[LarpCord] Failed to install React Developer Tools", err));
         } catch { }
 
 
@@ -79,5 +80,5 @@ if (IS_DISCORD_DESKTOP) {
  * Discord's own window that doesn't depend on the window's options
  */
 export function setupMainWindow(win: BrowserWindow) {
-    if (!RendererSettings.store.disableBackgroundMemoryTrim) initMemoryTrim(win);
+    if (!RendererSettings.store.disableBackgroundMemoryTrim) initMemoryTrim(win, { lowEnd: isLowEndMode() });
 }

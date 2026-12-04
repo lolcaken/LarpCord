@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import type { Quest, User } from "@endcord/discord-types";
-import { QuestTargetedContent, QuestTaskType } from "@endcord/discord-types/enums";
+import type { Quest, User } from "@larpcord/discord-types";
+import { QuestTargetedContent, QuestTaskType } from "@larpcord/discord-types/enums";
 import { getCurrentUserId, getQuestifySettings } from "@plugins/questify/settings/access";
 import { autoCompleteQuestTaskTypes, isDesktopCompatible } from "@plugins/questify/settings/def";
 import { resetQuestsToResume } from "@plugins/questify/settings/fetching";
@@ -143,7 +143,7 @@ export function makeEnrollmentData(args: QuestButtonAnalyticsArgs): QuestEnrollm
     };
 }
 
-const QuestifyNative = EndcordNative?.pluginHelpers?.Questify as PluginNative<typeof import("../native")> | undefined;
+const QuestifyNative = LarpCordNative?.pluginHelpers?.Questify as PluginNative<typeof import("../native")> | undefined;
 
 const videoQuestLeeway = 24;
 const resumeExpiryMs = 60 * 60 * 1000;

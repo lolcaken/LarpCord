@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -35,11 +35,11 @@ const settings = definePluginSettings({
         restartNeeded: true,
         // Web slate menu has proper spellcheck suggestions and image context menu is also pretty good,
         // so disable this by default. Endcord Desktop has none of its own, so it's always on there
-        hidden: IS_ENDCORD_DESKTOP,
+        hidden: IS_LARPCORD_DESKTOP,
     }
 });
 
-const shouldAddBackMenus = () => IS_ENDCORD_DESKTOP || settings.store.addBack;
+const shouldAddBackMenus = () => IS_LARPCORD_DESKTOP || settings.store.addBack;
 
 const MEDIA_PROXY_URL = "https://media.discordapp.net";
 const CDN_URL = "cdn.discordapp.com";
@@ -69,7 +69,7 @@ export default definePlugin({
     tags: ["Utility"],
     authors: [Devs.rootpoi, Devs.kraethis, Devs.ewlle],
     enabledByDefault: true,
-    required: IS_ENDCORD_DESKTOP,
+    required: IS_LARPCORD_DESKTOP,
 
     settings,
 
@@ -104,7 +104,7 @@ export default definePlugin({
                 // Fix silly Discord calling the non web support copy
                 {
                     match: /\i\.\i\.copy/,
-                    replace: "Endcord.Util.copyToClipboard"
+                    replace: "LarpCord.Util.copyToClipboard"
                 }
             ]
         },
@@ -224,7 +224,7 @@ export default definePlugin({
                 },
                 {
                     match: /\i\.\i\.copy(?=\(\i)/,
-                    replace: "Endcord.Util.copyToClipboard"
+                    replace: "LarpCord.Util.copyToClipboard"
                 }
             ]
         },
@@ -259,7 +259,7 @@ export default definePlugin({
             });
         }
 
-        if (IS_ENDCORD_DESKTOP && EndcordDesktopNative.clipboard) {
+        if (IS_LARPCORD_DESKTOP && EndcordDesktopNative.clipboard) {
             EndcordDesktopNative.clipboard.copyImage(await imageData.arrayBuffer(), url);
 
         } else {

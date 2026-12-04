@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -14,9 +14,9 @@ import { useSettings } from "@api/Settings";
 import { Card } from "@components/Card";
 import { EndOfListPanda, peek } from "@components/delight";
 import { Divider } from "@components/Divider";
-import { AppsIcon, EndcordMark, PowerIcon, SleepIcon, SparkleIcon } from "@components/EndcordIcons";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { HeadingTertiary } from "@components/Heading";
+import { AppsIcon, LarpCordMark, PowerIcon, SleepIcon, SparkleIcon } from "@components/LarpCordIcons";
 import { Paragraph } from "@components/Paragraph";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
 import { ChangeList } from "@utils/ChangeList";
@@ -137,7 +137,7 @@ function PluginStats({ enabled, total, fresh, status, onSelect }: PluginStatsPro
 // Wakes when clicked (plugins/pandaVisits)
 function EmptyPanda() {
     const { SleepyPanda } = Plugins.PandaVisits as { SleepyPanda?: ComponentType<{ size: number; }>; };
-    return SleepyPanda ? <SleepyPanda size={51} /> : <EndcordMark width={51} asleep />;
+    return SleepyPanda ? <SleepyPanda size={51} /> : <LarpCordMark width={51} asleep />;
 }
 
 function ExcludedPluginsList({ search }: { search: string; }) {
@@ -147,12 +147,12 @@ function ExcludedPluginsList({ search }: { search: string; }) {
             .filter(([name]) => name.toLowerCase().includes(search))
         : [];
 
-    const ExcludedReasons: Record<"web" | "discordDesktop" | "endcordDesktop" | "desktop" | "dev", string> = {
+    const ExcludedReasons: Record<"web" | "discordDesktop" | "larpcordDesktop" | "desktop" | "dev", string> = {
         desktop: t("Discord Desktop app or Endcord Desktop"),
         discordDesktop: t("Discord Desktop app"),
-        endcordDesktop: t("Endcord Desktop app"),
+        larpcordDesktop: t("Endcord Desktop app"),
         web: t("Endcord Desktop app and the Web version of Discord"),
-        dev: t("Developer version of Endcord")
+        dev: t("Developer version of LarpCord")
     };
 
     return (
@@ -310,7 +310,7 @@ function PluginSettings() {
         );
     };
 
-    const [newPlugins] = useAwaiter(() => DataStore.get("Endcord_existingPlugins").then((cachedPlugins: Record<string, number> | undefined) => {
+    const [newPlugins] = useAwaiter(() => DataStore.get("LarpCord_existingPlugins").then((cachedPlugins: Record<string, number> | undefined) => {
         const now = Date.now() / 1000;
         const existingTimestamps: Record<string, number> = {};
         const sortedPluginNames = Object.values(sortedPlugins).map(plugin => plugin.name);
@@ -322,7 +322,7 @@ function PluginSettings() {
                 newPlugins.push(p);
             }
         }
-        DataStore.set("Endcord_existingPlugins", existingTimestamps);
+        DataStore.set("LarpCord_existingPlugins", existingTimestamps);
 
         return lodash.isEqual(newPlugins, sortedPluginNames) ? [] : newPlugins;
     }));
@@ -341,7 +341,7 @@ function PluginSettings() {
 
         if (isRequired) {
             const tooltipText = p.required || !depMap[p.name]
-                ? t("This plugin is required for Endcord to function.")
+                ? t("This plugin is required for LarpCord to function.")
                 : makeDependencyList(depMap[p.name]?.filter(d => settings.plugins[d].enabled));
 
             requiredPlugins.push(

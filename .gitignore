@@ -3,7 +3,7 @@ node_modules
 worker/
 
 *.exe
-endcord_installer
+larpcord_installer
 
 .idea
 .cursor/
@@ -31,3 +31,7 @@ ExtensionCache/
 
 # Benchmark screenshots show the account that ran it; they stay local
 benchmark/*/screens/
+
+# Private update signing keys never belong in the repo (the public updateKey.pem does)
+update-signing-key.pem
+*-signing-key.pem

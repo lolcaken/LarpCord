@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import * as t from "@endcord/discord-types";
+import * as t from "@larpcord/discord-types";
 import { findByCodeLazy, findByPropsLazy } from "@webpack";
 
 import { waitForStore } from "./internal";
@@ -162,7 +162,7 @@ waitForStore("ThemeStore", m => {
     ThemeStore = m;
     // Importing this directly causes all webpack commons to be imported, which can easily cause circular dependencies.
     // For this reason, use a non import access here.
-    Endcord.Api.Themes.initQuickCssThemeStore(m);
+    LarpCord.Api.Themes.initQuickCssThemeStore(m);
 });
 
 export let SortedGuildStore: t.SortedGuildStore;

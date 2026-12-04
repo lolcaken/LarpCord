@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -7,7 +7,7 @@
 import "./styles.css";
 
 import { definePluginSettings } from "@api/Settings";
-import { filled, pixelIcon, SOFT } from "@components/EndcordIcons";
+import { filled, pixelIcon, SOFT } from "@components/LarpCordIcons";
 import SettingsPlugin from "@plugins/_core/settings";
 import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
@@ -59,14 +59,14 @@ export default definePlugin({
     settings,
     toolboxActions: {
         "Open Profile Sets": () => {
-            SettingsRouter.openUserSettings("endcord_profile_sets_panel");
+            SettingsRouter.openUserSettings("larpcord_profile_sets_panel");
         },
     },
 
     start() {
         loadPresets("main");
         SettingsPlugin.customEntries.push({
-            key: "endcord_profile_sets",
+            key: "larpcord_profile_sets",
             title: "Profile Sets",
             Component: require("./components/profileSetsTab").default,
             Icon: ProfilesTabIcon
@@ -74,6 +74,6 @@ export default definePlugin({
     },
 
     stop() {
-        removeFromArray(SettingsPlugin.customEntries, e => e.key === "endcord_profile_sets");
+        removeFromArray(SettingsPlugin.customEntries, e => e.key === "larpcord_profile_sets");
     },
 });

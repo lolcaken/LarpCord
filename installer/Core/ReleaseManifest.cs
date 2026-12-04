@@ -5,17 +5,17 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace EndcordInstaller.Core
+namespace LarpCordInstaller.Core
 {
     /// <summary>
-    /// The signed release manifest every Endcord updates from (version.json in the Endcord repository). The installer
-    /// reads it for one thing: to tell whether an Endcord it finds already installed is a release of Endcord's own
+    /// The signed release manifest every LarpCord updates from (version.json in the LarpCord repository). The installer
+    /// reads it for one thing: to tell whether an LarpCord it finds already installed is a release of LarpCord's own
     /// before leaving it in place. The payload and the key are those of src/main/updater/http.ts; nothing unsigned
     /// is trusted, and without a manifest the installer's own files are installed.
     /// </summary>
     public static class ReleaseManifest
     {
-        public const string Url = "https://raw.githubusercontent.com/Endcord/Endcord/main/version.json";
+        public const string Url = "https://raw.githubusercontent.com/lolcaken/LarpCord/main/version.json";
         /// <summary>Endcord Desktop's manifest, signed with the same key (scripts/uploadRelease.mjs)</summary>
         public const string DesktopUrl = "https://raw.githubusercontent.com/Endcord/EndcordDesktop/main/version.json";
         // The release signing key's public half (src/main/updater/updateKey.pem), as its DER SubjectPublicKeyInfo
@@ -74,7 +74,7 @@ namespace EndcordInstaller.Core
                 var assets = m["assets"] as List<object>;
                 if (version == null || hash == null || installerSha256 == null || signature == null || updatedAt == null || assets == null) return null;
                 // The signed text is these fields joined by line breaks, so each must keep to its own line, and the release
-                // is Endcord's files and nothing else. Kept in step with isSignedManifest in src/main/updater/http.ts
+                // is LarpCord's files and nothing else. Kept in step with isSignedManifest in src/main/updater/http.ts
                 if (!IsToken(version) || !IsToken(hash) || !IsHash(installerSha256)) return null;
                 if (assets.Count != files.Length) return null;
 
@@ -158,7 +158,7 @@ namespace EndcordInstaller.Core
             var request = (HttpWebRequest)WebRequest.Create(url + "?t=" + DateTime.UtcNow.Ticks);
             request.Timeout = FetchTimeoutMs;
             request.ReadWriteTimeout = FetchTimeoutMs;
-            request.UserAgent = "EndcordInstaller";
+            request.UserAgent = "LarpCordInstaller";
             request.AllowAutoRedirect = false;
             using (var response = (HttpWebResponse)request.GetResponse())
             {

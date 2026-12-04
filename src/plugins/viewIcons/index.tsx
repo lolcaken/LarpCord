@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -7,7 +7,7 @@
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { definePluginSettings, migrateRemovedPlugin } from "@api/Settings";
 import { ImageIcon } from "@components/Icons";
-import type { Channel, Guild, User } from "@endcord/discord-types";
+import type { Channel, Guild, User } from "@larpcord/discord-types";
 import { Devs } from "@utils/constants";
 import { copyWithToast, openImageModal } from "@utils/discord";
 import { t } from "@utils/i18n";

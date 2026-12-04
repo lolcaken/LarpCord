@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordModal } from "@components/EndcordModal";
 import { Heading } from "@components/Heading";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { buildEmbed, decrypt } from "@plugins/invisibleChat.desktop/index";
 import { t } from "@utils/i18n";
 import { openModal, React, TextInput } from "@webpack/common";
@@ -23,7 +23,7 @@ export function DecModal(props: RenderModalProps & { message: any; }) {
     };
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...props}
             size="sm"
             title={t("Decrypt Message")}
@@ -47,7 +47,7 @@ export function DecModal(props: RenderModalProps & { message: any; }) {
                 style={{ marginBottom: "20px" }}
                 onChange={setPassword}
             />
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -13,7 +13,7 @@ import { Devs, DevsById } from "@utils/constants";
 import { copyWithToast } from "@utils/discord";
 import { t } from "@utils/i18n";
 import { Logger } from "@utils/Logger";
-import { EndcordDeveloperIds, isEndcordDeveloper, isPluginDev } from "@utils/misc";
+import { isLarpCordDeveloper, isPluginDev,LarpCordDeveloperIds } from "@utils/misc";
 import definePlugin from "@utils/types";
 import { ContextMenuApi, Menu, UserStore } from "@webpack/common";
 import type { ReactElement } from "react";
@@ -61,7 +61,7 @@ function viewPlugins(userId: string) {
     openContributorModal(user);
 }
 
-function endcordBadge(id: string, icon: string, title: string, flavor: string, text: () => string, shouldShow: (userId: string) => boolean): ProfileBadge {
+function larpcordBadge(id: string, icon: string, title: string, flavor: string, text: () => string, shouldShow: (userId: string) => boolean): ProfileBadge {
     return {
         id,
         position: BadgePosition.START,
@@ -75,42 +75,42 @@ function endcordBadge(id: string, icon: string, title: string, flavor: string, t
             iconSrc: icon,
             details: ({ userId }) => ({
                 flavor: t(flavor),
-                era: "Endcord",
-                label: t("Endcord Badge"),
+                era: "LarpCord",
+                label: t("LarpCord Badge"),
                 text: text(),
-                notice: t("Only people who use Endcord can see this badge."),
+                notice: t("Only people who use LarpCord can see this badge."),
                 action: { text: t("View their plugins"), onClick: () => viewPlugins(userId) }
             })
         }]
     };
 }
 
-// Endcord developer and contributor badges. Only a handful of people have either, so both rank above Discord's
+// LarpCord developer and contributor badges. Only a handful of people have either, so both rank above Discord's
 // rarest
-const DeveloperBadge = endcordBadge("endcord_developer", DEVELOPER_ICON, "Endcord Developer", "Makes Endcord",
-    () => t("Given to the people who make Endcord. {count} people have it.", { count: EndcordDeveloperIds.length }), isEndcordDeveloper);
-const ContributorBadge = endcordBadge("endcord_contributor", CONTRIBUTOR_ICON, "Endcord Contributor", "Helped build Endcord",
-    () => t("Given to the people who helped build Endcord. {count} people have it.", { count: Object.keys(DevsById).length }), isPluginDev);
+const DeveloperBadge = larpcordBadge("larpcord_developer", DEVELOPER_ICON, "LarpCord Developer", "Makes LarpCord",
+    () => t("Given to the people who make LarpCord. {count} people have it.", { count: LarpCordDeveloperIds.length }), isLarpCordDeveloper);
+const ContributorBadge = larpcordBadge("larpcord_contributor", CONTRIBUTOR_ICON, "LarpCord Contributor", "Helped build LarpCord",
+    () => t("Given to the people who helped build LarpCord. {count} people have it.", { count: Object.keys(DevsById).length }), isPluginDev);
 
-// Badges people who support Endcord picked for themselves, from the list the team approves (see ./supporterBadges)
+// Badges people who support LarpCord picked for themselves, from the list the team approves (see ./supporterBadges)
 const SupporterBadge: ProfileBadge = {
-    id: "endcord_supporter",
+    id: "larpcord_supporter",
     position: BadgePosition.START,
     shouldShow: ({ userId }) => supporterBadgesOf(userId).length > 0,
     getBadges: ({ userId }) => supporterBadgesOf(userId).map((supporter, index) => {
         const badge: ProfileBadge = {
-            id: `endcord_supporter_${index}`,
+            id: `larpcord_supporter_${index}`,
             description: supporter.name,
             title: supporter.name,
-            body: t("Endcord Supporter"),
+            body: t("LarpCord Supporter"),
             rarity: BadgeRarity.EPIC,
             iconSrc: supporter.icon,
             details: {
-                flavor: t("Supports Endcord"),
-                era: "Endcord",
-                label: t("Endcord Badge"),
-                text: t("Given to the people who support Endcord on Ko-fi. Each one picks their own badge."),
-                notice: t("Only people who use Endcord can see this badge.")
+                flavor: t("Supports LarpCord"),
+                era: "LarpCord",
+                label: t("LarpCord Badge"),
+                text: t("Given to the people who support LarpCord on Ko-fi. Each one picks their own badge."),
+                notice: t("Only people who use LarpCord can see this badge.")
             }
         };
         badge.onContextMenu = (event, user) => ContextMenuApi.openContextMenu(event, () => <BadgeContextMenu badge={{ ...badge, ...user }} />);
@@ -141,7 +141,7 @@ export default definePlugin({
                 // so ours take the path above and keep their own name, rarity and details
                 {
                     match: /if\((\i)\)(return\(0,\i\.jsx\)\(\i,\{shouldShow:!?\i,legacyBadgeId:(\i)\.id)/,
-                    replace: "if($1&&!$3.isEndcordBadge)$2"
+                    replace: "if($1&&!$3.isLarpCordBadge)$2"
                 },
                 // Nitro's levels get the small card Discord's badge pages use, with the level's art, name and
                 // rarity, instead of the big promotional one
@@ -155,7 +155,7 @@ export default definePlugin({
                     replace: "$&if($self.openDiscordBadgePage($2,$3?.userId,$1))return;"
                 },
                 // With Discord's badge pages on, a profile shows six badges and "+N" opens Discord's page, which only
-                // lists the badges Discord's servers know: the rest, Endcord's among them, were nowhere to be seen
+                // lists the badges Discord's servers know: the rest, LarpCord's among them, were nowhere to be seen
                 {
                     match: /(\i)>0&&\(\i\?.{0,160}?onClick:function\(\)\{(?=let \i=null!=(\i))/,
                     replace: "$&if($self.openAllBadges($2,$1))return;"
@@ -260,7 +260,7 @@ export default definePlugin({
             return copy;
         });
 
-        // Endcord's badges always lead, the developer one first
+        // LarpCord's badges always lead, the developer one first
         const ours = [DeveloperBadge.id, ContributorBadge.id].map(id => badges.find(badge => badge?.id === id)).filter(Boolean);
         if (ours.length) badges = [...ours, ...badges.filter(badge => !ours.includes(badge))];
 
@@ -285,7 +285,7 @@ export default definePlugin({
     /** Opens the page for one of Discord's badges. Returns false for anything Discord should handle itself */
     openDiscordBadgePage(badge: any, userId: string | undefined, event: React.MouseEvent) {
         try {
-            if (!badge || badge.isEndcordBadge || !describeDiscordBadge(badge, userId ?? badge.userId)) return false;
+            if (!badge || badge.isLarpCordBadge || !describeDiscordBadge(badge, userId ?? badge.userId)) return false;
 
             event.preventDefault();
             openBadgeDetails({ ...badge, userId: userId ?? badge.userId });
@@ -296,7 +296,7 @@ export default definePlugin({
         }
     },
 
-    /** Opens Endcord's badge window, which lists every badge of the profile, on the first one the row left out */
+    /** Opens LarpCord's badge window, which lists every badge of the profile, on the first one the row left out */
     openAllBadges(userId: string | undefined, hiddenCount: number) {
         try {
             const badges = getProfileBadges(userId);
@@ -317,8 +317,8 @@ export default definePlugin({
         const { onClick, onContextMenu } = badge;
 
         if (onClick) handlers.onClick = e => onClick(e, badge);
-        // A badge Endcord added opens its details, like Discord's own badges open their page
-        else if ((badge as AddedBadge).isEndcordBadge && badge.iconSrc && !badge.link) handlers.onClick = e => {
+        // A badge LarpCord added opens its details, like Discord's own badges open their page
+        else if ((badge as AddedBadge).isLarpCordBadge && badge.iconSrc && !badge.link) handlers.onClick = e => {
             e.preventDefault();
             openBadgeDetails(badge as AddedBadge);
         };
@@ -333,7 +333,7 @@ export default definePlugin({
 
         const list = Array.isArray(userBadges) ? userBadges : ((userBadges as any)?.badges || []);
         return list.map((badge: any, idx: number) => ({
-            id: badge.id ?? `endcord_donor_badge_${idx}`,
+            id: badge.id ?? `larpcord_donor_badge_${idx}`,
             iconSrc: badge.badge || badge.icon || badge.iconSrc,
             description: badge.tooltip || badge.description || "Custom Badge",
             discordBadge: badge.discordBadge,

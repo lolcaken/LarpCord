@@ -1,6 +1,6 @@
 #!/usr/bin/node
 /*
- * Endcord, a modification for Discord's desktop app
+ * LarpCord, a modification for Discord's desktop app
  * Copyright (c) 2022 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -48,9 +48,9 @@ async function zipFolder(folder, output) {
  */
 const commonOptions = {
     ...commonOpts,
-    entryPoints: ["browser/Endcord.ts"],
+    entryPoints: ["browser/LarpCord.ts"],
     format: "iife",
-    globalName: "Endcord",
+    globalName: "LarpCord",
     external: ["~plugins", "~git-hash", "/assets/*"],
     target: ["esnext"],
     plugins: [
@@ -66,7 +66,7 @@ const commonOptions = {
         IS_REPORTER,
         IS_ANTI_CRASH_TEST,
         IS_DISCORD_DESKTOP: false,
-        IS_ENDCORD_DESKTOP: false,
+        IS_LARPCORD_DESKTOP: false,
         IS_UPDATER_DISABLED: true,
         VERSION,
         BUILD_TIMESTAMP
@@ -101,7 +101,7 @@ const buildConfigs = [
     {
         ...commonOptions,
         outfile: "dist/browser.js",
-        footer: { js: "//# sourceURL=file:///EndcordWeb" }
+        footer: { js: "//# sourceURL=file:///LarpCordWeb" }
     },
     {
         ...commonOptions,
@@ -110,7 +110,7 @@ const buildConfigs = [
             ...commonOptions.define,
             IS_EXTENSION: "true"
         },
-        footer: { js: "//# sourceURL=file:///EndcordWeb" }
+        footer: { js: "//# sourceURL=file:///LarpCordWeb" }
     },
     {
         ...commonOptions,
@@ -120,13 +120,13 @@ const buildConfigs = [
             IS_USERSCRIPT: "true",
             window: "unsafeWindow",
         },
-        outfile: "dist/Endcord.user.js",
+        outfile: "dist/LarpCord.user.js",
         banner: {
             js: readFileSync("browser/userscript.meta.js", "utf-8").replace("%version%", `${VERSION}.${new Date().getTime()}`)
         },
         footer: {
-            // UserScripts get wrapped in an iife, so define Endcord prop on window that returns our local
-            js: "Object.defineProperty(unsafeWindow,'Endcord',{get:()=>Endcord});"
+            // UserScripts get wrapped in an iife, so define LarpCord prop on window that returns our local
+            js: "Object.defineProperty(unsafeWindow,'LarpCord',{get:()=>LarpCord});"
         }
     }
 ];
@@ -163,8 +163,8 @@ async function loadDir(dir, basePath = "") {
  */
 async function buildExtension(target, files) {
     const entries = {
-        "dist/Endcord.js": await readFile("dist/extension.js"),
-        "dist/Endcord.css": await readFile("dist/extension.css"),
+        "dist/LarpCord.js": await readFile("dist/extension.js"),
+        "dist/LarpCord.css": await readFile("dist/extension.css"),
         ...await loadDir("dist/vendor/monaco", "dist/"),
         ...Object.fromEntries(await Promise.all(files.map(async f => {
             let content = await readFile(join("browser", f));
@@ -192,10 +192,10 @@ async function buildExtension(target, files) {
     console.info(`Unpacked Extension written to dist/${target}`);
 }
 
-const appendCssRuntime = readFile("dist/Endcord.user.css", "utf-8").then(content => {
+const appendCssRuntime = readFile("dist/LarpCord.user.css", "utf-8").then(content => {
     const cssRuntime = `unsafeWindow._vcUserScriptRendererCss=${JSON.stringify(content)}`;
 
-    return appendFile("dist/Endcord.user.js", cssRuntime);
+    return appendFile("dist/LarpCord.user.js", cssRuntime);
 });
 
 if (!process.argv.includes("--skip-extension")) {

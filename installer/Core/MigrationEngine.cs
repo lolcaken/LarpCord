@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 
-namespace EndcordInstaller.Core
+namespace LarpCordInstaller.Core
 {
     public enum MigrationItemKind
     {
@@ -61,7 +61,7 @@ namespace EndcordInstaller.Core
         public DateTime CreatedAt { get; set; }
         public string SourceModName { get; set; }
         public string Reason { get; set; }
-        public bool HadEndcordSettings { get; set; }
+        public bool HadLarpCordSettings { get; set; }
     }
 
     public sealed class MigrationResult
@@ -79,7 +79,7 @@ namespace EndcordInstaller.Core
 
     public static class MigrationEngine
     {
-        // Root keys supported by Endcord's Settings store (src/api/Settings.ts)
+        // Root keys supported by LarpCord's Settings store (src/api/Settings.ts)
         static readonly HashSet<string> SupportedRootKeys = new HashSet<string>(StringComparer.Ordinal)
         {
             "autoUpdate",
@@ -335,7 +335,7 @@ namespace EndcordInstaller.Core
         }
 
         /// <summary>
-        /// Backs up Endcord's settings and themes, with a copy of the other client's settings next to them, in a timestamped folder.
+        /// Backs up LarpCord's settings and themes, with a copy of the other client's settings next to them, in a timestamped folder.
         /// </summary>
         public static BackupSnapshot CreateBackup(InstallerPaths paths, string sourceModName, string reason, CancellationToken ct)
         {
@@ -346,25 +346,25 @@ namespace EndcordInstaller.Core
             string dir = Path.Combine(paths.BackupsDir, id);
             Directory.CreateDirectory(dir);
 
-            bool hadEndcord = File.Exists(paths.SettingsFile) || File.Exists(paths.QuickCssFile) ||
+            bool hadLarpCord = File.Exists(paths.SettingsFile) || File.Exists(paths.QuickCssFile) ||
                               (Directory.Exists(paths.ThemesDir) && Directory.GetFiles(paths.ThemesDir, "*.css").Length > 0);
 
-            string endcordBackup = Path.Combine(dir, "endcord");
-            Directory.CreateDirectory(endcordBackup);
+            string larpcordBackup = Path.Combine(dir, "larpcord");
+            Directory.CreateDirectory(larpcordBackup);
 
             if (Directory.Exists(paths.SettingsDir))
-                FileOps.CopyDirectory(paths.SettingsDir, Path.Combine(endcordBackup, "settings"), ct);
+                FileOps.CopyDirectory(paths.SettingsDir, Path.Combine(larpcordBackup, "settings"), ct);
 
             if (Directory.Exists(paths.ThemesDir))
-                FileOps.CopyDirectory(paths.ThemesDir, Path.Combine(endcordBackup, "themes"), ct);
+                FileOps.CopyDirectory(paths.ThemesDir, Path.Combine(larpcordBackup, "themes"), ct);
 
             var meta = new Dictionary<string, string>
             {
                 { "id", id },
                 { "createdAt", DateTime.Now.ToString("o") },
-                { "sourceMod", sourceModName ?? "Endcord" },
+                { "sourceMod", sourceModName ?? "LarpCord" },
                 { "reason", reason ?? "backup" },
-                { "hadEndcordSettings", hadEndcord ? "1" : "0" }
+                { "hadLarpCordSettings", hadLarpCord ? "1" : "0" }
             };
             Ini.Write(Path.Combine(dir, "manifest.ini"), meta);
 
@@ -373,9 +373,9 @@ namespace EndcordInstaller.Core
                 Id = id,
                 DirectoryPath = dir,
                 CreatedAt = DateTime.Now,
-                SourceModName = sourceModName ?? "Endcord",
+                SourceModName = sourceModName ?? "LarpCord",
                 Reason = reason ?? "backup",
-                HadEndcordSettings = hadEndcord
+                HadLarpCordSettings = hadLarpCord
             };
         }
 
@@ -398,9 +398,9 @@ namespace EndcordInstaller.Core
                         Id = d.ContainsKey("id") ? d["id"] : Path.GetFileName(dir),
                         DirectoryPath = dir,
                         CreatedAt = dt,
-                        SourceModName = d.ContainsKey("sourceMod") ? d["sourceMod"] : "Endcord",
+                        SourceModName = d.ContainsKey("sourceMod") ? d["sourceMod"] : "LarpCord",
                         Reason = d.ContainsKey("reason") ? d["reason"] : "backup",
-                        HadEndcordSettings = d.ContainsKey("hadEndcordSettings") && d["hadEndcordSettings"] == "1"
+                        HadLarpCordSettings = d.ContainsKey("hadLarpCordSettings") && d["hadLarpCordSettings"] == "1"
                     });
                 }
                 list.Sort((a, b) => b.CreatedAt.CompareTo(a.CreatedAt));
@@ -414,9 +414,9 @@ namespace EndcordInstaller.Core
             if (snapshot == null || !Directory.Exists(snapshot.DirectoryPath))
                 throw new InstallerException(FailureKind.MigrationFailed, "Backup snapshot not found", snapshot != null ? snapshot.DirectoryPath : "");
 
-            string endcordBackup = Path.Combine(snapshot.DirectoryPath, "endcord");
-            string backedSettings = Path.Combine(endcordBackup, "settings");
-            string backedThemes = Path.Combine(endcordBackup, "themes");
+            string larpcordBackup = Path.Combine(snapshot.DirectoryPath, "larpcord");
+            string backedSettings = Path.Combine(larpcordBackup, "settings");
+            string backedThemes = Path.Combine(larpcordBackup, "themes");
 
             if (Directory.Exists(paths.SettingsDir))
                 FileOps.DeleteDirectory(paths.SettingsDir, ct);
@@ -536,7 +536,7 @@ namespace EndcordInstaller.Core
                             }
                         }
 
-                        dstRoot["language"] = EndcordInstaller.Localization.Loc.CurrentLanguage;
+                        dstRoot["language"] = LarpCordInstaller.Localization.Loc.CurrentLanguage;
                         string serialized = Json.Serialize(dstRoot) + "\n";
                         // Verify round-trip parse before committing
                         Json.ParseObject(serialized);
@@ -614,11 +614,11 @@ namespace EndcordInstaller.Core
         }
 
         /// <summary>
-        /// Resets Endcord's settings, after taking a full backup.
+        /// Resets LarpCord's settings, after taking a full backup.
         /// </summary>
         public static BackupSnapshot StartFresh(InstallerPaths paths, CancellationToken ct)
         {
-            var backup = CreateBackup(paths, "Endcord", "start-fresh", ct);
+            var backup = CreateBackup(paths, "LarpCord", "start-fresh", ct);
             if (File.Exists(paths.SettingsFile))
                 FileOps.DeleteFile(paths.SettingsFile, ct);
             if (File.Exists(paths.NativeSettingsFile))

@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -72,7 +72,7 @@ function update() {
     if (isActive && !trimmedThisGame) {
         trimTimer = setTimeout(() => {
             trimmedThisGame = true;
-            EndcordNative.native.trimMemory();
+            LarpCordNative.native.trimMemory();
         }, TRIM_DELAY);
     }
 }
@@ -91,7 +91,7 @@ export default definePlugin({
     start() {
         window.addEventListener("focus", update);
         window.addEventListener("blur", update);
-        if (IS_ENDCORD_DESKTOP) EndcordDesktopNative.games?.watch((games: string[]) => {
+        if (IS_LARPCORD_DESKTOP) EndcordDesktopNative.games?.watch((games: string[]) => {
             desktopGames = games;
             update();
         });
@@ -102,7 +102,7 @@ export default definePlugin({
         window.removeEventListener("focus", update);
         window.removeEventListener("blur", update);
         clearTimeout(trimTimer);
-        if (IS_ENDCORD_DESKTOP) EndcordDesktopNative.games?.unwatch();
+        if (IS_LARPCORD_DESKTOP) EndcordDesktopNative.games?.unwatch();
         desktopGames = [];
 
         document.documentElement.removeAttribute(ACTIVE_ATTRIBUTE);

@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { sendBotMessage } from "@api/Commands";
-import { Message } from "@endcord/discord-types";
+import { Message } from "@larpcord/discord-types";
 import { insertTextIntoChatInputBox, sendMessage } from "@utils/discord";
 import { Logger } from "@utils/Logger";
 import { MessageStore, showToast, Toasts, UserStore } from "@webpack/common";

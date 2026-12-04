@@ -1,15 +1,15 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { BaseText } from "@components/BaseText";
 import { Button } from "@components/Button";
-import { EndcordModal } from "@components/EndcordModal";
 import { Flex } from "@components/Flex";
 import { InfoIcon } from "@components/Icons";
-import { Channel, RenderModalProps, type User } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { Channel, RenderModalProps, type User } from "@larpcord/discord-types";
 import { DBMessageRecord, deleteMessageIDB, deleteMessagesBulkIDB } from "@plugins/messageLoggerEnhanced/db";
 import { cl, clearLogs, settings } from "@plugins/messageLoggerEnhanced/index";
 import { LoggedMessage, LoggedMessageJSON } from "@plugins/messageLoggerEnhanced/types";
@@ -57,7 +57,7 @@ export function LogsModal({ modalProps, initalQuery }: Props) {
     const { messages, total, statusTotal, pending, reset } = useMessages(queryEh, currentTab, sortNewest, numDisplayedMessages);
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...modalProps}
             size="lg"
             title={
@@ -168,7 +168,7 @@ export function LogsModal({ modalProps, initalQuery }: Props) {
                     </div>
                 }
             </div>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

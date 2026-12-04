@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import ErrorBoundary from "@components/ErrorBoundary";
 import { HeadingTertiary } from "@components/Heading";
-import type { Guild, GuildMember, RoleOrUserPermission } from "@endcord/discord-types";
-import { PermissionOverwriteType } from "@endcord/discord-types/enums";
+import type { Guild, GuildMember, RoleOrUserPermission } from "@larpcord/discord-types";
+import { PermissionOverwriteType } from "@larpcord/discord-types/enums";
 import { cl, getGuildPermissionSpecMap, getSortedRolesForMember, sortUserRoles } from "@plugins/permissionsViewer/utils";
 import { getIntlMessage } from "@utils/discord";
 import { t } from "@utils/i18n";

@@ -328,7 +328,7 @@
     transition: background 0.2s;
 }
 
-/* On is blue, like Endcord's own switches */
+/* On is blue, like LarpCord's own switches */
 .cp-toggle--on {
     background: var(--brand-500);
 }
@@ -744,7 +744,7 @@ img[src*="3GRyXIR"] {
     contain-intrinsic-size: auto 52px;
 }
 
-/* Motion: same timing as the settings and Control Center (endcordUi.css), so reduced motion applies here too */
+/* Motion: same timing as the settings and Control Center (larpcordUi.css), so reduced motion applies here too */
 
 /* Staggered entrance, top first */
 :where(.cp-content > *) {

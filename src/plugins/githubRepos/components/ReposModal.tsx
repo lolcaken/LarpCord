@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordModal } from "@components/EndcordModal";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { RepoGroup, RepoSortMode } from "@plugins/githubRepos/types";
 import { PERSONAL_GROUP_KEY, sortGroups } from "@plugins/githubRepos/utils";
 import { React, useState } from "@webpack/common";
@@ -29,7 +29,7 @@ export function ReposModal({ groups, initialActiveKey, username, rootProps }: Re
     const activeGroup = sortedGroups.find(g => g.key === activeKey) ?? sortedGroups[0];
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...rootProps}
             className={cl("modal")}
             size="lg"
@@ -67,6 +67,6 @@ export function ReposModal({ groups, initialActiveKey, username, rootProps }: Re
                     ))}
                 </div>
             </div>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }

@@ -2,10 +2,10 @@
     "manifest_version": 3,
     "minimum_chrome_version": "111",
 
-    "name": "Endcord Web",
-    "description": "Endcord for Discord in your browser: plugins, themes and a settings panel right inside Discord.",
+    "name": "LarpCord Client",
+    "description": "LarpCord for Discord in your browser: plugins, themes and a settings panel right inside Discord.",
     "author": "rootpoi",
-    "homepage_url": "https://endcord.com",
+    "homepage_url": "https://github.com/lolcaken/LarpCord",
     "icons": {
         "128": "icon.png"
     },
@@ -30,7 +30,7 @@
         {
             "run_at": "document_start",
             "matches": ["https://discord.com/*", "https://ptb.discord.com/*", "https://canary.discord.com/*"],
-            "js": ["dist/Endcord.js"],
+            "js": ["dist/LarpCord.js"],
             "all_frames": true,
             "world": "MAIN"
         }

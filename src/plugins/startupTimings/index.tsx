@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { filled, pixelIcon, SOFT } from "@components/EndcordIcons";
+import { filled, pixelIcon, SOFT } from "@components/LarpCordIcons";
 import SettingsPlugin from "@plugins/_core/settings";
 import { Devs } from "@utils/constants";
 import { removeFromArray } from "@utils/misc";
@@ -38,13 +38,13 @@ export default definePlugin({
     authors: [Devs.rootpoi, Devs.kraethis, Devs.ewlle],
     start() {
         SettingsPlugin.customEntries.push({
-            key: "endcord_startup_timings",
+            key: "larpcord_startup_timings",
             title: "Startup Timings",
             Component: StartupTimingPage,
             Icon: StopwatchTabIcon
         });
     },
     stop() {
-        removeFromArray(SettingsPlugin.customEntries, e => e.key === "endcord_startup_timings");
+        removeFromArray(SettingsPlugin.customEntries, e => e.key === "larpcord_startup_timings");
     },
 });

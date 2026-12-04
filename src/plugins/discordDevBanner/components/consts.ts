@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -13,7 +13,7 @@ export const settings = definePluginSettings({
     format: {
         component: ({ setValue }) => FormatSetting(setValue),
         type: OptionType.COMPONENT,
-        default: "{endcordIcon} Endcord {endcordVersion} ({endcordHash})",
+        default: "{larpcordIcon} LarpCord {larpcordVersion} ({larpcordHash})",
         restartNeeded: true
     }
 });
@@ -33,12 +33,12 @@ export const settingVariables = [
     "{buildNumber} - Discord build number (e.g. 123456)",
     "{buildHash} - Discord build hash (e.g. 123456789)",
     "",
-    "Endcord Variables:",
-    "{endcordIcon} - Endcord icon",
-    "{endcordName} - Endcord",
-    "{endcordVersion} - Version of Endcord (e.g. 1.0.0)",
-    "{endcordHash} - Endcord build hash (e.g. 123456789)",
-    "{endcordPlatform} - Platform Endcord is running on (e.g. Dev Build)",
+    "LarpCord Variables:",
+    "{larpcordIcon} - LarpCord icon",
+    "{larpcordName} - LarpCord",
+    "{larpcordVersion} - Version of LarpCord (e.g. 1.0.0)",
+    "{larpcordHash} - LarpCord build hash (e.g. 123456789)",
+    "{larpcordPlatform} - Platform LarpCord is running on (e.g. Dev Build)",
     "",
     "Endcord Desktop Variables:",
     "{desktopHash} - Endcord Desktop build hash (e.g. 123456789)",

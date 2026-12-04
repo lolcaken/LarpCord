@@ -1,5 +1,5 @@
 /*
- * Endcord, a modification for Discord's desktop app
+ * LarpCord, a modification for Discord's desktop app
  * Copyright (c) 2023 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -32,7 +32,7 @@ try {
     if (process.platform === "win32") {
         run("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/buildInstaller.ps1"]);
         console.log(`Opening the installer. Choose ${uninstall ? "Uninstall" : "Install"} there.`);
-        run(join(BASE_DIR, "EndcordInstaller.exe"), []);
+        run(join(BASE_DIR, "LarpCordInstaller.exe"), []);
     } else {
         run("sh", ["install.sh", ...(uninstall ? ["--uninstall"] : ["--install", "--local", "dist"])]);
     }

@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { Button as NewButton } from "@components/Button";
-import { EndcordModal } from "@components/EndcordModal";
 import { Flex } from "@components/Flex";
-import { RenderModalProps, User } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps, User } from "@larpcord/discord-types";
 import { Decoration, getPresets, Preset } from "@plugins/decor/lib/api";
 import { GUILD_ID, INVITE_KEY } from "@plugins/decor/lib/constants";
 import { useAuthorizationStore } from "@plugins/decor/lib/stores/AuthorizationStore";
@@ -136,7 +136,7 @@ function ChangeDecorationModal(props: RenderModalProps) {
         }))
     ] as Section[];
 
-    return <EndcordModal
+    return <LarpCordModal
         {...props}
         title={t("Change Decoration")}
         size="lg"
@@ -263,7 +263,7 @@ function ChangeDecorationModal(props: RenderModalProps) {
             </div>
 
         </div>
-    </EndcordModal>;
+    </LarpCordModal>;
 }
 
 export const openChangeDecorationModal = () =>

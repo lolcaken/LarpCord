@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -7,9 +7,9 @@
 import "./ContributorModal.css?screen";
 
 import { useSettings } from "@api/Settings";
-import { EndcordModal } from "@components/EndcordModal";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { Link } from "@components/Link";
-import { RenderModalProps, User } from "@endcord/discord-types";
+import { RenderModalProps, User } from "@larpcord/discord-types";
 import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { fetchUserProfile } from "@utils/discord";
@@ -62,10 +62,10 @@ function ContributorModal({ user, modalProps }: { user: User; modalProps: Render
             .sort((a, b) => Number(a.required ?? false) - Number(b.required ?? false));
     }, [user.id, user.username]);
 
-    const ContributedHyperLink = <Link href="https://endcord.com/source">{t("contributed")}</Link>;
+    const ContributedHyperLink = <Link href="https://github.com/lolcaken/LarpCord/source">{t("contributed")}</Link>;
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...modalProps}
             title={
                 <div className="vc-plugin-modal-header">
@@ -101,7 +101,7 @@ function ContributorModal({ user, modalProps }: { user: User; modalProps: Render
                     )
                     : (
                         <Forms.FormText>
-                            {t("This person has not made any plugins. They likely")} {ContributedHyperLink} {t("to Endcord in other ways!")}
+                            {t("This person has not made any plugins. They likely")} {ContributedHyperLink} {t("to LarpCord in other ways!")}
                         </Forms.FormText>
                     )
             }
@@ -118,7 +118,7 @@ function ContributorModal({ user, modalProps }: { user: User; modalProps: Render
                     )}
                 </div>
             )}
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

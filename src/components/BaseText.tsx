@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import "./BaseText.css";
 
-import type { Text as DiscordText } from "@endcord/discord-types";
+import type { Text as DiscordText } from "@larpcord/discord-types";
 import { classNameFactory } from "@utils/css";
 import { classes } from "@utils/misc";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";

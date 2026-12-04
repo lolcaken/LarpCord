@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 rootpoi and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -32,7 +32,7 @@ const text = args => args.map(a => typeof a === "string" ? a : JSON.stringify(a)
 page.on("console", async e => {
     try {
         const args = await Promise.all(e.args().map(a => a.jsonValue().catch(() => null)));
-        if (args[0] === "[Endcord]" && args[1] === "Reporter:" && args[2] === "Finished test") finished();
+        if (args[0] === "[LarpCord]" && args[1] === "Reporter:" && args[2] === "Finished test") finished();
         if (phase !== "load" && e.type() === "error") logged.push({ phase, text: text(args) });
     } catch { }
 });
@@ -44,12 +44,12 @@ await Promise.race([testDone, new Promise(r => setTimeout(r, 300_000))]);
 
 // Plugins normally start once Discord has connected, which the login page never does
 phase = "start";
-await page.evaluate(() => Endcord.Webpack._resolveReady());
+await page.evaluate(() => LarpCord.Webpack._resolveReady());
 await new Promise(r => setTimeout(r, 8000));
 const startErrors = logged.filter(l => l.phase === "start").map(l => l.text);
 
 const names = await page.evaluate(() => {
-    const { plugins } = Endcord.Plugins;
+    const { plugins } = LarpCord.Plugins;
     return Object.keys(plugins).filter(n => {
         const p = plugins[n];
         return p.started && !p.required && !p.isDependency && !n.endsWith("API");
@@ -62,7 +62,7 @@ for (const [step, fn] of [["off", "stopPlugin"], ["on again", "startPlugin"]]) {
     for (const name of names) {
         const before = logged.length;
         const result = await page.evaluate((name, fn) => {
-            const PM = Endcord.Plugins;
+            const PM = LarpCord.Plugins;
             try { return { ok: PM[fn](PM.plugins[name]) !== false }; } catch (e) { return { ok: false, threw: String(e?.stack ?? e).slice(0, 600) }; }
         }, name, fn);
         await new Promise(r => setTimeout(r, 30));

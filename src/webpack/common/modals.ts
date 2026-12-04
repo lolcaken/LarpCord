@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import * as t from "@endcord/discord-types";
+import * as t from "@larpcord/discord-types";
 import { filters, findByCodeLazy, mapMangledModuleLazy } from "@webpack";
 
 export const Modal: t.Modal = findByCodeLazy("leadingLayout:", "actions:", ".message");

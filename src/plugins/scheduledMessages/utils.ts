@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import * as DataStore from "@api/DataStore";
-import { Message } from "@endcord/discord-types";
-import { CloudUploadPlatform } from "@endcord/discord-types/enums";
+import { Message } from "@larpcord/discord-types";
+import { CloudUploadPlatform } from "@larpcord/discord-types/enums";
 import { Logger } from "@utils/Logger";
 import { ChannelStore, CloudUploader, Constants, FluxDispatcher, GuildStore, IconUtils, MessageActions, MessageStore, RestAPI, showToast, SnowflakeUtils, Toasts, UserStore } from "@webpack/common";
 

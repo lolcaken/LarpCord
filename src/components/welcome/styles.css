@@ -535,7 +535,7 @@ label.ec-welcome-row {
     letter-spacing: 0.01em;
 }
 
-/* Status tag with a square, like "Has Endcord" in the installer */
+/* Status tag with a square, like "Has LarpCord" in the installer */
 .ec-welcome-tag {
     display: inline-flex;
     align-items: center;

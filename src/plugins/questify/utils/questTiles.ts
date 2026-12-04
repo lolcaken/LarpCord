@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import type { Quest, QuestTaskWatchVideo, QuestTaskWatchVideoOnMobile } from "@endcord/discord-types";
-import { QuestTaskType } from "@endcord/discord-types/enums";
+import type { Quest, QuestTaskWatchVideo, QuestTaskWatchVideoOnMobile } from "@larpcord/discord-types";
+import { QuestTaskType } from "@larpcord/discord-types/enums";
 import { getQuestifySettings, useQuestifySettings } from "@plugins/questify/settings/access";
 import { defaultClaimedSubsort, defaultExpiredSubsort, defaultIgnoredSubsort, defaultQuestOrder, defaultUnclaimedSubsort, type QuestOrderStatus, type QuestSubsort, type QuestTileColorSetting, type QuestTileGradient } from "@plugins/questify/settings/def";
 import { getIgnoredQuestIDs } from "@plugins/questify/settings/ignoredQuests";

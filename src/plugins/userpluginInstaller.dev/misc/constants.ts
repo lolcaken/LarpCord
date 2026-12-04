@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 nin0
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -20,7 +20,7 @@ export function showInstallFinishedAlert(pluginToEnable: string, native: boolean
         confirmText: `Enable & ${native ? "restart" : "refresh"}`,
         cancelText: native ? "Restart" : "Refresh",
         onConfirm() {
-            !Endcord.Plugins.plugins[pluginToEnable] ? Endcord.Settings.plugins[pluginToEnable] = { enabled: true } : Endcord.Settings.plugins[pluginToEnable].enabled = true;
+            !LarpCord.Plugins.plugins[pluginToEnable] ? LarpCord.Settings.plugins[pluginToEnable] = { enabled: true } : LarpCord.Settings.plugins[pluginToEnable].enabled = true;
             native ? relaunch() : window.location.reload();
         },
         onCancel: () => native ? relaunch() : window.location.reload()

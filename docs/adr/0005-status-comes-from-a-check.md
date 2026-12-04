@@ -2,7 +2,7 @@
 
 ## Context
 
-Endcord shows a security card and memory numbers inside Discord. A card like that is only worth reading if it can also say something is wrong. A light that is always green says nothing, and a figure nobody measured stops people believing the checks that are real once they notice.
+LarpCord shows a security card and memory numbers inside Discord. A card like that is only worth reading if it can also say something is wrong. A light that is always green says nothing, and a figure nobody measured stops people believing the checks that are real once they notice.
 
 ## Decision
 

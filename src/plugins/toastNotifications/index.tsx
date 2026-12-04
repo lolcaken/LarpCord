@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { definePluginSettings } from "@api/Settings";
 import { Button } from "@components/Button";
-import { Channel, Message } from "@endcord/discord-types";
-import { UserNotificationSetting } from "@endcord/discord-types/enums";
+import { Channel, Message } from "@larpcord/discord-types";
+import { UserNotificationSetting } from "@larpcord/discord-types/enums";
 import { Devs } from "@utils/constants";
 import { t } from "@utils/i18n";
 import definePlugin, { makeRange, OptionType } from "@utils/types";

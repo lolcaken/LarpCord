@@ -7,11 +7,11 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
-using EndcordInstaller.Core;
-using EndcordInstaller.Localization;
+using LarpCordInstaller.Core;
+using LarpCordInstaller.Localization;
 using Path = System.Windows.Shapes.Path;
 
-namespace EndcordInstaller.UI
+namespace LarpCordInstaller.UI
 {
     /// <summary>
     /// Endcord Desktop's setup: the same exe as the installer, started as EndcordDesktopSetup.exe (or with --desktop).
@@ -68,7 +68,7 @@ namespace EndcordInstaller.UI
                 RenderOptions.SetBitmapScalingMode(mark, BitmapScalingMode.HighQuality);
                 left.Children.Add(mark);
             }
-            left.Children.Add(new TextBlock { Text = "Endcord", FontFamily = Ink.Display, FontSize = 17, FontWeight = FontWeights.SemiBold, Foreground = Ink.Frozen(Ink.Paper), VerticalAlignment = VerticalAlignment.Center });
+            left.Children.Add(new TextBlock { Text = "LarpCord", FontFamily = Ink.Display, FontSize = 17, FontWeight = FontWeights.SemiBold, Foreground = Ink.Frozen(Ink.Paper), VerticalAlignment = VerticalAlignment.Center });
             header.Children.Add(left);
             header.Children.Add(MakeCloseButton());
             root.Children.Add(header);

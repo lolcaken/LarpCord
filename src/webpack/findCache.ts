@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -11,10 +11,10 @@ import { localStorage } from "@utils/localStorage";
  * module first instead of walking every loaded module. If it no longer matches, the normal full search runs.
  */
 
-const STORAGE_KEY = "EndcordFindCache";
+const STORAGE_KEY = "LarpCordFindCache";
 const SAVE_DELAY = 10_000;
 
-export const SYM_FIND_CACHE_KEY = Symbol("Endcord.findCacheKey");
+export const SYM_FIND_CACHE_KEY = Symbol("LarpCord.findCacheKey");
 
 let loaded = false;
 let buildId: string | undefined;

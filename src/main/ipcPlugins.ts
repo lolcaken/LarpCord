@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -21,7 +21,7 @@ for (const [plugin, methods] of Object.entries(PluginNatives)) {
     const mappings = PluginIpcMappings[plugin] = {};
 
     for (const [methodName, method] of entries) {
-        const key = `EndcordPluginNative_${plugin}_${methodName}`;
+        const key = `LarpCordPluginNative_${plugin}_${methodName}`;
         handleIpc(key, method);
         mappings[methodName] = key;
     }

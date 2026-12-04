@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import type { Quest } from "@endcord/discord-types";
+import type { Quest } from "@larpcord/discord-types";
 import type { QuestIncludedTypes } from "@plugins/questify/utils/filtering";
 import { countIncludedUnclaimedQuests, getQuestStatus, QuestStatus } from "@plugins/questify/utils/questState";
 import { QuestStore } from "@webpack/common";

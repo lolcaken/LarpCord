@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-export const BACKUP_FORMAT = "endcord-server-backup";
+export const BACKUP_FORMAT = "larpcord-server-backup";
 /** What backups made before the rename say */
 export const OLD_BACKUP_FORMAT = "equicord-server-backup";
 export const BACKUP_VERSION = 1;

@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { traceFunction } from "@debug/Tracer";
-import type { FluxStore } from "@endcord/discord-types";
-import type { ModuleExports, ModuleFactory, WebpackRequire } from "@endcord/discord-types/webpack";
+import type { FluxStore } from "@larpcord/discord-types";
+import type { ModuleExports, ModuleFactory, WebpackRequire } from "@larpcord/discord-types/webpack";
 import { makeLazy, proxyLazy } from "@utils/lazy";
 import { LazyComponent } from "@utils/lazyReact";
 import { Logger } from "@utils/Logger";
@@ -62,7 +62,7 @@ export const filters = {
             return stringMatches(Function.prototype.toString.call(m), parsedCode);
         };
 
-        filter.$$endcordProps = [...code];
+        filter.$$larpcordProps = [...code];
         return withCacheKey(filter, "code", code);
     },
     byStoreName: (name: StoreNameFilter): FilterFn => {
@@ -87,7 +87,7 @@ export const filters = {
             return false;
         };
 
-        filter.$$endcordProps = [...code];
+        filter.$$larpcordProps = [...code];
         return withCacheKey(filter, "component", code);
     },
 
@@ -108,7 +108,7 @@ export type FactoryListernFn = (factory: AnyModuleFactory, moduleId: PropertyKey
 
 export const waitForSubscriptions = new Map<FilterFn, CallbackFn>();
 /**
- * Waits for a store, by the store's name. Endcord waits for dozens of stores, and testing each one against every
+ * Waits for a store, by the store's name. LarpCord waits for dozens of stores, and testing each one against every
  * export of every module was one of the bigger costs at startup; reading an export's constructor name once answers
  * all of them.
  */

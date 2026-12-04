@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -99,14 +99,14 @@ function withDependencies(index: ChunkIndex, ids: number[]) {
 /** Defines chunks in the page. The completion value stays undefined so nothing has to be sent back */
 function define(chunks: [id: number, code: string][]) {
     if (!chunks.length) return;
-    let code = "\"use strict\";window.EndcordChunks??={};\n";
+    let code = "\"use strict\";window.LarpCordChunks??={};\n";
     for (const [n, text] of chunks) {
         code += text;
         defined.add(n);
         if (Date.now() < captureUntil) startup?.chunks.set(n, text);
     }
     // If they didn't run, loadPluginChunks may read them again
-    webFrame.executeJavaScript(`${code}void 0;\n//# sourceURL=file:///EndcordPlugins`).catch(() => {
+    webFrame.executeJavaScript(`${code}void 0;\n//# sourceURL=file:///LarpCordPlugins`).catch(() => {
         for (const [n] of chunks) defined.delete(n);
     });
 }
@@ -181,10 +181,10 @@ function scheduleStartupWrite(path: string) {
         startup = undefined;
         if (!parts || !source) return;
 
-        // A chunk the page ran is gone from EndcordChunks. One still there wasn't needed (a plugin turned off since):
+        // A chunk the page ran is gone from LarpCordChunks. One still there wasn't needed (a plugin turned off since):
         // the file is written again without it, and a file that held only what ran stays as it is, so it isn't
         // rewritten, and scanned again by Defender, on every start
-        const unused = await webFrame.executeJavaScript("Object.keys(window.EndcordChunks ?? {})").catch(() => null);
+        const unused = await webFrame.executeJavaScript("Object.keys(window.LarpCordChunks ?? {})").catch(() => null);
         if (Array.isArray(unused)) {
             for (const id of unused) {
                 if (typeof id === "string" && /^c\d+$/.test(id) && parts.chunks.delete(Number(id.slice(1)))) parts.changed = true;
@@ -206,7 +206,7 @@ function scheduleStartupWrite(path: string) {
         const metaJson = JSON.stringify(meta);
         const chunkCode = chunks.map(([, code]) => code).join("");
         const tablesText = tables ? `${LOCALES_MARKER.slice(0, -1)}${tables}\n*/\n` : "";
-        const header = `/*endcord-startup ${Buffer.byteLength(metaJson)} ${Buffer.byteLength(parts.script)} ${Buffer.byteLength(chunkCode)} ${Buffer.byteLength(tablesText)} ${parts.key}*/\n`;
+        const header = `/*larpcord-startup ${Buffer.byteLength(metaJson)} ${Buffer.byteLength(parts.script)} ${Buffer.byteLength(chunkCode)} ${Buffer.byteLength(tablesText)} ${parts.key}*/\n`;
         const body = `${header}${metaJson}${parts.script}${chunkCode}${tablesText}`;
 
         // Stable and Canary share these files: write aside, then swap in. Synchronously: the first asynchronous file
@@ -278,7 +278,7 @@ export function loadRenderer(path: string, settings: Settings | null): string {
             scheduleStartupWrite(path);
         } catch (e) {
             // Every plugin can still be read on demand
-            console.error("[Endcord] Couldn't read the plugin code in renderer.js", e);
+            console.error("[LarpCord] Couldn't read the plugin code in renderer.js", e);
         }
         return script;
     } finally {
@@ -305,7 +305,7 @@ export function splitRenderer(file: Buffer, path: string, settings: Settings | n
             return [n, unescapeChunk(file.toString("utf-8", dataAt + offset, dataAt + offset + length))];
         }));
     } catch (e) {
-        console.error("[Endcord] Couldn't read the plugin code in renderer.js", e);
+        console.error("[LarpCord] Couldn't read the plugin code in renderer.js", e);
     }
 
     return file.toString("utf-8", 0, chunksAt + 1);
@@ -351,7 +351,7 @@ export function loadPluginChunks(ids: string[]) {
         if (startup && Date.now() < captureUntil) startup.changed = true;
         define(readChunks(fd, wanted));
     } catch (e) {
-        console.error("[Endcord] Couldn't read plugin code from renderer.js", e);
+        console.error("[LarpCord] Couldn't read plugin code from renderer.js", e);
     } finally {
         closeSync(fd);
     }

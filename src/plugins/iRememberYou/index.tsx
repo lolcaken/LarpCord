@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -7,7 +7,7 @@
 import "./styles.css";
 
 import { addMessagePreSendListener, removeMessagePreSendListener } from "@api/MessageEvents";
-import { filled, pixelIcon, SOFT } from "@components/EndcordIcons";
+import { filled, pixelIcon, SOFT } from "@components/LarpCordIcons";
 import SettingsPlugin from "@plugins/_core/settings";
 import { Devs } from "@utils/constants";
 import { removeFromArray } from "@utils/misc";
@@ -44,7 +44,7 @@ export default definePlugin({
     async start() {
         // The tab can open before the saved data has loaded, or after loading it failed: it shows an empty list then
         SettingsPlugin.customEntries.push({
-            key: "endcord_i_remember_you",
+            key: "larpcord_i_remember_you",
             title: "I Remember You",
             Component: () => <DataUI usersCollection={(this.dataManager as Data | undefined)?.usersCollection ?? {}} />,
             Icon: EyeTabIcon
@@ -62,7 +62,7 @@ export default definePlugin({
     },
 
     stop() {
-        removeFromArray(SettingsPlugin.customEntries, e => e.key === "endcord_i_remember_you");
+        removeFromArray(SettingsPlugin.customEntries, e => e.key === "larpcord_i_remember_you");
 
         const dataManager = this.dataManager as Data | undefined;
         if (!dataManager) return;

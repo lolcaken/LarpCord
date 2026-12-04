@@ -1,14 +1,14 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { Button } from "@components/Button";
-import { EndcordModal } from "@components/EndcordModal";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Heading } from "@components/Heading";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { ScheduledAttachment } from "@plugins/scheduledMessages/types";
 import { addScheduledMessage, getChannelDisplayInfo } from "@plugins/scheduledMessages/utils";
 import { classNameFactory } from "@utils/css";
@@ -71,7 +71,7 @@ function ScheduleTimeModalInner({ channelId, content, attachments, rootProps, cl
     };
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...rootProps}
             size="sm"
             title={t("Schedule Message")}
@@ -140,7 +140,7 @@ function ScheduleTimeModalInner({ channelId, content, attachments, rootProps, cl
                     <span>{error}</span>
                 </div>
             )}
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

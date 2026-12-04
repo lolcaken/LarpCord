@@ -24,7 +24,7 @@ permissions:
 
 jobs:
     TestPlugins:
-        if: github.repository == 'Endcord/Endcord'
+        if: github.repository == 'lolcaken/LarpCord'
         runs-on: ubuntu-latest
         permissions:
             contents: read
@@ -45,7 +45,7 @@ jobs:
               run: |
                   pnpm install --frozen-lockfile
 
-            - name: Build Endcord Reporter Version
+            - name: Build LarpCord Reporter Version
               run: pnpm buildReporter
 
             - name: Run Reporter

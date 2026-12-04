@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { definePluginSettings } from "@api/Settings";
-import { EndcordModal } from "@components/EndcordModal";
-import type { Guild } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import type { Guild } from "@larpcord/discord-types";
 import { Devs } from "@utils/constants";
 import { t } from "@utils/i18n";
 import { openModal } from "@utils/modal";
@@ -190,7 +190,7 @@ function MemberCountModal({ guildId, name, ...props }: { guildId: string; name: 
     };
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...props}
             size="sm"
             title={t("Member count for {name}", { name })}
@@ -210,7 +210,7 @@ function MemberCountModal({ guildId, name, ...props }: { guildId: string; name: 
                     <TextInput value={online} onChange={setOnline} placeholder="48000" inputMode="numeric" />
                 </label>
             </form>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 

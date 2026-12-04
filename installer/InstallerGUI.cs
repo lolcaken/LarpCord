@@ -3,16 +3,16 @@ using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
-using EndcordInstaller.Core;
-using EndcordInstaller.Tests;
-using EndcordInstaller.UI;
+using LarpCordInstaller.Core;
+using LarpCordInstaller.Tests;
+using LarpCordInstaller.UI;
 
-[assembly: AssemblyTitle("Endcord Installer")]
-[assembly: AssemblyDescription("Official Endcord desktop installer & migration suite. Installs, updates, repairs, migrates settings, or removes the open-source Endcord Discord client modification.")]
+[assembly: AssemblyTitle("LarpCord Client Installer")]
+[assembly: AssemblyDescription("Official LarpCord desktop installer & migration suite. Installs, updates, repairs, migrates settings, or removes the open-source LarpCord Discord client modification.")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("Endcord")]
-[assembly: AssemblyProduct("Endcord")]
-[assembly: AssemblyCopyright("Copyright © 2026 Endcord. Licensed under GPL-3.0-or-later.")]
+[assembly: AssemblyCompany("LarpCord")]
+[assembly: AssemblyProduct("LarpCord")]
+[assembly: AssemblyCopyright("Copyright © 2026 LarpCord. Licensed under GPL-3.0-or-later.")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 [assembly: AssemblyVersion("4.1.3.0")]
@@ -23,7 +23,7 @@ using EndcordInstaller.UI;
 [assembly: System.Resources.NeutralResourcesLanguage("en-US")]
 
 
-namespace EndcordInstaller
+namespace LarpCordInstaller
 {
     static class Program
     {
@@ -74,7 +74,7 @@ namespace EndcordInstaller
                 return 0;
             }
 
-            using (var single = TakeSingleInstance("Local\\EndcordInstaller"))
+            using (var single = TakeSingleInstance("Local\\LarpCordInstaller"))
             {
                 if (single == null) return 0;
                 var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnMainWindowClose };

@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -7,7 +7,7 @@
 import { getUserSettingLazy } from "@api/UserSettings";
 import { HeadingSecondary } from "@components/Heading";
 import { Paragraph } from "@components/Paragraph";
-import { VoiceState } from "@endcord/discord-types";
+import { VoiceState } from "@larpcord/discord-types";
 import { Devs } from "@utils/constants";
 import { t } from "@utils/i18n";
 import definePlugin from "@utils/types";
@@ -66,7 +66,7 @@ export default definePlugin({
     description: "Instantly screenshare when joining a voice channel with support for desktop sources, windows, and video input devices (cameras, capture cards)",
     tags: ["Media", "Voice"],
     authors: [Devs.rootpoi, Devs.kraethis, Devs.ewlle],
-    dependencies: ["EndcordToolbox"],
+    dependencies: ["LarpCordToolbox"],
     searchTerms: ["ScreenshareKeybind"],
     autoStartStream,
     settings,

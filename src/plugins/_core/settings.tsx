@@ -1,14 +1,14 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and Megumin
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { getIsEndcordHidden } from "@api/EndcordVisibility";
+import { getIsLarpCordHidden } from "@api/LarpCordVisibility";
 import { definePluginSettings } from "@api/Settings";
-import { BackupTabIcon, DiagnosticsTabIcon, EndcordLogoIcon, PatchHelperTabIcon, PluginsTabIcon, ThemesTabIcon, UpdaterTabIcon } from "@components/EndcordIcons";
 import { PlaceholderIcon } from "@components/Icons";
-import { BackupAndRestoreTab, DiagnosticsTab, EndcordTab, PatchHelperTab, PluginsTab, ThemesTab, UpdaterTab } from "@components/settings/tabs";
+import { BackupTabIcon, DiagnosticsTabIcon, LarpCordLogoIcon, PatchHelperTabIcon, PluginsTabIcon, ThemesTabIcon, UpdaterTabIcon } from "@components/LarpCordIcons";
+import { BackupAndRestoreTab, DiagnosticsTab, LarpCordTab, PatchHelperTab, PluginsTab, ThemesTab, UpdaterTab } from "@components/settings/tabs";
 import { Devs } from "@utils/constants";
 import { isTruthy } from "@utils/guards";
 import { t } from "@utils/i18n";
@@ -66,7 +66,7 @@ interface EntryOptions {
 const GLIDE_SHOWN = "ec-side-lit";
 
 /**
- * One hover highlight shared by Endcord's sidebar entries, sliding to whichever is under the pointer (like the
+ * One hover highlight shared by LarpCord's sidebar entries, sliding to whichever is under the pointer (like the
  * Control Center rows). Discord's own entries keep their hover. The highlight is a child of Discord's list, added
  * once; React leaves nodes it didn't create alone
  */
@@ -96,7 +96,7 @@ function glide(list: HTMLElement) {
     list.onpointerleave = () => light.classList.remove(GLIDE_SHOWN);
 }
 
-/** Tags an entry as Endcord's (going by the icon it renders) for the highlight */
+/** Tags an entry as LarpCord's (going by the icon it renders) for the highlight */
 function markEntry(icon: HTMLElement | null) {
     const item = icon?.closest<HTMLElement>("[data-settings-sidebar-item]");
     if (!item?.parentElement) return;
@@ -114,7 +114,7 @@ interface SettingsLayoutBuilder {
 const settings = definePluginSettings({
     settingsLocation: {
         type: OptionType.SELECT,
-        get description() { return t("Where to put the Endcord settings section"); },
+        get description() { return t("Where to put the LarpCord settings section"); },
         get options() {
             return [
                 { label: t("At the very top"), value: "top" },
@@ -126,9 +126,9 @@ const settings = definePluginSettings({
             ] as { label: string; value: SettingsLocation; default?: boolean; }[];
         }
     },
-    includeEndcordInfoWhenCopying: {
+    includeLarpCordInfoWhenCopying: {
         type: OptionType.BOOLEAN,
-        get description() { return t("Also copy Endcord info (Endcord, Electron, Chromium) when clicking the version info in the bottom left area of the Settings page"); },
+        get description() { return t("Also copy LarpCord info (LarpCord, Electron, Chromium) when clicking the version info in the bottom left area of the Settings page"); },
         default: true
     }
 });
@@ -199,53 +199,53 @@ export default definePlugin({
         if (originalLayoutBuilder.key !== "$Root") return layout;
         if (!Array.isArray(layout)) return layout;
 
-        if (layout.some(s => s?.key === "endcord_section")) return layout;
-        if (getIsEndcordHidden()) return layout;
+        if (layout.some(s => s?.key === "larpcord_section")) return layout;
+        if (getIsLarpCordHidden()) return layout;
 
         const { buildEntry } = this;
 
-        const endcordEntries: SettingsLayoutNode[] = [
+        const larpcordEntries: SettingsLayoutNode[] = [
             buildEntry({
-                key: "endcord_main",
-                title: "Endcord",
-                panelTitle: "Endcord Settings",
-                Component: EndcordTab,
-                Icon: EndcordLogoIcon
+                key: "larpcord_main",
+                title: "LarpCord",
+                panelTitle: "LarpCord Settings",
+                Component: LarpCordTab,
+                Icon: LarpCordLogoIcon
             }),
             buildEntry({
-                key: "endcord_plugins",
+                key: "larpcord_plugins",
                 title: "Plugins",
                 Component: PluginsTab,
                 Icon: PluginsTabIcon
             }),
             buildEntry({
-                key: "endcord_themes",
+                key: "larpcord_themes",
                 title: "Themes",
                 Component: ThemesTab,
                 Icon: ThemesTabIcon
             }),
             !IS_UPDATER_DISABLED && UpdaterTab && buildEntry({
-                key: "endcord_updater",
+                key: "larpcord_updater",
                 title: "Updater",
-                panelTitle: "Endcord Updater",
+                panelTitle: "LarpCord Updater",
                 Component: UpdaterTab,
                 Icon: UpdaterTabIcon
             }),
 
             buildEntry({
-                key: "endcord_backup_restore",
+                key: "larpcord_backup_restore",
                 title: "Backup & Restore",
                 Component: BackupAndRestoreTab,
                 Icon: BackupTabIcon
             }),
             buildEntry({
-                key: "endcord_diagnostics",
+                key: "larpcord_diagnostics",
                 title: "Diagnostics",
                 Component: DiagnosticsTab,
                 Icon: DiagnosticsTabIcon
             }),
             !IS_STANDALONE && PatchHelperTab && buildEntry({
-                key: "endcord_patch_helper",
+                key: "larpcord_patch_helper",
                 title: "Patch Helper",
                 Component: PatchHelperTab,
                 Icon: PatchHelperTabIcon
@@ -257,7 +257,7 @@ export default definePlugin({
                 if (Object.values(FallbackSectionTypes).includes(section)) return null;
 
                 return buildEntry({
-                    key: `endcord_deprecated_custom_${section}`,
+                    key: `larpcord_deprecated_custom_${section}`,
                     title: label,
                     Component: element,
                     Icon: PlaceholderIcon
@@ -265,11 +265,11 @@ export default definePlugin({
             })
         ].filter(isTruthy);
 
-        const endcordSection: SettingsLayoutNode = {
-            key: "endcord_section",
+        const larpcordSection: SettingsLayoutNode = {
+            key: "larpcord_section",
             type: LayoutTypes.SECTION,
-            useTitle: () => t("Endcord Settings"),
-            buildLayout: () => endcordEntries
+            useTitle: () => t("LarpCord Settings"),
+            buildLayout: () => larpcordEntries
         };
 
         const { settingsLocation } = settings.store;
@@ -292,7 +292,7 @@ export default definePlugin({
             idx += 1;
         }
 
-        layout.splice(idx, 0, endcordSection);
+        layout.splice(idx, 0, larpcordSection);
 
         return layout;
     },
@@ -302,12 +302,12 @@ export default definePlugin({
     customEntries: [] as EntryOptions[],
 
     get electronVersion() {
-        return EndcordNative.native.getVersions().electron || null;
+        return LarpCordNative.native.getVersions().electron || null;
     },
 
     get chromiumVersion() {
         try {
-            return EndcordNative.native.getVersions().chrome
+            return LarpCordNative.native.getVersions().chrome
                 // @ts-expect-error Typescript will add userAgentData IMMEDIATELY
                 || navigator.userAgentData?.brands?.find(b => b.brand === "Chromium" || b.brand === "Google Chrome")?.version
                 || null;
@@ -319,7 +319,7 @@ export default definePlugin({
     get additionalInfo() {
         if (IS_DEV) return " (Dev)";
         if (IS_WEB) return " (Web)";
-        if (IS_ENDCORD_DESKTOP) return ` (Endcord Desktop v${EndcordDesktopNative.app.getVersion()})`;
+        if (IS_LARPCORD_DESKTOP) return ` (Endcord Desktop v${EndcordDesktopNative.app.getVersion()})`;
         if (IS_STANDALONE) return " (Standalone)";
         return "";
     },
@@ -327,7 +327,7 @@ export default definePlugin({
     getInfoRows() {
         const { electronVersion, chromiumVersion, additionalInfo } = this;
 
-        const rows = [`Endcord ${gitHash}${additionalInfo}`];
+        const rows = [`LarpCord ${gitHash}${additionalInfo}`];
 
         if (electronVersion) rows.push(`Electron ${electronVersion}`);
         if (chromiumVersion) rows.push(`Chromium ${chromiumVersion}`);
@@ -336,7 +336,7 @@ export default definePlugin({
     },
 
     getInfoString() {
-        if (!settings.store.includeEndcordInfoWhenCopying) return "";
+        if (!settings.store.includeLarpCordInfoWhenCopying) return "";
         return `\n${this.getInfoRows().join("\n")}`;
     },
 

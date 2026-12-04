@@ -1,5 +1,5 @@
 /*
- * Endcord, a modification for Discord's desktop app
+ * LarpCord, a modification for Discord's desktop app
  * Copyright (c) 2022 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -58,8 +58,8 @@ export default definePlugin({
             replacement: {
                 // react.jsx)(AccountPanel, { ..., showTaglessAccountPanel: blah })
                 match: /(?<=\i\.jsxs?\)\()(\i),{(?=[^}]*?userTag:\i,occluded:)/,
-                // react.jsx(WrapperComponent, { EndcordOriginal: AccountPanel, ...
-                replace: "$self.PanelWrapper,{EndcordOriginal:$1,"
+                // react.jsx(WrapperComponent, { LarpCordOriginal: AccountPanel, ...
+                replace: "$self.PanelWrapper,{LarpCordOriginal:$1,"
             },
         },
         {
@@ -92,7 +92,7 @@ export default definePlugin({
         },
     ],
 
-    PanelWrapper({ EndcordOriginal, ...props }) {
+    PanelWrapper({ LarpCordOriginal, ...props }) {
         const { showTidalControls, showTidalLyrics, showSpotifyLyrics, showSpotifyControls, lyricsPosition } = settings.store;
         return (
             <>
@@ -112,7 +112,7 @@ export default definePlugin({
                     {showSpotifyLyrics && lyricsPosition === "below" && <SpotifyLyrics />}
                 </ErrorBoundary>
 
-                <EndcordOriginal {...props} />
+                <LarpCordOriginal {...props} />
             </>
         );
     },

@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -11,7 +11,7 @@ import { Logger } from "@utils/Logger";
 
 // Settings snapshots: one a day while Discord starts fine, and one before anything that toggles many plugins at
 // once. Local only, and without the keys and tokens a backup file leaves out too
-const STORE_KEY = "Endcord_settingsSnapshots";
+const STORE_KEY = "LarpCord_settingsSnapshots";
 const MAX_SNAPSHOTS = 14;
 const MAX_DAILY = 7;
 const DAILY_EVERY = 20 * 60 * 60_000;

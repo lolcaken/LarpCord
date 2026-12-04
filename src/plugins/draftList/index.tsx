@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import "./styles.css";
 
-import { EndcordModal } from "@components/EndcordModal";
-import { Channel } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { Channel } from "@larpcord/discord-types";
 import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { t } from "@utils/i18n";
@@ -49,7 +49,7 @@ function DraftsModal(props: { transitionState: number; onClose(): void; }) {
     };
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...props}
             size="md"
             title={t("Unsent messages")}
@@ -88,7 +88,7 @@ function DraftsModal(props: { transitionState: number; onClose(): void; }) {
                     })}
                 </ul>
             )}
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 
@@ -98,7 +98,7 @@ export function openDrafts() {
 
 export default definePlugin({
     name: "DraftList",
-    description: "Lists every chat where you left a message unsent, so you can go back and finish it. Open it from the Endcord Toolbox in the title bar.",
+    description: "Lists every chat where you left a message unsent, so you can go back and finish it. Open it from the LarpCord Toolbox in the title bar.",
     tags: ["Chat", "Utility"],
     authors: [Devs.rootpoi, Devs.kraethis, Devs.ewlle],
 

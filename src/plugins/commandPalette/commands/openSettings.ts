@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -29,11 +29,11 @@ export const DISCORD_SETTINGS_ROUTES: SettingsRoute[] = [
     { route: "authorized_apps", label: "Authorized Apps", keywords: ["oauth", "apps"] },
     { route: "family_center", label: "Family Center", keywords: ["family", "safety"] },
     { route: "advanced", label: "Advanced", keywords: ["developer"] },
-    { route: "endcord_main", label: "Endcord", keywords: ["endcord"] },
-    { route: "endcord_plugins", label: "Endcord Plugins", keywords: ["plugins"] },
-    { route: "endcord_themes", label: "Endcord Themes", keywords: ["themes", "css"] },
-    { route: "endcord_updater", label: "Endcord Updater", keywords: ["update"] },
-    { route: "endcord_backup_restore", label: "Endcord Backup & Restore", keywords: ["backup", "restore"] }
+    { route: "larpcord_main", label: "LarpCord", keywords: ["larpcord"] },
+    { route: "larpcord_plugins", label: "LarpCord Plugins", keywords: ["plugins"] },
+    { route: "larpcord_themes", label: "LarpCord Themes", keywords: ["themes", "css"] },
+    { route: "larpcord_updater", label: "LarpCord Updater", keywords: ["update"] },
+    { route: "larpcord_backup_restore", label: "LarpCord Backup & Restore", keywords: ["backup", "restore"] }
 ];
 
 const ROUTE_ALIASES = new Map<string, string[]>([
@@ -52,11 +52,11 @@ const ROUTE_ALIASES = new Map<string, string[]>([
     ["chat", ["chat_panel"]],
     ["authorized_apps", ["authorized_apps_panel"]],
     ["family_center", ["family_center_panel"]],
-    ["endcord_main", ["endcord_main_panel"]],
-    ["endcord_plugins", ["endcord_plugins_panel"]],
-    ["endcord_themes", ["endcord_themes_panel"]],
-    ["endcord_updater", ["endcord_updater_panel"]],
-    ["endcord_backup_restore", ["endcord_backup_restore_panel"]]
+    ["larpcord_main", ["larpcord_main_panel"]],
+    ["larpcord_plugins", ["larpcord_plugins_panel"]],
+    ["larpcord_themes", ["larpcord_themes_panel"]],
+    ["larpcord_updater", ["larpcord_updater_panel"]],
+    ["larpcord_backup_restore", ["larpcord_backup_restore_panel"]]
 ]);
 
 const ROUTE_LOOKUP = (() => {

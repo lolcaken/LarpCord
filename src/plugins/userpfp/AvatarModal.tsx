@@ -1,14 +1,14 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { set } from "@api/DataStore";
-import { EndcordModal } from "@components/EndcordModal";
 import { Heading } from "@components/Heading";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { Margins } from "@components/margins";
-import { RenderModalProps } from "@endcord/discord-types";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { classNameFactory } from "@utils/css";
 import { t } from "@utils/i18n";
 import { IconUtils, React, TextInput, Toasts, UserStore, useState } from "@webpack/common";
@@ -95,7 +95,7 @@ export function SetAvatarModal({ userId, modalProps }: { userId: string; modalPr
     }
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...modalProps}
             size="sm"
             title={t("Custom Avatar")}
@@ -157,6 +157,6 @@ export function SetAvatarModal({ userId, modalProps }: { userId: string; modalPr
                     />
                 </div>
             </div>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }

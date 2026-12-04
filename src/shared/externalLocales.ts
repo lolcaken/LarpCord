@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -11,7 +11,7 @@
  * uses no longer cost memory or parsing.
  */
 
-export const LOCALES_MARKER = "\n/*endcord-locales\n";
+export const LOCALES_MARKER = "\n/*larpcord-locales\n";
 
 export type LocaleKind = "dict" | "desc";
 

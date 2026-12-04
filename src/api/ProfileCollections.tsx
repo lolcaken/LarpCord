@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import ErrorBoundary from "@components/ErrorBoundary";
-import { User } from "@endcord/discord-types";
+import { User } from "@larpcord/discord-types";
 import { Logger } from "@utils/Logger";
 import { useEffect, useState } from "@webpack/common";
 import type { ReactNode } from "react";

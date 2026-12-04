@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -8,9 +8,9 @@ import { findGroupChildrenByChildId } from "@api/ContextMenu";
 import { get, set } from "@api/DataStore";
 import { showNotification } from "@api/Notifications";
 import { Flex } from "@components/Flex";
-import { Message, RenderModalProps } from "@endcord/discord-types";
+import { Message, RenderModalProps } from "@larpcord/discord-types";
 import { Devs } from "@utils/constants";
-import { ENDCORD_THEME } from "@utils/css";
+import { LARPCORD_THEME } from "@utils/css";
 import { t } from "@utils/i18n";
 import { ModalCloseButton, ModalContent, ModalHeader, ModalRoot, ModalSize, openModal } from "@utils/modal";
 import definePlugin from "@utils/types";
@@ -92,7 +92,7 @@ function RemindersModal({ rootProps }: { rootProps: RenderModalProps; }) {
     }
 
     return (
-        <ModalRoot {...rootProps} className={ENDCORD_THEME} size={ModalSize.MEDIUM}>
+        <ModalRoot {...rootProps} className={LARPCORD_THEME} size={ModalSize.MEDIUM}>
             <ModalHeader>
                 <Flex style={{ alignItems: "center", width: "100%" }}>
                     <Text variant="heading-lg/semibold" style={{ flexGrow: 1 }}>{t("Reminders (")}{list.length})</Text>

@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -28,7 +28,7 @@ import { ensureSafePath } from "./utils/ensureSafePath";
 import { makeLinksOpenExternally } from "./utils/externalLinks";
 import { handleIpc } from "./utils/ipc";
 
-const RENDERER_CSS_PATH = join(__dirname, IS_ENDCORD_DESKTOP ? "endcordDesktopRenderer.css" : "renderer.css");
+const RENDERER_CSS_PATH = join(__dirname, IS_LARPCORD_DESKTOP ? "endcordDesktopRenderer.css" : "renderer.css");
 
 mkdirSync(THEMES_DIR, { recursive: true });
 
@@ -135,7 +135,7 @@ ipcMain.on(IpcEvents.GET_MONACO_THEME, e => {
 });
 
 handleIpc(IpcEvents.OPEN_MONACO_EDITOR, async () => {
-    const title = "Endcord QuickCSS Editor";
+    const title = "LarpCord QuickCSS Editor";
     const existingWindow = BrowserWindow.getAllWindows().find(w => w.title === title);
     if (existingWindow && !existingWindow.isDestroyed()) {
         existingWindow.focus();
@@ -146,6 +146,9 @@ handleIpc(IpcEvents.OPEN_MONACO_EDITOR, async () => {
         title,
         autoHideMenuBar: true,
         darkTheme: true,
+        // Monaco brings its own editor, workers and heap (tens of MB). Closing the window takes the renderer process
+        // with it; this makes sure nothing of it is kept around afterwards
+        show: false,
         backgroundColor: nativeTheme.shouldUseDarkColors ? "#1e1e1e" : "white",
         webPreferences: {
             preload: join(__dirname, IS_DISCORD_DESKTOP ? "preload.js" : "endcordDesktopPreload.js"),
@@ -157,8 +160,17 @@ handleIpc(IpcEvents.OPEN_MONACO_EDITOR, async () => {
 
     makeLinksOpenExternally(win);
 
+    // Let go of the editor's heap the moment it closes, so reopening starts from zero instead of adding a second copy
+    win.on("closed", () => {
+        try {
+            win.webContents.session.clearCache();
+        } catch { }
+    });
+    win.once("ready-to-show", () => win.show());
+
     // Embedded as text, not base64: a third smaller in the main process bundle
     await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(monacoHtml)}`);
+    win.show();
 });
 
 handleIpc(IpcEvents.GET_RENDERER_CSS, () => readFile(RENDERER_CSS_PATH, "utf-8"));

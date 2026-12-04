@@ -1,6 +1,6 @@
 {
-    "name": "@endcord/discord-types",
-    "author": "Endcord Contributors",
+    "name": "@larpcord/discord-types",
+    "author": "LarpCord Contributors",
     "private": false,
     "description": "Typescript definitions for the webpack modules of the Discord Web app",
     "version": "1.0.1",
@@ -9,7 +9,7 @@
     "type": "module",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/Endcord/Endcord.git",
+        "url": "git+https://github.com/lolcaken/LarpCord.git",
         "directory": "packages/discord-types"
     },
     "dependencies": {

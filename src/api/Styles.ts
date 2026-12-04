@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -21,47 +21,47 @@ export interface Style {
     dom: HTMLStyleElement | null;
 }
 
-export const styleMap = window.EndcordStyles ??= new Map();
+export const styleMap = window.LarpCordStyles ??= new Map();
 
-export const endcordRootNode = document.createElement("endcord-root");
+export const larpcordRootNode = document.createElement("larpcord-root");
 /**
- * Houses all Endcord core styles. This includes all imported css files
+ * Houses all LarpCord core styles. This includes all imported css files
  */
-export const coreStyleRootNode = document.createElement("endcord-styles");
+export const coreStyleRootNode = document.createElement("larpcord-styles");
 /**
  * Houses all plugin specific managed styles
  */
-export const managedStyleRootNode = document.createElement("endcord-managed-styles");
+export const managedStyleRootNode = document.createElement("larpcord-managed-styles");
 /**
  * Houses the user's themes and quick css
  */
-export const userStyleRootNode = document.createElement("endcord-user-styles");
+export const userStyleRootNode = document.createElement("larpcord-user-styles");
 
-endcordRootNode.style.display = "none";
-endcordRootNode.append(coreStyleRootNode, managedStyleRootNode, userStyleRootNode);
+larpcordRootNode.style.display = "none";
+larpcordRootNode.append(coreStyleRootNode, managedStyleRootNode, userStyleRootNode);
 
 export function initStyles() {
-    const osValuesNode = createAndAppendStyle("endcord-os-theme-values", coreStyleRootNode);
-    createAndAppendStyle("endcord-text", coreStyleRootNode).textContent = generateTextCss();
-    const rendererCssNode = createAndAppendStyle("endcord-css-core", coreStyleRootNode);
-    const desktopCssNode = IS_ENDCORD_DESKTOP ? createAndAppendStyle("endcord-desktop-css-core", coreStyleRootNode) : null;
-    createAndAppendStyle("endcord-margins", coreStyleRootNode).textContent = generateMarginCss();
+    const osValuesNode = createAndAppendStyle("larpcord-os-theme-values", coreStyleRootNode);
+    createAndAppendStyle("larpcord-text", coreStyleRootNode).textContent = generateTextCss();
+    const rendererCssNode = createAndAppendStyle("larpcord-css-core", coreStyleRootNode);
+    const desktopCssNode = IS_LARPCORD_DESKTOP ? createAndAppendStyle("larpcord-desktop-css-core", coreStyleRootNode) : null;
+    createAndAppendStyle("larpcord-margins", coreStyleRootNode).textContent = generateMarginCss();
 
-    EndcordNative.native.getRendererCss().then(css => rendererCssNode.textContent = css);
+    LarpCordNative.native.getRendererCss().then(css => rendererCssNode.textContent = css);
     if (IS_DEV) {
-        EndcordNative.native.onRendererCssUpdate(newCss => {
+        LarpCordNative.native.onRendererCssUpdate(newCss => {
             rendererCssNode.textContent = newCss;
         });
     }
 
-    if (IS_ENDCORD_DESKTOP && EndcordDesktopNative.app.getRendererCss) {
+    if (IS_LARPCORD_DESKTOP && EndcordDesktopNative.app.getRendererCss) {
         EndcordDesktopNative.app.getRendererCss().then(css => desktopCssNode!.textContent = css);
         EndcordDesktopNative.app.onRendererCssUpdate(newCss => {
             desktopCssNode!.textContent = newCss;
         });
     }
 
-    EndcordNative.themes.getSystemValues().then(values => {
+    LarpCordNative.themes.getSystemValues().then(values => {
         const variables = Object.entries(values)
             .filter(([, v]) => !!v)
             .map(([k, v]) => `--${k}: ${v};`)
@@ -71,21 +71,21 @@ export function initStyles() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    document.documentElement.append(endcordRootNode);
+    document.documentElement.append(larpcordRootNode);
 }, { once: true });
 
 let screenStyles: HTMLStyleElement | undefined;
 
 /**
- * Adds the styles of Endcord's own screens, imported with `?screen`: settings, dialogs, the welcome screen. Discord's page
+ * Adds the styles of LarpCord's own screens, imported with `?screen`: settings, dialogs, the welcome screen. Discord's page
  * doesn't carry them until one of those is first drawn, so each restyle of Discord has fewer rules to match.
  * Call it when such a screen renders; after the first call it does nothing
  */
 export function enableScreenStyles() {
     if (screenStyles) return;
 
-    const node = screenStyles = createAndAppendStyle("endcord-screens", coreStyleRootNode);
-    const queued = window.EndcordScreenStyles ??= [];
+    const node = screenStyles = createAndAppendStyle("larpcord-screens", coreStyleRootNode);
+    const queued = window.LarpCordScreenStyles ??= [];
     // The desktop build keeps the core's own screen styles with the plugin code outside the script, and queues where
     // each one is instead (see getScreenStyle)
     const text = (entry: string | { k: string; }) => typeof entry === "string" ? entry : getScreenStyle(entry.k);
@@ -121,7 +121,7 @@ export function enableStyle(name: string) {
 
     if (!style.dom) {
         style.dom = document.createElement("style");
-        style.dom.dataset.endcordName = style.name;
+        style.dom.dataset.larpcordName = style.name;
     }
     compileStyle(style);
 

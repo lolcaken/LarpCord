@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -7,7 +7,7 @@
 import { definePluginSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { OpenExternalIcon } from "@components/Icons";
-import { Message, MessageAttachment } from "@endcord/discord-types";
+import { Message, MessageAttachment } from "@larpcord/discord-types";
 import { Devs } from "@utils/constants";
 import { t } from "@utils/i18n";
 import { Logger } from "@utils/Logger";
@@ -16,7 +16,7 @@ import { Tooltip, useEffect, useMemo, useRef, useState } from "@webpack/common";
 
 import managedStyle from "./styles.css?managed";
 
-const Native = EndcordNative.pluginHelpers.PdfViewer as PluginNative<typeof import("./native")>;
+const Native = LarpCordNative.pluginHelpers.PdfViewer as PluginNative<typeof import("./native")>;
 const logger = new Logger("PdfViewer");
 
 const PDFJS_VERSION = "3.11.174";
@@ -505,7 +505,7 @@ function Preview({ attachment }: { attachment: MessageAttachment; }) {
                     {open ? <EyeClosed /> : <EyeOpen />}
                 </IconBtn>
 
-                <IconBtn label={t("Open in browser")} onClick={() => EndcordNative.native.openExternal(attachment.url)}>
+                <IconBtn label={t("Open in browser")} onClick={() => LarpCordNative.native.openExternal(attachment.url)}>
                     <OpenExternalIcon height={18} width={18} />
                 </IconBtn>
             </div>

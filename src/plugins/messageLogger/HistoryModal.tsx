@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordModal } from "@components/EndcordModal";
 import ErrorBoundary from "@components/ErrorBoundary";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { TooltipContainer } from "@components/TooltipContainer";
-import { RenderModalProps } from "@endcord/discord-types";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { classNameFactory } from "@utils/css";
 import { t } from "@utils/i18n";
 import { Margins } from "@utils/margins";
@@ -39,7 +39,7 @@ export function HistoryModal({ modalProps, message }: { modalProps: RenderModalP
     const contents = [...message.editHistory.map(m => m.content), message.content];
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...modalProps}
             size="lg"
             title={t("Message Edit History")}
@@ -87,6 +87,6 @@ export function HistoryModal({ modalProps, message }: { modalProps: RenderModalP
             <div className={classes(CodeContainerClasses.markup, MiscClasses.messageContent, Margins.top20)}>
                 {parseEditContent(contents[currentTab], message)}
             </div>
-        </EndcordModal>
+        </LarpCordModal>
     );
 }

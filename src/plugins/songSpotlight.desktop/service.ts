@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -25,4 +25,4 @@ export function useRender(song: Song) {
     return { failed, render };
 }
 
-export const Native = EndcordNative.pluginHelpers.SongSpotlight as PluginNative<typeof import("./native")>;
+export const Native = LarpCordNative.pluginHelpers.SongSpotlight as PluginNative<typeof import("./native")>;

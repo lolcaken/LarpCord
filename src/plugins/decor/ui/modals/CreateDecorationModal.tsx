@@ -1,14 +1,14 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordModal } from "@components/EndcordModal";
 import ErrorBoundary from "@components/ErrorBoundary";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { Link } from "@components/Link";
 import { Notice } from "@components/Notice";
-import { RenderModalProps } from "@endcord/discord-types";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { GUILD_ID, INVITE_KEY, RAW_SKU_ID } from "@plugins/decor/lib/constants";
 import { useCurrentUserDecorationsStore } from "@plugins/decor/lib/stores/CurrentUserDecorationsStore";
 import { cl, DecorationModalClasses, requireAvatarDecorationModal, requireCreateStickerModal } from "@plugins/decor/ui";
@@ -55,7 +55,7 @@ function CreateDecorationModal(props: RenderModalProps) {
 
     const decoration = useMemo(() => fileUrl ? { asset: fileUrl, skuId: RAW_SKU_ID } : null, [fileUrl]);
 
-    return <EndcordModal
+    return <LarpCordModal
         {...props}
         size="lg"
         title={t("Create Decoration")}
@@ -138,7 +138,7 @@ function CreateDecorationModal(props: RenderModalProps) {
                         {t("Decor's Discord server")}</Link>{" "}{t("and allow direct messages.")}</Notice.Info>
             </ErrorBoundary>
         </div>
-    </EndcordModal>;
+    </LarpCordModal>;
 }
 
 export const openCreateDecorationModal = () =>

@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -11,7 +11,7 @@ import { DataStore } from "@api/index";
 import { definePluginSettings } from "@api/Settings";
 import BadgeAPIPlugin from "@plugins/_api/badges";
 import { Devs } from "@utils/constants";
-import { ENDCORD_THEME } from "@utils/css";
+import { LARPCORD_THEME } from "@utils/css";
 import { openInviteModal } from "@utils/discord";
 import { t, useI18n } from "@utils/i18n";
 import { LazyComponent } from "@utils/lazyReact";
@@ -41,7 +41,7 @@ import { AccountPicker, Shelf } from "./shelves";
 const settings = definePluginSettings({
     showOthers: {
         type: OptionType.BOOLEAN,
-        description: t("Show the profiles other Endcord users made with CustomProfile"),
+        description: t("Show the profiles other LarpCord users made with CustomProfile"),
         default: true,
         onChange: () => {
             // Reading the channel starts or stops with it
@@ -94,7 +94,7 @@ function currentSharable() {
 
 const NOT_MEMBER_WARNED = "customProfile_notMemberWarned";
 
-/** Shares the saved profile with other Endcord users, and says so when it couldn't be */
+/** Shares the saved profile with other LarpCord users, and says so when it couldn't be */
 async function shareMyProfile(myId: string, data: CustomProfileData | null) {
     const result = await publishProfile(myId, data);
     if (result === "not-member" && data) {
@@ -103,7 +103,7 @@ async function shareMyProfile(myId: string, data: CustomProfileData | null) {
         DataStore.set(NOT_MEMBER_WARNED, true).catch(() => { });
         Alerts.show({
             title: t("Only you can see this profile for now"),
-            body: t("Endcord users see each other's profiles through the Endcord Discord server. Join it and save your profile again, and everyone using Endcord sees it too."),
+            body: t("LarpCord users see each other's profiles through the LarpCord Discord server. Join it and save your profile again, and everyone using LarpCord sees it too."),
             confirmText: t("Join the server"),
             cancelText: t("Not now"),
             onConfirm: () => openInviteModal(PROFILES_INVITE, PROFILES_GUILD_ID).catch(() => { })
@@ -113,9 +113,9 @@ async function shareMyProfile(myId: string, data: CustomProfileData | null) {
     } else if (result === "later") {
         // The profiles channel takes one message per person every few minutes; this save goes out when it may
         const minutes = Math.max(1, Math.ceil((sharingRetryAt() - Date.now()) / 60_000));
-        showToast(t("Saved. Other Endcord users see this change in {minutes} min.", { minutes }), Toasts.Type.MESSAGE);
+        showToast(t("Saved. Other LarpCord users see this change in {minutes} min.", { minutes }), Toasts.Type.MESSAGE);
     } else if (result === "failed") {
-        showToast(t("Couldn't share your profile with other Endcord users. It's saved, and it's shared the next time you save."), Toasts.Type.FAILURE);
+        showToast(t("Couldn't share your profile with other LarpCord users. It's saved, and it's shared the next time you save."), Toasts.Type.FAILURE);
     }
 }
 
@@ -130,18 +130,37 @@ const DS_ENABLED = "customProfile_enabled";
 
 const DS_PRESETS = "customProfile_presets";
 
-const LS_KEY_DATA = "EndcordCP_data";
-const LS_KEY_ENABLED = "EndcordCP_enabled";
+const LS_KEY_DATA = "LarpCordCP_data";
+const LS_KEY_ENABLED = "LarpCordCP_enabled";
 const DS_ALL_DATA = "customProfile_allData";
 const DS_ALL_ENABLED = "customProfile_allEnabled";
-const LS_ALL_DATA = "EndcordCP_allData";
-const LS_ALL_ENABLED = "EndcordCP_allEnabled";
+const LS_ALL_DATA = "LarpCordCP_allData";
+const LS_ALL_ENABLED = "LarpCordCP_allEnabled";
 
 let storedData: CustomProfileData = {};
 let isEnabled = false;
 let domObserver: MutationObserver | null = null, _textRewritten = false; // only walk the page to restore text when some was rewritten
 let _origGetCurrentUser: (() => any) | null = null;
 const _fakeUserCache = new Map<string, { v: number; src: any; fake: any }>();
+const FAKE_USER_CACHE_SIZE = 250;
+
+/** Least-recently-used, O(1): the oldest profile is dropped instead of emptying the cache at 250, which made every profile on screen rebuild at once */
+function fakeUserGet(id: string) {
+    const entry = _fakeUserCache.get(id);
+    if (entry) {
+        _fakeUserCache.delete(id);
+        _fakeUserCache.set(id, entry);
+    }
+    return entry;
+}
+function fakeUserSet(id: string, entry: { v: number; src: any; fake: any; }) {
+    _fakeUserCache.delete(id);
+    _fakeUserCache.set(id, entry);
+    if (_fakeUserCache.size > FAKE_USER_CACHE_SIZE) {
+        const oldest = _fakeUserCache.keys().next().value;
+        if (oldest !== undefined) _fakeUserCache.delete(oldest);
+    }
+}
 const _fakeUserBuilding = new WeakSet<object>();
 
 function wantsNitroLook(pd: CustomProfileData | null | undefined): boolean {
@@ -184,7 +203,7 @@ let allAccountsEnabled: Record<string, boolean> = {};
 // Saved presets, by account id
 let allPresetsData: Record<string, SavedPreset[]> = {};
 
-const LS_PRESETS = "EndcordCP_presets";
+const LS_PRESETS = "LarpCordCP_presets";
 
 function rememberProfile(userId: string, badges?: any[]) {
     if (!userId) return;
@@ -475,7 +494,7 @@ let _avatarPatchApplied = false;
 function applyAvatarPatchEarly() {
     if (_avatarPatchApplied) return;
     try {
-        const IU = (window as any).Endcord?.Webpack?.findByProps?.("getUserAvatarURL");
+        const IU = (window as any).LarpCord?.Webpack?.findByProps?.("getUserAvatarURL");
         if (!IU?.getUserAvatarURL) return;
         const orig = IU.getUserAvatarURL;
         IU.getUserAvatarURL = function (user: any, ...args: any[]) {
@@ -1032,7 +1051,7 @@ function forceAccountPanelRerender() {
         try { (UserStore as any)?.emitChange?.(); } catch { }
         try { (UserProfileStore as any)?.emitChange?.(); } catch { }
         try {
-            const MAS = (window as any).Endcord?.Webpack?.findByProps?.("getUsers", "getValidUsers");
+            const MAS = (window as any).LarpCord?.Webpack?.findByProps?.("getUsers", "getValidUsers");
             MAS?.emitChange?.();
         } catch { }
         if (isEnabled) startDomObserver();
@@ -1047,7 +1066,7 @@ function CustomProfileModal({ rootProps }: { rootProps: any; }) {
     const shop = useShopCollectibles();
     const nameFonts = React.useMemo(() => enumEntries(() => DisplayNameFonts), []);
     const nameEffects = React.useMemo(() => enumEntries(() => DisplayNameEffects), []);
-    // The shop's decorations, then the ones it no longer sells that Endcord still knows
+    // The shop's decorations, then the ones it no longer sells that LarpCord still knows
     const decorations = React.useMemo(() => {
         const seen = new Set<string>();
         return [...shop.byType[CollectibleType.AVATAR_DECORATION].map(dec => ({ id: dec.skuId, label: dec.name })), ...AVATAR_DECORATIONS]
@@ -1064,13 +1083,13 @@ function CustomProfileModal({ rootProps }: { rootProps: any; }) {
     const oldName = data.oldName ?? "";
     const accounts = React.useMemo(() => {
         try {
-            const MAS = (window as any).Endcord?.Webpack?.findByProps?.("getUsers", "getValidUsers");
+            const MAS = (window as any).LarpCord?.Webpack?.findByProps?.("getUsers", "getValidUsers");
             if (MAS?.getUsers) {
                 const users = MAS.getUsers();
                 if (Array.isArray(users) && users.length > 0) return users;
             }
 
-            const internalStore = (window as any).Endcord?.Webpack?.findStore?.("MultiAccountStore");
+            const internalStore = (window as any).LarpCord?.Webpack?.findStore?.("MultiAccountStore");
             if (internalStore?.getUsers) {
                 const users = internalStore.getUsers();
                 if (Array.isArray(users) && users.length > 0) return users;
@@ -1238,7 +1257,7 @@ function CustomProfileModal({ rootProps }: { rootProps: any; }) {
     const accentHex = data.accentColor != null ? `#${data.accentColor.toString(16).padStart(6, "0")}` : "";
 
     return (
-        <ModalRoot {...rootProps} className={ENDCORD_THEME} size="medium">
+        <ModalRoot {...rootProps} className={LARPCORD_THEME} size="medium">
             <ModalHeader separator={false}>
                 <div className="cp-header">
                     <EditIcon size={16} />
@@ -1255,7 +1274,7 @@ function CustomProfileModal({ rootProps }: { rootProps: any; }) {
             <ModalContent className="cp-content">
                 <div className="ec-modal-marker" hidden />
                 {/* A viewing choice, not part of the profile: applies at once, without Save */}
-                <Toggle label={t("Show the profiles other Endcord users made with CustomProfile")} checked={showOthers} onChange={v => settings.store.showOthers = v} />
+                <Toggle label={t("Show the profiles other LarpCord users made with CustomProfile")} checked={showOthers} onChange={v => settings.store.showOthers = v} />
                 <div className="cp-divider" />
                 <Field label={t("Username")} value={data.username ?? ""} placeholder="my_username_00" onChange={v => set("username", v)} />
                 <Field label={t("Display name")} value={data.globalName ?? ""} placeholder={t("My Name")} onChange={v => set("globalName", v)} />
@@ -1325,7 +1344,7 @@ function CustomProfileModal({ rootProps }: { rootProps: any; }) {
                 <SectionLabel>{t("Display name style")}</SectionLabel>
                 <DisplayNameStylePicker
                     value={data.displayNameStyles}
-                    previewName={data.globalName || UserStore.getCurrentUser()?.globalName || UserStore.getCurrentUser()?.username || "Endcord"}
+                    previewName={data.globalName || UserStore.getCurrentUser()?.globalName || UserStore.getCurrentUser()?.username || "LarpCord"}
                     fonts={nameFonts}
                     effects={nameEffects}
                     onChange={setNameStyles}
@@ -1359,7 +1378,7 @@ function CustomProfileButton() {
 export default definePlugin({
     name: "CustomProfile",
     enabledByDefault: true,
-    description: t("Visually customize your Discord profile (username, PFP, banner, badges, bio...). Other Endcord users see it too."),
+    description: t("Visually customize your Discord profile (username, PFP, banner, badges, bio...). Other LarpCord users see it too."),
     authors: [Devs.rootpoi],
     dependencies: ["HeaderBarAPI", "ContextMenuAPI"],
     settings,
@@ -1383,7 +1402,7 @@ export default definePlugin({
             const isMe = forceMe ?? (myId && user.id === myId);
             const pd = getProfileDataFor(user.id);
             if (!pd) return user;
-            const cached = user.id ? _fakeUserCache.get(user.id) : undefined;
+            const cached = user.id ? fakeUserGet(user.id) : undefined;
             if (cached && cached.v === _dataVersion && cached.src === user) return cached.fake;
 
             _fakeUserBuilding.add(user);
@@ -1503,8 +1522,7 @@ export default definePlugin({
             }
 
             if (user.id) {
-                if (_fakeUserCache.size > 250) _fakeUserCache.clear();
-                _fakeUserCache.set(user.id, { v: _dataVersion, src: user, fake: clone });
+                fakeUserSet(user.id, { v: _dataVersion, src: user, fake: clone });
             }
             return clone;
         } catch {
@@ -1694,11 +1712,10 @@ export default definePlugin({
                     const isMe = !!(myId && id === myId);
                     const pd = getProfileDataFor(id);
                     if (!pd) return orig;
-                    const hit = _fakeUserCache.get(id);
+                    const hit = fakeUserGet(id);
                     if (hit && hit.v === _dataVersion && hit.src === orig) return userIfStaffWorks(hit.fake, orig);
-                    if (_fakeUserCache.size > 250) _fakeUserCache.clear();
                     const fake = this.fakeCurrentUser(orig, isMe);
-                    _fakeUserCache.set(id, { v: _dataVersion, src: orig, fake });
+                    fakeUserSet(id, { v: _dataVersion, src: orig, fake });
                     return userIfStaffWorks(fake, orig);
                 };
 
@@ -1707,7 +1724,7 @@ export default definePlugin({
         } catch { }
 
         try {
-            const UU = (Endcord as any).Webpack?.findByProps?.("useName", "getGlobalName");
+            const UU = (LarpCord as any).Webpack?.findByProps?.("useName", "getGlobalName");
             if (UU && !UU._cp_name_hook) {
                 if (UU.getName) {
                     const orig = UU.getName.bind(UU);
@@ -1801,7 +1818,7 @@ export default definePlugin({
         } catch { }
 
         try {
-            const WP = (Endcord as any).Webpack;
+            const WP = (LarpCord as any).Webpack;
             const MAS = WP?.findByProps?.("getUsers", "getValidUsers", "getHasLoggedInAccounts");
             if (MAS && !MAS._cp_perfect_hook) {
                 const plugin = this;
@@ -1870,7 +1887,7 @@ export default definePlugin({
         } catch { }
 
         try {
-            const decoMod = (Endcord as any).Webpack?.findByProps?.("getAvatarDecorationURL");
+            const decoMod = (LarpCord as any).Webpack?.findByProps?.("getAvatarDecorationURL");
             if (decoMod?.getAvatarDecorationURL && !decoMod._cp_deco_hook) {
                 const origDeco = decoMod.getAvatarDecorationURL.bind(decoMod);
                 decoMod.getAvatarDecorationURL = (opts: any) => {

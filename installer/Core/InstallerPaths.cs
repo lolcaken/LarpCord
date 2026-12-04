@@ -1,11 +1,11 @@
 using System;
 using System.IO;
 
-namespace EndcordInstaller.Core
+namespace LarpCordInstaller.Core
 {
     /// <summary>
     /// All filesystem roots used by the installer. Everything goes through this class so the
-    /// test-suite can redirect the installer into a sandbox (ENDCORD_INSTALLER_ROAMING / _LOCAL).
+    /// test-suite can redirect the installer into a sandbox (LARPCORD_INSTALLER_ROAMING / _LOCAL).
     /// </summary>
     public sealed class InstallerPaths
     {
@@ -22,26 +22,26 @@ namespace EndcordInstaller.Core
 
         public static InstallerPaths FromEnvironment()
         {
-            string roaming = Environment.GetEnvironmentVariable("ENDCORD_INSTALLER_ROAMING");
+            string roaming = Environment.GetEnvironmentVariable("LARPCORD_INSTALLER_ROAMING");
             if (string.IsNullOrEmpty(roaming))
                 roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
 
-            string local = Environment.GetEnvironmentVariable("ENDCORD_INSTALLER_LOCAL");
+            string local = Environment.GetEnvironmentVariable("LARPCORD_INSTALLER_LOCAL");
             if (string.IsNullOrEmpty(local))
                 local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
 
             return new InstallerPaths(roaming, local);
         }
 
-        public string EndcordRoot { get { return Path.Combine(Roaming, "Endcord"); } }
-        public string Dist { get { return Path.Combine(EndcordRoot, "dist"); } }
-        public string SettingsDir { get { return Path.Combine(EndcordRoot, "settings"); } }
+        public string LarpCordRoot { get { return Path.Combine(Roaming, "LarpCord"); } }
+        public string Dist { get { return Path.Combine(LarpCordRoot, "dist"); } }
+        public string SettingsDir { get { return Path.Combine(LarpCordRoot, "settings"); } }
         public string SettingsFile { get { return Path.Combine(SettingsDir, "settings.json"); } }
         public string NativeSettingsFile { get { return Path.Combine(SettingsDir, "native-settings.json"); } }
         public string QuickCssFile { get { return Path.Combine(SettingsDir, "quickCss.css"); } }
-        public string ThemesDir { get { return Path.Combine(EndcordRoot, "themes"); } }
-        public string InstallerDir { get { return Path.Combine(EndcordRoot, "installer"); } }
-        public string BackupsDir { get { return Path.Combine(EndcordRoot, "backups"); } }
+        public string ThemesDir { get { return Path.Combine(LarpCordRoot, "themes"); } }
+        public string InstallerDir { get { return Path.Combine(LarpCordRoot, "installer"); } }
+        public string BackupsDir { get { return Path.Combine(LarpCordRoot, "backups"); } }
         public string PrefsFile { get { return Path.Combine(InstallerDir, "prefs.ini"); } }
         public string LogFile { get { return Path.Combine(InstallerDir, "last-run.log"); } }
         public string StagingDir { get { return Path.Combine(InstallerDir, "staging"); } }

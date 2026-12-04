@@ -1,10 +1,10 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2022 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { getIsEndcordHidden } from "@api/EndcordVisibility";
+import { getIsLarpCordHidden } from "@api/LarpCordVisibility";
 import ErrorBoundary from "@components/ErrorBoundary";
 import BadgeAPIPlugin from "@plugins/_api/badges";
 import type { DiscordBadgeRef } from "@plugins/_api/badges/discordBadges";
@@ -21,7 +21,7 @@ export const enum BadgeRarity {
     RARE = 2,
     EPIC = 3,
     MYTHIC = 5,
-    /** Endcord's own tier, above Discord's rarest. Only Endcord developers have it */
+    /** LarpCord's own tier, above Discord's rarest. Only LarpCord developers have it */
     CELESTIAL = 6
 }
 
@@ -31,7 +31,7 @@ export interface BadgeDetails {
     flavor?: string;
     /** Where the badge comes from, or when it was given */
     era?: string;
-    /** Small label above the description, such as "Endcord Badge" */
+    /** Small label above the description, such as "LarpCord Badge" */
     label?: string;
     /** How the badge is earned */
     text: string;
@@ -42,7 +42,7 @@ export interface BadgeDetails {
 
 export interface ProfileBadge {
     /**
-     * Badge id, unused by endcord, required by discord
+     * Badge id, unused by larpcord, required by discord
      */
     id: string,
     /** The tooltip to show on hover. Required for image badges */
@@ -76,7 +76,7 @@ export interface ProfileBadge {
     details?: BadgeDetails | ((userInfo: BadgeUserArgs) => BadgeDetails);
     /**
      * The Discord badge this one stands for, such as a badge CustomProfile shows. It then looks and opens exactly
-     * like Discord's own, with Discord's name, rarity and wording, instead of as an Endcord badge
+     * like Discord's own, with Discord's name, rarity and wording, instead of as an LarpCord badge
      */
     discordBadge?: DiscordBadgeRef;
 
@@ -88,9 +88,20 @@ export interface ProfileBadge {
 }
 
 /** Every badge this API hands to Discord carries this, so the badge list can tell them from Discord's own */
-export type AddedBadge = ProfileBadge & BadgeUserArgs & { isEndcordBadge: true; };
+export type AddedBadge = ProfileBadge & BadgeUserArgs & { isLarpCordBadge: true; };
 
 const Badges = new Set<ProfileBadge>();
+
+// One wrapper per component. A profile render used to allocate a fresh React component for every badge, every time
+const wrappedBadgeComponents = new WeakMap<ComponentType<any>, ComponentType<any>>();
+function wrapBadgeComponent(component: ComponentType<any>) {
+    let wrapped = wrappedBadgeComponents.get(component);
+    if (!wrapped) {
+        wrapped = ErrorBoundary.wrap(component, { noop: true });
+        wrappedBadgeComponents.set(component, wrapped);
+    }
+    return wrapped;
+}
 
 /**
  * Functions that get the final badge list of a profile (Discord's badges plus every added badge)
@@ -103,7 +114,7 @@ export const BadgeListProcessors = new Set<(profile: BadgeUserArgs, badges: any[
  * @param badge The badge to register
  */
 export function addProfileBadge(badge: ProfileBadge) {
-    badge.component &&= ErrorBoundary.wrap(badge.component, { noop: true });
+    badge.component &&= wrapBadgeComponent(badge.component);
     Badges.add(badge);
 }
 
@@ -130,10 +141,10 @@ export function _getBadges(args: BadgeUserArgs) {
             ? badge.getBadges(args).map(badge => ({
                 ...args,
                 ...badge,
-                component: badge.component && ErrorBoundary.wrap(badge.component, { noop: true }),
-                isEndcordBadge: true as const
+                component: badge.component && wrapBadgeComponent(badge.component),
+                isLarpCordBadge: true as const
             }))
-            : [{ ...args, ...badge, isEndcordBadge: true as const }];
+            : [{ ...args, ...badge, isLarpCordBadge: true as const }];
 
         if (badge.position === BadgePosition.START) {
             badges.unshift(...b);
@@ -148,13 +159,13 @@ export function _getBadges(args: BadgeUserArgs) {
             ...donorBadges.map(badge => ({
                 ...args,
                 ...badge,
-                isEndcordBadge: true as const
+                isLarpCordBadge: true as const
             }))
         );
     }
 
     // Hidden, only the badges that pass as Discord's own stay
-    return getIsEndcordHidden() ? badges.filter(badge => badge.discordBadge) : badges;
+    return getIsLarpCordHidden() ? badges.filter(badge => badge.discordBadge) : badges;
 }
 
 export interface BadgeUserArgs {

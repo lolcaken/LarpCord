@@ -1,11 +1,11 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import type { Quest } from "@endcord/discord-types";
-import { QuestTaskType } from "@endcord/discord-types/enums";
+import type { Quest } from "@larpcord/discord-types";
+import { QuestTaskType } from "@larpcord/discord-types/enums";
 import { getQuestifySettings, useQuestifySettings } from "@plugins/questify/settings/access";
 import { ignoredQuestIDsKey } from "@plugins/questify/settings/def";
 import { QuestStore } from "@webpack/common";

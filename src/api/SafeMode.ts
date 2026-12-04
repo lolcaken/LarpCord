@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -21,7 +21,7 @@ function begin(): BootState {
     if (IS_REPORTER) return NORMAL_BOOT;
 
     try {
-        return EndcordNative.boot?.begin() ?? NORMAL_BOOT;
+        return LarpCordNative.boot?.begin() ?? NORMAL_BOOT;
     } catch (err) {
         logger.error("Couldn't read the start record", err);
         return NORMAL_BOOT;
@@ -33,7 +33,7 @@ export const bootState = begin();
 /** Plugins, themes and Custom CSS are off for this session, see @shared/bootGuard */
 export const IS_SAFE_MODE = bootState.safeMode;
 
-/** Plugins a person turns on and off themselves: not the ones Endcord needs, nor the APIs that come with others */
+/** Plugins a person turns on and off themselves: not the ones LarpCord needs, nor the APIs that come with others */
 export const isChoosablePlugin = (name: string) => name in Plugins && !getPluginFlag(name, "required") && !name.endsWith("API");
 
 /** The plugins someone turned on. Read by name, so plugins that are off stay unloaded */
@@ -57,7 +57,7 @@ let onGoodStart: (() => void) | undefined;
 function scheduleConfirm() {
     clearTimeout(healthyTimer);
     healthyTimer = setTimeout(() => {
-        EndcordNative.boot?.confirm(getChosenPlugins()).catch(() => { });
+        LarpCordNative.boot?.confirm(getChosenPlugins()).catch(() => { });
         onGoodStart?.();
         onGoodStart = undefined;
     }, HEALTHY_AFTER);
@@ -89,7 +89,7 @@ export function noteCrash(error: unknown) {
     clearTimeout(healthyTimer);
 
     const suspects = findSuspects(error);
-    if (suspects.length) EndcordNative.boot?.reportCrash(suspects).catch(() => { });
+    if (suspects.length) LarpCordNative.boot?.reportCrash(suspects).catch(() => { });
 }
 
 /** The crash screen was closed and Discord works again */
@@ -99,6 +99,6 @@ export function noteRecovered() {
 }
 
 export async function restartInSafeMode() {
-    await EndcordNative.boot?.requestSafeMode().catch(() => { });
+    await LarpCordNative.boot?.requestSafeMode().catch(() => { });
     relaunch();
 }

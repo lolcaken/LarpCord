@@ -1,12 +1,12 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import type { Pet } from "./pet";
 
-// A puppy that trots after the cat. Drawn for Endcord
+// A puppy that trots after the cat. Drawn for LarpCord
 
 const PALETTE: Record<string, string> = {
     o: "#3a2414", // outline

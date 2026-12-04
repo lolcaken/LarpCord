@@ -1,5 +1,5 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -7,7 +7,7 @@
 import "./style.css";
 
 import { InfoIcon } from "@components/Icons";
-import { Guild } from "@endcord/discord-types";
+import { Guild } from "@larpcord/discord-types";
 import { Devs } from "@utils/constants";
 import { openUserProfile } from "@utils/discord";
 import { t } from "@utils/i18n";

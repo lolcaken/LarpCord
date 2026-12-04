@@ -1,5 +1,5 @@
 /*
- * Endcord, a modification for Discord's desktop app
+ * LarpCord, a modification for Discord's desktop app
  * Copyright (c) 2022 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -18,9 +18,9 @@
 
 import { definePluginSettings } from "@api/Settings";
 import { CodeBlock } from "@components/CodeBlock";
-import { EndcordModal } from "@components/EndcordModal";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Heading } from "@components/Heading";
+import { LarpCordModal } from "@components/LarpCordModal";
 import { Devs } from "@utils/constants";
 import { copyWithToast } from "@utils/discord";
 import { t } from "@utils/i18n";
@@ -65,7 +65,7 @@ function decodeBase64Strings(base64Strings) {
 function openDecodedBase64Modal(decodedContent) {
     openModal(props => (
         <ErrorBoundary>
-            <EndcordModal
+            <LarpCordModal
                 {...props}
                 size="lg"
                 title={t("Decoded Base64 Content")}
@@ -81,7 +81,7 @@ function openDecodedBase64Modal(decodedContent) {
                         <CodeBlock key={index} content={content} lang="" />
                     ))}
                 </div>
-            </EndcordModal>
+            </LarpCordModal>
         </ErrorBoundary>
     ));
 }

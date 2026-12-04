@@ -1,13 +1,13 @@
 /*
- * Endcord, a Discord client mod
+ * LarpCord, a Discord client mod
  * Copyright (c) 2023 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { EndcordModal } from "@components/EndcordModal";
 import { FormSwitch } from "@components/FormSwitch";
 import { Heading } from "@components/Heading";
-import { RenderModalProps } from "@endcord/discord-types";
+import { LarpCordModal } from "@components/LarpCordModal";
+import { RenderModalProps } from "@larpcord/discord-types";
 import { encrypt } from "@plugins/invisibleChat.desktop/index";
 import { insertTextIntoChatInputBox } from "@utils/discord";
 import { t } from "@utils/i18n";
@@ -33,7 +33,7 @@ function EncModal(props: RenderModalProps) {
     };
 
     return (
-        <EndcordModal
+        <LarpCordModal
             {...props}
             size="sm"
             title={t("Encrypt Message")}
@@ -79,7 +79,7 @@ function EncModal(props: RenderModalProps) {
                     setNoCover(e);
                 }}
             />
-        </EndcordModal>
+        </LarpCordModal>
     );
 }
 
