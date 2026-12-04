@@ -20,7 +20,7 @@
 // LARPCORD_DESKTOP_APP points at another shell's resources/app folder.
 
 import { execFileSync } from "child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { homedir } from "os";
 import { dirname, join, resolve } from "path";
 import { fileURLToPath } from "url";
@@ -36,6 +36,10 @@ const FILES = [
     "endcordDesktopRenderer.js",
     "endcordDesktopRenderer.css"
 ];
+
+// The shell writes these shortcuts itself, so its bundled main.js is rebranded to LarpCord names once
+const SHORTCUT_FILE = "LarpCord Desktop.lnk";
+const LEGACY_SHORTCUT_FILE = "Endcord Desktop.lnk";
 
 function shellCandidates() {
     const explicit = process.env.LARPCORD_DESKTOP_APP;
@@ -90,6 +94,38 @@ for (const [from, to] of [[ICON_ICO, "icon.ico"], [ICON_PNG, "icon.png"]]) {
     if (existsSync(from)) copyFileSync(from, join(appDir, to));
 }
 
+// The shell names its shortcuts after itself and follows its own "App icon" setting. Rename the shortcuts it writes to
+// LarpCord (so Windows search finds "LarpCord") and put its icon choice back on the LarpCord mark.
+function brandShell() {
+    const mainJs = join(appDir, "main.js");
+    if (existsSync(mainJs)) {
+        const original = readFileSync(mainJs, "utf8");
+        if (original.includes(LEGACY_SHORTCUT_FILE)) {
+            const backup = join(appDir, "main.js.endcord");
+            if (!existsSync(backup)) copyFileSync(mainJs, backup);
+            writeFileSync(
+                mainJs,
+                original
+                    .replaceAll(LEGACY_SHORTCUT_FILE, SHORTCUT_FILE)
+                    .replace('description:"Endcord"', 'description:"LarpCord Desktop"')
+            );
+        }
+    }
+
+    const desktop = join(process.env.APPDATA ?? join(homedir(), ".config"), "Endcord Desktop", "desktop-settings.json");
+    if (existsSync(desktop)) {
+        try {
+            const settings = JSON.parse(readFileSync(desktop, "utf8"));
+            if (settings.icon === "discord") {
+                settings.icon = "endcord";
+                writeFileSync(desktop, JSON.stringify(settings));
+            }
+        } catch {
+            // A settings file we cannot read is left alone; the icon is cosmetic
+        }
+    }
+}
+
 // Shortcuts made by an earlier install still point at the old embedded icon; point them at the file instead
 function refreshShortcuts() {
     if (process.platform !== "win32") return;
@@ -101,9 +137,20 @@ function refreshShortcuts() {
 $ErrorActionPreference = 'SilentlyContinue'
 $icon = '${icon.replace(/'/g, "''")}'
 $exe = '${exe.replace(/'/g, "''")}'
+$legacy = '${LEGACY_SHORTCUT_FILE}'
+$name = '${SHORTCUT_FILE}'
 $shell = New-Object -ComObject WScript.Shell
 $dirs = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('StartMenu')) 'Programs'))
 foreach ($d in $dirs) {
+    $old = Join-Path $d $legacy
+    $new = Join-Path $d $name
+    if (Test-Path -LiteralPath $old) { Move-Item -LiteralPath $old -Destination $new -Force }
+    if (Test-Path -LiteralPath $new) {
+        $s = $shell.CreateShortcut($new)
+        $s.IconLocation = "$icon,0"
+        $s.Description = 'LarpCord Desktop'
+        $s.Save()
+    }
     Get-ChildItem -LiteralPath $d -Filter *.lnk -Recurse | ForEach-Object {
         $s = $shell.CreateShortcut($_.FullName)
         if ($s.TargetPath -ieq $exe) { $s.IconLocation = "$icon,0"; $s.Save() }
@@ -116,6 +163,7 @@ foreach ($d in $dirs) {
     }
 }
 
+brandShell();
 refreshShortcuts();
 
 console.log(`LarpCord is now the shell's mod: ${appDir}`);
