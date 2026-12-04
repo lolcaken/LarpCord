@@ -60,9 +60,9 @@ if (missing.length) {
     process.exit(1);
 }
 
-const ours = `// LarpCord `;
-const first = readFileSync(join(appDir, FILES[0]), "utf8").slice(0, 16);
-if (!first.startsWith(ours.trim())) {
+const ours = "// LarpCord ";
+const first = readFileSync(join(appDir, FILES[0]), "utf8").slice(0, ours.length);
+if (first !== ours) {
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
     const backup = join(process.env.APPDATA ?? join(homedir(), ".config"), "LarpCord", "backups", `desktop-app-${stamp}`);
     mkdirSync(backup, { recursive: true });
