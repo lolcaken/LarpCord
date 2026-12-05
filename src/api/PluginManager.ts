@@ -170,7 +170,10 @@ export const startAllPlugins = traceFunction("startAllPlugins", function startAl
         }
     }
 
-    if (deferred.length) requestAnimationFrame(() => setTimeout(() => runBootBatch(deferred), 0));
+    if (!deferred.length) return;
+    // A window that starts hidden in the tray has no first frame to wait for; its background plugins still start
+    if (document.hidden) setTimeout(() => runBootBatch(deferred), 0);
+    else requestAnimationFrame(() => setTimeout(() => runBootBatch(deferred), 0));
 });
 
 /** The API plugins a plugin uses through its definition, without listing them in dependencies */
