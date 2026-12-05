@@ -321,11 +321,14 @@ if (siteOnly) {
 
 // ---- 5. Public repo --------------------------------------------------------------------------------
 
-// A sibling clone is used when it exists. Otherwise this checkout can be the public repo itself (the usual case for
-// lolcaken/LarpCord), in which case the release commit goes straight onto this tree and --push sends it.
-const publicRepo = process.env.LARPCORD_PUBLIC_REPO ?? (
-    existsSync(join(PUBLIC_REPO, ".git")) ? PUBLIC_REPO : ROOT
-);
+// This checkout is the public repo when its own origin is lolcaken/LarpCord, so the release commit goes straight onto
+// this tree and --push sends it. A sibling clone is only used for a checkout of another remote (a contributor's fork)
+const publicRepo = process.env.LARPCORD_PUBLIC_REPO ?? (() => {
+    try {
+        if (/lolcaken\/LarpCord\b/i.test(git(ROOT, "remote", "get-url", "origin"))) return ROOT;
+    } catch { }
+    return PUBLIC_REPO;
+})();
 const releasesItself = resolve(publicRepo) === resolve(ROOT);
 step(`Committing the release in ${publicRepo}`);
 if (!existsSync(join(publicRepo, ".git"))) fail(`${publicRepo} is not a git clone; set LARPCORD_PUBLIC_REPO`);
