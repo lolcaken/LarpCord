@@ -35,18 +35,21 @@ import { execFileSync } from "child_process";
 import { createHash, createPrivateKey, createPublicKey, sign, verify } from "crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { homedir } from "os";
-import { dirname, join } from "path";
+import { dirname, join, resolve } from "path";
 import { fileURLToPath } from "url";
 
 import { DESKTOP_RELEASE_DIR, DESKTOP_RELEASE_REPO, DESKTOP_SETUP, publishDesktopRelease, publishLarpCordRelease, RELEASE_DIR, RELEASE_FILES } from "./githubRelease.mjs";
-import { changedThere, DESKTOP_REPO, syncDesktopRepo } from "./syncDesktopRepo.mjs";
 
-const ROOT =join(dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = join(ROOT, "dist");
 const NODE_DIR = dirname(process.execPath);
-// The site folder and the public clone sit next to this repo
-const SITE_DIR = process.env.LARPCORD_SITE_DIR ?? join(ROOT, "..", "LarpCord-site");
+// The site folder and the public clone sit next to this repo. A checkout that is lolcaken/LarpCord itself can release
+// into itself: the release commit then goes on top of this tree's commit, which is what --push sends.
+const DEFAULT_SITE_DIR = join(ROOT, "..", "LarpCord-site");
+const SITE_DIR = process.env.LARPCORD_SITE_DIR ?? DEFAULT_SITE_DIR;
 const PUBLIC_REPO = process.env.LARPCORD_PUBLIC_REPO ?? join(ROOT, "..", "larpcord");
+// The separate Endcord Desktop clone, only needed with --desktop
+const DESKTOP_REPO = process.env.LARPCORD_DESKTOP_REPO ?? join(ROOT, "..", "EndcordDesktop");
 // The updater reads version.json from here and rejects files that don't match their checksum
 const RAW_BASE = "https://raw.githubusercontent.com/lolcaken/LarpCord/main";
 const UPDATE_FILES = ["patcher.js", "preload.js", "renderer.js", "renderer.css"];
@@ -69,10 +72,24 @@ const DESKTOP_FILES = ["endcordDesktopMain.js", "endcordDesktopPreload.js", "end
 const DESKTOP_RAW = "https://raw.githubusercontent.com/Endcord/EndcordDesktop/main";
 const setVersion = args.includes("--set-version") ? args[args.indexOf("--set-version") + 1] : null;
 
+// The desktop sync helper only exists in setups that also release Endcord Desktop. Loading it lazily keeps a plain
+// LarpCord release working in this checkout, where the module was never vendored.
+let desktopSync = null;
+if (desktop) {
+    try {
+        desktopSync = await import("./syncDesktopRepo.mjs");
+    } catch {
+        desktopSync = null;
+    }
+}
+
 const step = msg => console.log(`\n== ${msg}`);
 function fail(msg) {
     console.error(`\nRelease stopped: ${msg}`);
     process.exit(1);
+}
+if (desktop && !desktopSync) {
+    fail("--desktop needs scripts/syncDesktopRepo.mjs, which this checkout does not contain. Release LarpCord without --desktop, or restore that module first.");
 }
 function run(cmd, cmdArgs, opts = {}) {
     execFileSync(cmd, cmdArgs, { cwd: ROOT, stdio: "inherit", ...opts, env: { ...process.env, PATH: `${NODE_DIR};${process.env.PATH}`, ...opts.env } });
@@ -222,7 +239,7 @@ if (desktop) {
     // A pull request merged there since the last release has to be in this tree first, or the release's copy undoes it
     let conflicts = [];
     try {
-        conflicts = changedThere("origin/main");
+        conflicts = desktopSync.changedThere("origin/main");
     } catch (e) {
         if (!dryRun) fail(`couldn't compare with Endcord/EndcordDesktop: ${e instanceof Error ? e.message : e}`);
     }
@@ -279,43 +296,53 @@ if (dryRun) {
 
 // ---- 4. Site folder --------------------------------------------------------------------------------
 
-step(`Copying the release into ${SITE_DIR}`);
-if (!existsSync(SITE_DIR)) fail(`${SITE_DIR} doesn't exist; set LARPCORD_SITE_DIR`);
-// The four files go to the site only inside the archive: Cloudflare's warning on github.com/lolcaken/LarpCord holds some single .js
-// files back, so a dist folder there never worked as a mirror
-copyFileSync(join(DIST, BUNDLE), join(SITE_DIR, BUNDLE));
-copyFileSync(join(ROOT, "install.sh"), join(SITE_DIR, "install.sh"));
-mkdirSync(join(SITE_DIR, "linux"), { recursive: true });
-copyFileSync(join(ROOT, "linux", "gui.py"), join(SITE_DIR, "linux", "gui.py"));
-// Old download links and docs point at this name; it was always the shell installer
-copyFileSync(join(ROOT, "install.sh"), join(SITE_DIR, "LarpCordInstallerCli-linux"));
-writeFileSync(join(SITE_DIR, "version.json"), versionJson);
-// The installer's hash, as text: the file itself is on the GitHub release
-writeFileSync(join(SITE_DIR, "LarpCordInstaller.exe.sha256"), `${installerSha256}  LarpCordInstaller.exe\n`);
-console.log(`Copied ${BUNDLE}, install.sh, version.json and the installers' checksums.`);
+if (existsSync(SITE_DIR)) {
+    step(`Copying the release into ${SITE_DIR}`);
+    // The four files go to the site only inside the archive: Cloudflare's warning on github.com/lolcaken/LarpCord holds some single .js
+    // files back, so a dist folder there never worked as a mirror
+    copyFileSync(join(DIST, BUNDLE), join(SITE_DIR, BUNDLE));
+    copyFileSync(join(ROOT, "install.sh"), join(SITE_DIR, "install.sh"));
+    mkdirSync(join(SITE_DIR, "linux"), { recursive: true });
+    copyFileSync(join(ROOT, "linux", "gui.py"), join(SITE_DIR, "linux", "gui.py"));
+    // Old download links and docs point at this name; it was always the shell installer
+    copyFileSync(join(ROOT, "install.sh"), join(SITE_DIR, "LarpCordInstallerCli-linux"));
+    writeFileSync(join(SITE_DIR, "version.json"), versionJson);
+    // The installer's hash, as text: the file itself is on the GitHub release
+    writeFileSync(join(SITE_DIR, "LarpCordInstaller.exe.sha256"), `${installerSha256}  LarpCordInstaller.exe\n`);
+    console.log(`Copied ${BUNDLE}, install.sh, version.json and the installers' checksums.`);
+} else {
+    console.warn(`\nNo site folder at ${SITE_DIR}; skipping it. Set LARPCORD_SITE_DIR to refresh one.`);
+}
 
 if (siteOnly) {
-    console.log(`\nSite folder refreshed; the public repo was not touched. Upload ${SITE_DIR} to github.com/lolcaken/LarpCord when you're ready.`);
+    console.log("\nSite step finished; the public repo was not touched.");
     process.exit(0);
 }
 
 // ---- 5. Public repo --------------------------------------------------------------------------------
 
-step(`Committing the release in ${PUBLIC_REPO}`);
-if (!existsSync(join(PUBLIC_REPO, ".git"))) fail(`${PUBLIC_REPO} is not a git clone; set LARPCORD_PUBLIC_REPO`);
-if (!/\bLarpCord\/LarpCord\b/i.test(git(PUBLIC_REPO, "remote", "get-url", "origin"))) fail(`${PUBLIC_REPO} doesn't point at lolcaken/LarpCord`);
-if (git(PUBLIC_REPO, "rev-parse", "--abbrev-ref", "HEAD") !== "main") fail(`${PUBLIC_REPO} is not on the main branch`);
-git(PUBLIC_REPO, "pull", "--ff-only");
+// A sibling clone is used when it exists. Otherwise this checkout can be the public repo itself (the usual case for
+// lolcaken/LarpCord), in which case the release commit goes straight onto this tree and --push sends it.
+const publicRepo = process.env.LARPCORD_PUBLIC_REPO ?? (
+    existsSync(join(PUBLIC_REPO, ".git")) ? PUBLIC_REPO : ROOT
+);
+const releasesItself = resolve(publicRepo) === resolve(ROOT);
+step(`Committing the release in ${publicRepo}`);
+if (!existsSync(join(publicRepo, ".git"))) fail(`${publicRepo} is not a git clone; set LARPCORD_PUBLIC_REPO`);
+if (!/lolcaken\/LarpCord\b/i.test(git(publicRepo, "remote", "get-url", "origin"))) fail(`${publicRepo} doesn't point at lolcaken/LarpCord`);
+if (git(publicRepo, "rev-parse", "--abbrev-ref", "HEAD") !== "main") fail(`${publicRepo} is not on the main branch`);
+// Its own checkout is already the tree the release was built from; pulling would only fight the files just built
+if (!releasesItself) git(publicRepo, "pull", "--ff-only");
 
 const releasePaths = [...UPDATE_FILES.map(name => `dist/${name}`), "version.json"];
-mkdirSync(join(PUBLIC_REPO, "dist"), { recursive: true });
-for (const name of UPDATE_FILES) copyFileSync(join(DIST, name), join(PUBLIC_REPO, "dist", name));
-writeFileSync(join(PUBLIC_REPO, "version.json"), versionJson);
+mkdirSync(join(publicRepo, "dist"), { recursive: true });
+for (const name of UPDATE_FILES) copyFileSync(join(DIST, name), join(publicRepo, "dist", name));
+writeFileSync(join(publicRepo, "version.json"), versionJson);
 // dist/ is gitignored in the public repo, so the update files are added explicitly
-git(PUBLIC_REPO, "add", "-f", "--", ...releasePaths);
+git(publicRepo, "add", "-f", "--", ...releasePaths);
 // Only the release files go into this commit, even if other changes are staged
-git(PUBLIC_REPO, "commit", "-m", `Release ${version}`, "--", ...releasePaths);
-console.log(git(PUBLIC_REPO, "log", "--oneline", "-1"));
+git(publicRepo, "commit", "-m", `Release ${version}`, "--", ...releasePaths);
+console.log(git(publicRepo, "log", "--oneline", "-1"));
 
 // Endcord Desktop's release in its own repository: the six files and the manifest, with a copy of the app's code
 let desktopCommit = null;
@@ -326,7 +353,7 @@ if (desktopBuild) {
     mkdirSync(join(DESKTOP_REPO, "dist"), { recursive: true });
     for (const name of DESKTOP_FILES) copyFileSync(join(appDir, name), join(DESKTOP_REPO, "dist", name));
     writeFileSync(join(DESKTOP_REPO, "version.json"), desktopJson);
-    desktopCommit = syncDesktopRepo({
+    desktopCommit = desktopSync.syncDesktopRepo({
         commit: true,
         include: ["dist", "version.json", "CHANGELOG.md", "README.md", "CONTRIBUTING.md", ".github"],
         message: `Endcord Desktop ${desktopBuild.version}`
@@ -335,17 +362,17 @@ if (desktopBuild) {
 }
 
 if (!push) {
-    console.log(`\nNot pushed. Users get the update once you push it: git -C "${PUBLIC_REPO}" push (or rerun with --push)`);
+    console.log(`\nNot pushed. Users get the update once you push it: git -C "${publicRepo}" push (or rerun with --push)`);
     console.log(`After the push, put the downloads up: node scripts/githubRelease.mjs ${version}`);
     if (desktopCommit) console.log(`Endcord Desktop is committed in ${DESKTOP_REPO}; rerun with --push to upload its release and push it.`);
 } else {
     step("Pushing");
-    run("git", ["push"], { cwd: PUBLIC_REPO });
+    run("git", ["push"], { cwd: publicRepo });
     console.log("\nPushed. Every LarpCord picks the update up within 15 minutes (or on its next start) and asks to restart.");
 
     step(`Publishing the downloads as the GitHub release v${version}`);
     try {
-        console.log(await publishLarpCordRelease(version, git(PUBLIC_REPO, "rev-parse", "HEAD")));
+        console.log(await publishLarpCordRelease(version, git(publicRepo, "rev-parse", "HEAD")));
     } catch (e) {
         // The update is out either way; until this is done the site's download links still give the previous release
         console.error(`\nThe downloads aren't up: ${e instanceof Error ? e.message : e}\nRetry with: node scripts/githubRelease.mjs ${version}`);
@@ -364,4 +391,6 @@ if (!push) {
     }
 }
 
-console.log(`\nLast step: upload ${SITE_DIR} to github.com/lolcaken/LarpCord for the new version.json, install.sh and ${BUNDLE}. Its download links go to the latest GitHub release, so they need no change.`);
+if (existsSync(SITE_DIR)) {
+    console.log(`\nLast step: upload ${SITE_DIR} to github.com/lolcaken/LarpCord for the new version.json, install.sh and ${BUNDLE}. Its download links go to the latest GitHub release, so they need no change.`);
+}

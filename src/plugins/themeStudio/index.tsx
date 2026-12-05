@@ -114,9 +114,12 @@ export default definePlugin({
             Icon: ThemeStudioTabIcon
         });
 
-        applyDesign(settings.store.design);
+        // The design reads Discord's color scales and rebuilds a large stylesheet. That is not worth holding the first
+        // frame for; the default look is what Discord paints until this runs a frame later
+        const apply = () => applyDesign(settings.store.design);
+        requestAnimationFrame(() => setTimeout(apply, 0));
         // Discord's styles can still be loading this early, and the background is worked out from them
-        if (!scales) window.addEventListener("load", () => applyDesign(settings.store.design), { once: true });
+        if (!scales) window.addEventListener("load", apply, { once: true });
     },
 
     stop() {

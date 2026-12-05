@@ -40,6 +40,10 @@ const FILES = [
 // The shell writes these shortcuts itself, so its bundled main.js is rebranded to LarpCord names once
 const SHORTCUT_FILE = "LarpCord Desktop.lnk";
 const LEGACY_SHORTCUT_FILE = "Endcord Desktop.lnk";
+// The shell's own userData (settings, window state, caches). Kept apart from LarpCord's mod data in %APPDATA%\LarpCord
+const USER_DATA_DIR = "LarpCord Desktop";
+const LEGACY_USER_DATA_DIR = "Endcord Desktop";
+const BRAND_MARK = "/*LarpCord brand*/";
 
 function shellCandidates() {
     const explicit = process.env.LARPCORD_DESKTOP_APP;
@@ -94,31 +98,219 @@ for (const [from, to] of [[ICON_ICO, "icon.ico"], [ICON_PNG, "icon.png"]]) {
     if (existsSync(from)) copyFileSync(from, join(appDir, to));
 }
 
-// The shell names its shortcuts after itself and follows its own "App icon" setting. Rename the shortcuts it writes to
-// LarpCord (so Windows search finds "LarpCord") and put its icon choice back on the LarpCord mark.
-function brandShell() {
-    const mainJs = join(appDir, "main.js");
-    if (existsSync(mainJs)) {
-        const original = readFileSync(mainJs, "utf8");
-        if (original.includes(LEGACY_SHORTCUT_FILE)) {
-            const backup = join(appDir, "main.js.endcord");
-            if (!existsSync(backup)) copyFileSync(mainJs, backup);
-            writeFileSync(
-                mainJs,
-                original
-                    .replaceAll(LEGACY_SHORTCUT_FILE, SHORTCUT_FILE)
-                    .replace('description:"Endcord"', 'description:"LarpCord Desktop"')
-            );
+const appData = process.env.APPDATA ?? join(homedir(), ".config");
+
+/** The shell's old userData, copied before its package.json name changes where Chromium looks for it */
+function migrateUserData() {
+    const from = join(appData, LEGACY_USER_DATA_DIR);
+    const to = join(appData, USER_DATA_DIR);
+    if (!existsSync(from) || from === to) return;
+    mkdirSync(to, { recursive: true });
+    for (const name of ["desktop-settings.json", "window-state.json"]) {
+        if (existsSync(join(from, name)) && !existsSync(join(to, name))) {
+            copyFileSync(join(from, name), join(to, name));
+        }
+    }
+}
+
+/** Windows reads the app's name from package.json (productName) and Task Manager from the exe's VersionInfo */
+function brandPackage() {
+    const file = join(appDir, "package.json");
+    if (!existsSync(file)) return;
+    try {
+        const pkg = JSON.parse(readFileSync(file, "utf8"));
+        if (pkg.productName === "LarpCord" && pkg.description === "LarpCord Desktop") return;
+        const backup = `${file}.endcord`;
+        if (!existsSync(backup)) copyFileSync(file, backup);
+        pkg.productName = "LarpCord";
+        pkg.description = "LarpCord Desktop";
+        writeFileSync(file, `${JSON.stringify(pkg, null, 4)}\n`);
+    } catch (e) {
+        console.warn(`Couldn't brand package.json: ${e instanceof Error ? e.message : e}`);
+    }
+}
+
+// VS_VERSIONINFO is a tree of DWORD-aligned nodes, generated here so the exe keeps working version APIs
+const utf16 = text => Buffer.from(`${text}\0`, "utf16le");
+const pad4 = buffer => {
+    const missing = (4 - buffer.length % 4) % 4;
+    return missing ? Buffer.concat([buffer, Buffer.alloc(missing)]) : buffer;
+};
+function versionNode(key, valueLength, type, value, children) {
+    const head = Buffer.alloc(6);
+    head.writeUInt16LE(0, 0);
+    head.writeUInt16LE(valueLength, 2);
+    head.writeUInt16LE(type, 4);
+    let body = Buffer.concat([head, utf16(key)]);
+    body = pad4(body);
+    if (value) body = pad4(Buffer.concat([body, value]));
+    if (children?.length) body = pad4(Buffer.concat([body, ...children]));
+    body.writeUInt16LE(body.length, 0);
+    return body;
+}
+function versionStrings(strings) {
+    const stringsNode = strings.map(([key, value]) => {
+        const text = utf16(value);
+        let node = Buffer.concat([Buffer.alloc(6), utf16(key)]);
+        node = pad4(node);
+        node = Buffer.concat([node, text]);
+        node = pad4(node);
+        node.writeUInt16LE(node.length, 0);
+        node.writeUInt16LE(value.length + 1, 2);
+        node.writeUInt16LE(1, 4);
+        return node;
+    });
+    return versionNode("StringFileInfo", 0, 1, null, [versionNode("040904b0", 0, 1, null, stringsNode)]);
+}
+function versionInfoBlob(version) {
+    const [major, minor, patch] = version.split(".").map(Number);
+    const fixed = Buffer.alloc(52);
+    fixed.writeUInt32LE(0xfeef04bd, 0);
+    fixed.writeUInt32LE(0x00010000, 4);
+    fixed.writeUInt32LE((major << 16) | (minor ?? 0), 8);
+    fixed.writeUInt32LE((patch << 16) | 0, 12);
+    fixed.writeUInt32LE((major << 16) | (minor ?? 0), 16);
+    fixed.writeUInt32LE((patch << 16) | 0, 20);
+    fixed.writeUInt32LE(0x3f, 24);
+    fixed.writeUInt32LE(0x40004, 32);
+    fixed.writeUInt32LE(1, 36);
+    const strings = versionStrings([
+        ["CompanyName", "LarpCord"],
+        ["FileDescription", "LarpCord"],
+        ["FileVersion", version],
+        ["InternalName", "LarpCord"],
+        ["OriginalFilename", "EndcordDesktop.exe"],
+        ["ProductName", "LarpCord"],
+        ["ProductVersion", version]
+    ]);
+    return versionNode("VS_VERSION_INFO", 52, 0, fixed, [strings]);
+}
+
+/** Replaces the exe's version resource; it is unsigned, so no signature is invalidated. Backed up first */
+function brandExecutable() {
+    if (process.platform !== "win32") return;
+    const exe = join(dirname(appDir), "..", "EndcordDesktop.exe");
+    if (!existsSync(exe)) return;
+
+    // A mapped image can't be updated in place. The next install after a full quit does it
+    try {
+        const running = execFileSync("tasklist", ["/FI", "IMAGENAME eq EndcordDesktop.exe", "/NH"], { encoding: "utf8", windowsHide: true });
+        if (running.includes("EndcordDesktop.exe")) {
+            console.warn("Endcord Desktop is running, so its exe keeps Endcord's Task Manager name until the next install after a full quit.");
+            return;
+        }
+    } catch { }
+
+    const version = (() => {
+        try {
+            return JSON.parse(readFileSync(join(appDir, "package.json"), "utf8")).version ?? "1.0.0";
+        } catch {
+            return "1.0.0";
+        }
+    })();
+    if (!/^\d+\.\d+\.\d+$/.test(version)) return;
+
+    const current = readFileSync(exe);
+    // Already branded: the version resource's FileDescription is the marker Task Manager shows
+    if (current.includes(Buffer.from("LarpCord\0", "utf16le"))) return;
+
+    const backup = `${exe}.endcord`;
+    if (!existsSync(backup)) {
+        try {
+            copyFileSync(exe, backup);
+        } catch (e) {
+            console.warn(`Couldn't back up the shell exe, leaving its name alone: ${e instanceof Error ? e.message : e}`);
+            return;
         }
     }
 
-    const desktop = join(process.env.APPDATA ?? join(homedir(), ".config"), "Endcord Desktop", "desktop-settings.json");
-    if (existsSync(desktop)) {
+    const blob = versionInfoBlob(version).toString("base64");
+    const script = `
+$ErrorActionPreference = 'Stop'
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class LarpCordVersion {
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    static extern IntPtr BeginUpdateResource(string file, bool deleteExisting);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool UpdateResource(IntPtr update, IntPtr type, IntPtr name, ushort language, byte[] data, uint size);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool EndUpdateResource(IntPtr update, bool discard);
+    public static void Write(string file, byte[] data) {
+        IntPtr handle = BeginUpdateResource(file, false);
+        if (handle == IntPtr.Zero) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+        bool ok = false;
         try {
-            const settings = JSON.parse(readFileSync(desktop, "utf8"));
+            ok = UpdateResource(handle, (IntPtr)16, (IntPtr)1, 0x0409, data, (uint)data.Length);
+            if (!ok) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+        } finally {
+            EndUpdateResource(handle, !ok);
+        }
+    }
+}
+"@
+[LarpCordVersion]::Write('${exe.replace(/'/g, "''")}', [Convert]::FromBase64String('${blob}'))
+`;
+    try {
+        execFileSync("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script], { stdio: "ignore", timeout: 60_000 });
+        const shown = execFileSync("powershell.exe", ["-NoProfile", "-Command", `(Get-Item -LiteralPath '${exe.replace(/'/g, "''")}').VersionInfo.FileDescription`], { encoding: "utf8", timeout: 20_000 }).trim();
+        if (shown !== "LarpCord") throw new Error(`VersionInfo still says "${shown}"`);
+        console.log("Renamed the shell exe's VersionInfo to LarpCord (backup: EndcordDesktop.exe.endcord)");
+    } catch (e) {
+        try {
+            copyFileSync(backup, exe);
+        } catch { }
+        console.warn(`Couldn't rename the shell exe's VersionInfo, so it keeps Endcord's name: ${e instanceof Error ? e.message.trim().split("\n")[0] : e}`);
+    }
+}
+
+// The shell names its shortcuts after itself and follows its own "App icon" setting. Rename the shortcuts it writes to
+// LarpCord (so Windows search finds "LarpCord") and put its icon choice back on the LarpCord mark.
+function brandShell() {
+    migrateUserData();
+
+    const mainJs = join(appDir, "main.js");
+    if (existsSync(mainJs)) {
+        const original = readFileSync(mainJs, "utf8");
+        const backup = join(appDir, "main.js.endcord");
+        if (!existsSync(backup)) copyFileSync(mainJs, backup);
+
+        let patched = original;
+        if (!patched.includes(BRAND_MARK)) {
+            // app.setName names the window/taskbar entry; an explicit userData keeps the settings the old package.json
+            // name left in %APPDATA%\Endcord Desktop, and keeps Chromium's caches out of LarpCord's mod data
+            const bootstrap = `${BRAND_MARK}require("electron").app.setName("LarpCord");`
+                + `require("electron").app.setPath("userData",require("path").join(require("electron").app.getPath("appData"),"${USER_DATA_DIR}"));`;
+            patched = patched.replace('"use strict";', `"use strict";${bootstrap}`);
+        }
+        patched = patched
+            .replaceAll(LEGACY_SHORTCUT_FILE, SHORTCUT_FILE)
+            .replaceAll('setToolTip("Endcord")', 'setToolTip("LarpCord")')
+            .replaceAll("Endcord \\xB7 ", "LarpCord \\xB7 ")
+            .replaceAll('title:"Endcord"', 'title:"LarpCord"')
+            // Menu labels and the jump list's name ("Open Endcord", "Quit Endcord", localized copies)
+            .replace(/(:\s*"[^"]*?)\bEndcord\b([^"]*")/g, "$1LarpCord$2");
+        if (patched !== original) writeFileSync(mainJs, patched);
+    }
+
+    brandPackage();
+    brandExecutable();
+
+    const desktop = join(appData, USER_DATA_DIR, "desktop-settings.json");
+    const legacyDesktop = join(appData, LEGACY_USER_DATA_DIR, "desktop-settings.json");
+    const settingsFile = existsSync(desktop) ? desktop : legacyDesktop;
+    if (existsSync(settingsFile)) {
+        try {
+            const settings = JSON.parse(readFileSync(settingsFile, "utf8"));
             if (settings.icon === "discord") {
                 settings.icon = "endcord";
-                writeFileSync(desktop, JSON.stringify(settings));
+                if (settingsFile === legacyDesktop) {
+                    mkdirSync(join(appData, USER_DATA_DIR), { recursive: true });
+                    writeFileSync(desktop, JSON.stringify(settings));
+                } else {
+                    writeFileSync(settingsFile, JSON.stringify(settings));
+                }
             }
         } catch {
             // A settings file we cannot read is left alone; the icon is cosmetic

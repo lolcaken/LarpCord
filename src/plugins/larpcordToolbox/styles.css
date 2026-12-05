@@ -22,7 +22,11 @@
  */
 .ec-control-root {
     width: 320px;
-    filter: drop-shadow(0 12px 24px rgb(2 6 16 / 55%));
+
+    /* A box shadow instead of filter: drop-shadow: the latter re-renders the whole popover through the filter on every
+       repaint. Isolation keeps that repaint inside the panel instead of the Discord page behind it */
+    contain: layout paint;
+    box-shadow: 0 12px 24px rgb(2 6 16 / 55%);
     font-size: 14px;
     animation: ec-control-open var(--ec-motion-slow) var(--ec-ease-out);
     transform-origin: top right;
@@ -73,7 +77,10 @@
     flex-direction: column;
     max-height: calc(100vh - 64px);
     border-radius: var(--ec-radius-lg);
+
+    /* Solid obsidian surface: no backdrop blur to redo over the whole window on every click or hover */
     background: var(--ec-line);
+    backdrop-filter: none;
     clip-path: var(--ec-pc4);
 }
 
@@ -283,8 +290,10 @@
     flex-direction: column;
     gap: 2px;
     padding: 4px;
+    border: 1px solid var(--ec-line);
     border-radius: var(--ec-radius);
     background: var(--ec-panel);
+    contain: layout paint;
     clip-path: var(--ec-pc);
 }
 
@@ -468,8 +477,10 @@
     display: block;
     min-width: 0;
     padding: 2px;
+    border: 1px solid var(--ec-line);
     border-radius: var(--ec-radius);
     background: var(--ec-line);
+    contain: layout paint;
     clip-path: var(--ec-pc);
     transition: background-color var(--ec-motion-base) var(--ec-ease-out), transform var(--ec-motion-slow) var(--ec-ease-spring);
 }

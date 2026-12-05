@@ -64,8 +64,8 @@ const nodeCommonOpts = {
 const rendererBanner = { js: `${banner.js}\n"use strict";performance.mark("larpcord:renderer:start");` };
 const rendererFooter = s => `performance.mark("larpcord:renderer:end");\n//# sourceURL=file:///${s}\n`;
 
-const sourceMapFooter = s => watch ? "" : `//# sourceMappingURL=larpcord://${s}.js.map`;
-const sourcemap = watch ? "inline" : "external";
+const sourcemap = watch ? "inline" : IS_STANDALONE ? false : "external";
+const sourceMapFooter = s => sourcemap === "external" ? `//# sourceMappingURL=larpcord://${s}.js.map` : "";
 
 /**
  * The native.ts of every plugin this kind of build includes. Plugins left out of it (a .dev plugin in a release, a

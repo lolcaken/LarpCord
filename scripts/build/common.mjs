@@ -495,7 +495,8 @@ export const commonOpts = {
     logLevel: "info",
     bundle: true,
     minify: !watch && !IS_REPORTER,
-    sourcemap: watch ? "inline" : "external",
+    // Release bundles ship without maps: they're larger than the code and readable source sits in the repo
+    sourcemap: watch ? "inline" : IS_STANDALONE ? false : "external",
     legalComments: "linked",
     banner,
     plugins: [fileUrlPlugin, gitHashPlugin, gitRemotePlugin, stylePlugin],

@@ -155,6 +155,10 @@ export default {
         openExternal: (url: string) => invoke<void>(IpcEvents.OPEN_EXTERNAL, url),
         getMemoryStats: () => invoke<MemoryStats>(IpcEvents.GET_MEMORY_STATS),
         trimMemory: () => invoke<number>(IpcEvents.TRIM_MEMORY),
+        isWindowFocused: () => sendSync<boolean>(IpcEvents.IS_WINDOW_FOCUSED),
+        onWindowFocusChange: (cb: (focused: boolean) => void) => {
+            ipcRenderer.on(IpcEvents.WINDOW_FOCUS_CHANGE, (_e, focused: boolean) => cb(focused));
+        },
         getRendererCss: () => invoke<string>(IpcEvents.GET_RENDERER_CSS),
         onRendererCssUpdate: (cb: (newCss: string) => void) => {
             if (!IS_DEV) return;

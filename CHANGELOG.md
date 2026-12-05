@@ -2,6 +2,23 @@
 
 What changed in each LarpCord release. Every release is signed, and the updater checks the signature before it installs anything; [SECURITY.md](SECURITY.md) explains how to check a release yourself.
 
+## 4.1.4 (2026-12-05)
+
+### Fixed
+
+- Clicks and menus no longer wait on the background frame cap. The renderer used `document.hasFocus()`, which reads false for a moment while Discord moves focus into a popout, so the page dropped to 4 FPS mid-click. The window's own focus state now comes from the main process, and pointer, mouse and key presses draw the queued frame immediately.
+- The LarpCord Control Center moves its switches, the Look ring and its buttons on the press frame; saving the setting and rebuilding the theme CSS wait until that frame has painted. Its panel uses a solid obsidian surface and a contained box shadow instead of a filter that re-blurred the popover on every repaint.
+- The desktop shell's tray tooltip, window title, jump-list labels and Windows Task Manager name say LarpCord. `installDesktop` renames the shell's `productName`, patches its `main.js` and VersionInfo (with a backup) and moves its settings to `%APPDATA%\LarpCord Desktop`, leaving the `endcordDesktop*` file contract untouched.
+
+### Changed
+
+- Plugins now start in two stages: required APIs and plugins with patches start with Discord's webpack, and the rest start a batch at a time after the first frame paints. Discord becomes interactive without waiting for every enabled plugin's `start()`.
+- Release bundles ship without source maps, so the updater downloads less and the renderer parses fewer bytes.
+
+### Build
+
+- `scripts/uploadRelease.mjs` works from this checkout again: the missing `syncDesktopRepo.mjs` import is only loaded for `--desktop`, the release can commit into this repo itself, and a missing site folder is skipped instead of stopping the release.
+
 ## 4.1.3 (2026-11-25)
 
 ### Fixed

@@ -39,6 +39,9 @@ export const enum IpcEvents {
     GET_MEMORY_STATS = "LarpCordGetMemoryStats",
     TRIM_MEMORY = "LarpCordTrimMemory",
 
+    IS_WINDOW_FOCUSED = "LarpCordIsWindowFocused",
+    WINDOW_FOCUS_CHANGE = "LarpCordWindowFocusChange",
+
     OPEN_MONACO_EDITOR = "LarpCordOpenMonacoEditor",
     GET_MONACO_THEME = "LarpCordGetMonacoTheme",
 

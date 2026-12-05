@@ -70,6 +70,11 @@ handleIpc(IpcEvents.TRIM_MEMORY, ({ sender }) => {
     return win ? trimAndMeasure(win) : 0;
 });
 
+ipcMain.on(IpcEvents.IS_WINDOW_FOCUSED, e => {
+    const win = BrowserWindow.fromWebContents(e.sender);
+    e.returnValue = !!win && win.isFocused();
+});
+
 handleIpc(IpcEvents.OPEN_EXTERNAL, (_, url) => {
     if (!isSafeExternalUrl(url)) throw "Disallowed URL.";
 

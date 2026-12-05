@@ -35,6 +35,9 @@ const COUNT_TIME = 700;
 
 const lessMotion = () => document.documentElement.classList.contains("reduce-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** Runs after the frame the input caused has painted, so a save or CSS rebuild can't hold the press back */
+const afterPaint = (run: () => void) => requestAnimationFrame(() => setTimeout(run, 0));
+
 /** Animated counter. Starts from 0 on the first render */
 function useCountTo(target: number): number;
 function useCountTo(target: number | undefined): number | undefined;
@@ -71,12 +74,15 @@ function useCountTo(target: number | undefined) {
  */
 function GlideGroup({ nav, children }: { nav?: boolean; children: ReactNode; }) {
     const glide = useRef<HTMLSpanElement>(null);
+    const lastRow = useRef<HTMLElement | null>(null);
     const Tag = nav ? "nav" : "div";
 
     function follow(event: PointerEvent<HTMLElement>) {
         const row = (event.target as Element).closest<HTMLElement>(`.${cl("row")}, .${cl("switch-row")}`);
         const light = glide.current;
-        if (!row || !light) return;
+        if (!row || !light || row === lastRow.current) return;
+        // Moving within one row shouldn't read its layout again on every child the pointer crosses
+        lastRow.current = row;
 
         const shown = light.classList.contains(cl("glide-shown"));
         if (!shown) light.style.transition = "none";
@@ -92,7 +98,10 @@ function GlideGroup({ nav, children }: { nav?: boolean; children: ReactNode; }) 
     }
 
     return (
-        <Tag className={cl("group")} onPointerOver={follow} onPointerLeave={() => glide.current?.classList.remove(cl("glide-shown"))}>
+        <Tag className={cl("group")} onPointerOver={follow} onPointerLeave={() => {
+            lastRow.current = null;
+            glide.current?.classList.remove(cl("glide-shown"));
+        }}>
             <span ref={glide} className={cl("glide")} aria-hidden="true" />
             {children}
         </Tag>
@@ -220,6 +229,9 @@ function Memory() {
 function Looks({ onCustomize }: { onCustomize(): void; }) {
     const { t } = useI18n();
     const { design } = studioSettings.use(["design"]);
+    // The ring moves on this state at once; the theme itself is rebuilt after the click frame has painted
+    const [chosen, setChosen] = useState(design);
+    useEffect(() => setChosen(design), [design]);
     // Pop animation for a newly picked theme, not the one that was active when the panel opened
     const [picked, setPicked] = useState(false);
 
@@ -233,12 +245,13 @@ function Looks({ onCustomize }: { onCustomize(): void; }) {
                 {PRESETS.map(({ name, design: preset }) => (
                     <button
                         key={name}
-                        className={cl("look", { selected: isSameDesign(preset, design) })}
+                        className={cl("look", { selected: isSameDesign(preset, chosen) })}
                         aria-label={t(name)}
                         title={t(name)}
                         onClick={() => {
+                            setChosen(preset);
                             setPicked(true);
-                            saveDesign(preset);
+                            afterPaint(() => saveDesign(preset));
                         }}
                     >
                         <LookPreview design={preset} />
@@ -296,6 +309,8 @@ export function ControlCenter({ closing, onClose, onMoreActions, availableUpdate
     const [gameMode, setGameMode] = useState(() => isPluginEnabled("GameMode"));
     const [shield, setShield] = useState(() => isPluginEnabled("StreamerShield"));
     const settings = useSettings(["enabledThemes", "themeLinks", "pixelStyle"]);
+    const [pixel, setPixel] = useState(settings.pixelStyle);
+    useEffect(() => setPixel(settings.pixelStyle), [settings.pixelStyle]);
 
     // Count by name, so disabled lazy plugins don't get loaded
     const enabledPlugins = useMemo(() => Object.keys(plugins).filter(isPluginEnabled).length, []);
@@ -330,8 +345,8 @@ export function ControlCenter({ closing, onClose, onMoreActions, availableUpdate
                                 label={t("Game Mode")}
                                 on={gameMode}
                                 onChange={on => {
-                                    setPluginEnabled("GameMode", on);
                                     setGameMode(on);
+                                    afterPaint(() => setPluginEnabled("GameMode", on));
                                 }}
                             />
                         )}
@@ -340,16 +355,17 @@ export function ControlCenter({ closing, onClose, onMoreActions, availableUpdate
                             label={t("Streamer Shield")}
                             on={shield}
                             onChange={on => {
-                                setPluginEnabled("StreamerShield", on);
                                 setShield(on);
+                                afterPaint(() => setPluginEnabled("StreamerShield", on));
                             }}
                         />
                         <SwitchRow
                             Icon={PixelGridIcon}
                             label={t("Pixel style")}
-                            on={settings.pixelStyle}
+                            on={pixel}
                             onChange={on => {
-                                settings.pixelStyle = on;
+                                setPixel(on);
+                                afterPaint(() => { settings.pixelStyle = on; });
                             }}
                         />
                     </GlideGroup>

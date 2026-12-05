@@ -200,7 +200,7 @@ async function init() {
     }
 }
 
-if (IS_DISCORD_DESKTOP) installFrameLimiter();
+if (IS_DISCORD_DESKTOP || IS_LARPCORD_DESKTOP) installFrameLimiter();
 
 // Before anything reads a cache marker, carry over the keys the Endcord build saved
 migrateLegacyStorageKeys();
@@ -223,8 +223,11 @@ const isLowEnd = () => resolveLowEnd(Settings.lowEndMode, LarpCordHardwareLowEnd
 // cap is a second layer that only ever slows the page further
 const BACKGROUND_FPS = 4;
 let backgroundCapped = false;
+// document.hasFocus() can read false for a moment while Discord moves focus into a popout or a portal, which used to
+// cap the whole page at 4 FPS mid-click. The window's own focus state comes from the main process instead
+let windowFocused = document.hasFocus();
 const applyWindowFocus = () => {
-    const background = document.hidden || !document.hasFocus();
+    const background = document.hidden || !windowFocused;
     document.documentElement?.toggleAttribute("data-lc-unfocused", background);
 
     if (background && !backgroundCapped) {
@@ -240,6 +243,15 @@ const applyLowEndMode = () => {
     document.documentElement?.toggleAttribute("data-lc-lowend", isLowEnd());
 };
 applyLowEndMode();
+
+try {
+    windowFocused = LarpCordNative.native.isWindowFocused();
+} catch { }
+LarpCordNative.native.onWindowFocusChange?.(focused => {
+    windowFocused = focused;
+    applyWindowFocus();
+});
+
 applyWindowFocus();
 SettingsStore.addChangeListener("lowEndMode", applyLowEndMode);
 window.addEventListener("blur", applyWindowFocus);

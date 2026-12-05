@@ -6,6 +6,7 @@
 
 import "./ipcMain";
 
+import { IpcEvents } from "@shared/IpcEvents";
 import { app, type BrowserWindow, net, protocol } from "electron";
 import { join } from "path";
 import { pathToFileURL } from "url";
@@ -20,6 +21,16 @@ import { installExt } from "./utils/extensions";
 import { isLowEndMode } from "./utils/lowEnd";
 
 if (IS_LARPCORD_DESKTOP) preOpenRenderer();
+
+// The renderer caps its own frame rate while it believes nothing is looking at it. document.hasFocus() can briefly read
+// false while Discord moves focus into a popout, so the window's own focus state is what the renderer is told
+app.on("browser-window-created", (_event, win) => {
+    const sendFocus = () => {
+        if (!win.isDestroyed()) win.webContents.send(IpcEvents.WINDOW_FOCUS_CHANGE, win.isFocused());
+    };
+    win.on("focus", sendFocus);
+    win.on("blur", sendFocus);
+});
 
 if (IS_LARPCORD_DESKTOP || !IS_VANILLA) {
     app.whenReady().then(() => {

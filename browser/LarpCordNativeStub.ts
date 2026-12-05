@@ -99,6 +99,8 @@ window.LarpCordNative = {
         onRendererCssUpdate: NOOP,
         getMemoryStats: async () => ({ usedMb: 0, freedMb: 0, trims: 0 }),
         trimMemory: async () => 0,
+        isWindowFocused: () => true,
+        onWindowFocusChange: NOOP,
     },
 
     updater: {

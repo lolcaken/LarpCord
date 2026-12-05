@@ -14,6 +14,8 @@ export type SetFrameRate = ((framesPerSecond: number) => void) & {
      * limiting frames (GameMode) and the background cap can both be in force without one undoing the other.
      */
     setBackground?(framesPerSecond: number): void;
+    /** Draws the callbacks waiting for the next capped frame right away, for input that must not wait */
+    flush?(): void;
 };
 
 /**
@@ -96,6 +98,16 @@ export function createFrameLimiter(host: FrameHost): SetFrameRate {
         applyRate();
     };
 
+    // A click has to come back as a frame now, not when the next capped frame was due. The callbacks are already queued,
+    // so running this frame early only moves one frame's work forward
+    setFrameRate.flush = () => {
+        if (!frameInterval || !waiting.size) return;
+        if (timer !== undefined) host.clearTimeout(timer);
+        timer = undefined;
+        nextFrame = 0;
+        nativeRequest(runFrame);
+    };
+
     // Lets a second caller (low-end mode) see whether something else, like GameMode, already limits frames
     setFrameRate.current = () => frameInterval ? Math.round(1000 / frameInterval) : 0;
 
@@ -112,4 +124,11 @@ export const setBackgroundFrameRate = (framesPerSecond: number) => setFrameRate.
 
 export function installFrameLimiter() {
     setFrameRate = createFrameLimiter(window);
+
+    // A capped page can otherwise wait up to 250 ms to show a pressed switch, a menu or a caret. Input is not a reason
+    // to lift the cap (that would let a game lose frames every click), only to move the one queued frame forward
+    const flush = () => setFrameRate.flush?.();
+    for (const event of ["pointerdown", "mousedown", "keydown"] as const) {
+        window.addEventListener(event, flush, { capture: true, passive: true });
+    }
 }

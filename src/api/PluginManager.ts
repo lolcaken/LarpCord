@@ -121,8 +121,37 @@ export function pluginRequiresRestart(p: Plugin) {
     return p.requiresRestart !== false && (p.requiresRestart || !!p.patches?.length);
 }
 
+/**
+ * Required APIs and plugins with patches have to be in place before Discord uses the modules they change. Everything
+ * else can start once the first frame is on screen.
+ * shortcut: a plugin that needs to run before first paint but has neither flag starts in the first idle batch.
+ */
+function mustStartAtBoot(name: string, p: Plugin) {
+    return getPluginFlag(name, "required") || !!p.patches?.length;
+}
+
+/** How many plugin starts one task may do, and how long it may hold the thread before yielding */
+const BOOT_BATCH_SIZE = 8;
+const BOOT_SLICE_MS = 4;
+
+function runBootBatch(queue: Plugin[], at = 0) {
+    const end = performance.now() + BOOT_SLICE_MS;
+    let i = at;
+    while (i < queue.length && i - at < BOOT_BATCH_SIZE) {
+        startPlugin(queue[i++]);
+        if (performance.now() >= end) break;
+    }
+    if (i >= queue.length) return;
+
+    const next = () => runBootBatch(queue, i);
+    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(next, { timeout: 500 });
+    else setTimeout(next, 0);
+}
+
 export const startAllPlugins = traceFunction("startAllPlugins", function startAllPlugins(target: StartAt) {
     logger.info(`Starting plugins (stage ${target})`);
+    const deferred: Plugin[] = [];
+
     for (const name in Plugins) {
         if (isPluginEnabled(name) && (!IS_REPORTER || isReporterTestable(Plugins[name], ReporterTestable.Start))) {
             const p = Plugins[name];
@@ -130,9 +159,18 @@ export const startAllPlugins = traceFunction("startAllPlugins", function startAl
             const startAt = p.startAt ?? StartAt.WebpackReady;
             if (startAt !== target) continue;
 
-            startPlugin(Plugins[name]);
+            // WebpackReady is the 500-plugin stage. Start what the first frame depends on now, then let the rest in
+            // small slices, so Discord becomes interactive before their start() work runs
+            if (target === StartAt.WebpackReady && !mustStartAtBoot(name, p)) {
+                deferred.push(p);
+                continue;
+            }
+
+            startPlugin(p);
         }
     }
+
+    if (deferred.length) requestAnimationFrame(() => setTimeout(() => runBootBatch(deferred), 0));
 });
 
 /** The API plugins a plugin uses through its definition, without listing them in dependencies */
