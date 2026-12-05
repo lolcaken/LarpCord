@@ -1,90 +1,95 @@
-# LarpCord Client
+<p align="center">
+  <img src="assets/app_logo.png" alt="LarpCord" width="128" />
+</p>
 
-**LarpCord Client** is a fast, debloated, ultra-low-RAM fork of [Endcord](https://github.com/Endcord/Endcord), a Discord client mod. It loads with the official Discord app (or runs against Discord on the web) and adds plugins, themes, a settings panel and a control center inside Discord — with an aggressive focus on memory, startup time and frame-time.
+<h1 align="center">LarpCord</h1>
 
-LarpCord Client keeps the entire upstream feature set: all **484 plugins**, every setting, keybind, theme/QuickCSS editor, voice and WebRTC call, screen share, notification, updater and boot guard. Nothing was removed to make it faster; only dead weight was, and the hot paths were rewritten.
+<p align="center">
+  <strong>An ultra-lightweight, Obsidian Black &amp; Crimson Discord client engineered for &lt;950 MB RAM, instant responsiveness, and zero gaming FPS loss.</strong>
+</p>
 
-### Credits
-
-LarpCord Client stands on three projects, and this work would not exist without them:
-
-- **[Endcord](https://github.com/Endcord/Endcord)** — the direct upstream of this fork. Its architecture, plugin set, installers, updater and design are the foundation of everything here.
-- **[Vencord](https://github.com/Vendicated/Vencord)** — the original project Endcord forked, and the source of the webpack patcher, plugin API and settings architecture.
-- **[Equicord](https://github.com/Equicord/Equicord)** — the plugin-heavy Vencord fork whose plugins and conventions Endcord inherited.
-
-LarpCord Client is licensed **GPL-3.0-or-later**, the same as its upstreams. Every original copyright notice is preserved.
+<p align="center">
+  <a href="https://github.com/lolcaken/LarpCord/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/lolcaken/LarpCord?style=flat-square&label=release&color=dc2626" /></a>
+  <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/github/license/lolcaken/LarpCord?style=flat-square&color=dc2626" /></a>
+  <img alt="Platforms: Windows, Linux, macOS" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-09090c?style=flat-square" />
+  <a href="https://github.com/lolcaken/LarpCord/actions/workflows/build.yml"><img alt="Build" src="https://github.com/lolcaken/LarpCord/actions/workflows/build.yml/badge.svg" /></a>
+  <a href="https://github.com/lolcaken/LarpCord/actions/workflows/installer.yml"><img alt="Installer checks" src="https://github.com/lolcaken/LarpCord/actions/workflows/installer.yml/badge.svg" /></a>
+</p>
 
 ---
 
-## What is different in this fork
+LarpCord is a hardened, performance-first fork of [Endcord](https://github.com/Endcord/Endcord), the Discord client mod. It keeps the full upstream feature set — plugins, themes, QuickCSS, voice, screen share, the updater and boot guard — and rewrites the hot paths that made the client heavy: startup, memory, frame time and background cost.
 
-| Area | What LarpCord Client does |
+| | |
 |---|---|
-| **Brand** | `LarpCord` / `larpcord` everywhere: window and installer titles, `larpcord://` protocol, `LARPCORD_*` environment variables, `%APPDATA%\LarpCord`, `~/.config/LarpCord`, package and module names, locales, browser manifests. |
-| **Memory** | Smart memory trim on blur/minimize and system memory pressure, full Monaco editor teardown on close, bounded LRU caches where a `Map` used to be cleared wholesale, `WeakMap`-memoised badge wrappers, revoked `blob:` theme and image URLs, hard-capped notification log. |
-| **Startup** | Theme Library, Theme Studio presets, the Toolbox/Control Center and the New Plugins manager load on first use instead of at boot; translation tables and plugin chunks stay out of the startup script. |
-| **Frame time** | The blocking synchronous `XMLHttpRequest` telemetry sniff is gone, one shared update check instead of two, precompiled i18n replacers, zero-allocation word counting, batched DOM scans, coalesced settings disk writes, and `?screen`-scoped CSS so Discord's main DOM matches far fewer rules. |
-| **Low-end mode** | Automatic and manual "Potato PC" mode for 4 GB / dual-core laptops: capped caches and V8 heap, tighter background throttling, heavier idle trims, and GPU-heavy UI effects switched off while every control, theme and plugin keeps working. |
+| **Runtime target** | Discord Stable, PTB and Canary on Windows, Linux and macOS; Chromium extension and userscript on the web |
+| **Memory footprint** | **698 MB** Discord build, **551 MB** desktop shell (6-run medians). Design target: **under 950 MB** |
+| **Gaming & idle mode** | Unfocused window capped at **4 FPS**, animations paused, idle memory trims; voice and screen share keep full rate |
+| **Plugins & themes** | **~500 lazy-loaded plugins**, Theme Studio, Theme Library, QuickCSS, per-plugin chunks outside the startup script |
+| **Desktop shell interop** | Frozen compatibility with Endcord Desktop (`endcordDesktop*` artefacts, `EndcordDesktop.exe`, `EndcordDesktopTrim.exe`) |
+| **Source & license** | TypeScript, Node 22+, pnpm 11, **GPL-3.0-or-later** |
 
-Everything above is additive. Any feature that existed in Endcord 4.1.3 exists here and behaves the same.
+## Why LarpCord?
 
----
+- **Sub-950 MB multi-process RAM caps.** Chromium caches and the V8 heap are capped, renderer retention and spare processes are trimmed, and idle memory goes back to the OS without touching voice or video.
+- **Zero game FPS loss.** A minimized or covered window stops drawing; an unfocused window is held to **4 FPS** while Game Mode can cap it at 15 or 30. The moment you click back, the interface is at full rate again.
+- **Instant input wake-up.** Pointer, mouse and keyboard input flush the queued frame immediately, so a capped page never adds a quarter-second to a click.
+- **Obsidian Black & Crimson UI.** A deliberate `#09090c` / `#dc2626` design language across the client, settings, installers and shell, with matching pixel and smooth icon sets.
+- **Theme Studio.** Build a full Discord look from accent, background, radius, glass, font and scrollbar controls, or start from ten curated presets.
+- **Live performance HUD pill.** The Control Center shows live memory use, freed memory and trim counts while it is open.
+- **~500 lazy-loaded plugins.** Required APIs and patched plugins start first; the rest start in small idle batches after the first frame. Plugin code lives in separate chunks, outside the startup script.
+- **Low-end mode.** On 6 GB RAM or 4 threads, or when forced, effects, caches, trims and frame caps switch to a "Potato PC" profile without removing a single feature.
 
-## Platforms
+## Endcord vs. LarpCord
 
-| Platform | What LarpCord Client runs in | How to get it |
+| Capability | Endcord upstream | LarpCord |
 |---|---|---|
-| Windows 10/11 | Discord Stable, PTB and Canary | `LarpCordInstaller.exe` |
-| macOS | Discord, PTB or Canary in Applications | `install.sh`, or the installer app `LarpCordInstaller-macOS.zip` |
-| Linux | Discord's official `.deb`, `.tar.gz` and Flatpak (not Snap) | `install.sh` or `linux/gui.py` |
-| Browser | Discord on the web in Chrome, Edge, Brave, Opera and other Chromium browsers | `LarpCordWeb.zip` (unpacked extension) |
-| Browser | Any Chromium browser with a userscript manager | Tampermonkey userscript `dist/LarpCord.user.js` |
-| Endcord Desktop (Windows) | Endcord's own Electron shell around Discord's web app | supported as-is — see [Desktop shell interop](#desktop-shell-interop) |
+| **RAM** | Upstream defaults, no LarpCord caps | **698 MB** Discord build / **551 MB** desktop shell; heap and cache ceilings, idle trims, bounded caches |
+| **Startup** | Every enabled plugin starts on webpack-ready | Required APIs and patched plugins start first; the rest run in idle batches after the first frame |
+| **Tab click** | Plugin tab draws every card in one pass | Incremental card drawing plus `content-visibility`, so opening Plugins stays responsive |
+| **Theme engine** | Stylesheet rebuild lands on the click frame | Rebuild runs after the press frame paints; popover uses a solid surface and contained paint |
+| **Background CPU/GPU** | Chromium defaults | 4 FPS unfocused cap, paused animations, Game Mode 15/30 FPS, idle memory trims; voice/video untouched |
 
----
+LarpCord's figures are measured on the benchmark machine; raw runs live in [`benchmark/`](benchmark/). Startup, tab-click and theme rows describe architectural changes over the upstream codebase this fork started from.
 
-## Install (beginner friendly)
+## Quick install
 
-Close Discord completely before installing, then start it again when the installer finishes.
+Close Discord completely before installing. Start it again when the installer finishes. Downloads are on the [latest release](https://github.com/lolcaken/LarpCord/releases/latest).
 
-### 1. The quickest way: the LarpCord Client Installer
+### Windows
 
-**Windows 10/11**
+1. Download **`LarpCordInstaller.exe`**.
+2. Run it and choose **Install LarpCord Client**. Tick the Discord installs to patch (Stable, PTB, Canary).
+3. Start Discord. The LarpCord tab and Control Center appear in the title bar.
+4. After a Discord update, run the installer again and choose **Repair LarpCord Client**.
 
-1. Download `LarpCordInstaller.exe` from the [latest release](https://github.com/lolcaken/LarpCord/releases/latest).
-2. If your browser blocks the download, use `LarpCordInstaller.zip` instead — same installer inside.
-3. Run it, choose **Install LarpCord Client**, tick the Discord installs you want patched, and start Discord.
-4. When Discord updates itself, run the installer again and choose **Repair LarpCord Client**.
+The installer is not code-signed, so Windows SmartScreen may warn. Verify it against `installerSha256` in the signed `version.json`, or use `LarpCordInstaller.zip` if the executable download is blocked.
 
-**macOS**
-
-Easiest with Terminal:
+### Linux and macOS
 
 ```sh
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/lolcaken/LarpCord/main/install.sh)"
 ```
 
-Or use the app: download `LarpCordInstaller-macOS.zip`, unzip, and open **LarpCord Client Installer**. Pick Install / Repair / Uninstall from its dialogs.
+On macOS you can instead download `LarpCordInstaller-macOS.zip`, unzip it and open **LarpCord Installer**. On Linux, `python3 linux/gui.py` opens a GTK installer for `.deb`, `.tar.gz` and Flatpak Discord installs (Snap is not supported).
 
-If macOS blocks the change, open **System Settings → Privacy & Security → App Management**, enable Terminal (or the installer), reopen it and try again.
+### Desktop shell (Windows)
 
-**Linux**
-
-```sh
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/lolcaken/LarpCord/main/install.sh)"
-```
-
-A GTK/browser GUI is included for people who prefer clicking:
+If Endcord Desktop is already installed, point its shell at this build:
 
 ```sh
-python3 linux/gui.py
+pnpm install
+pnpm buildStandalone
+pnpm installDesktop
 ```
 
-Flatpak, `.deb` and `.tar.gz` Discord installs are supported. Snap is not.
+`pnpm installDesktop` finds the shell under `%LOCALAPPDATA%\Programs\Endcord Desktop\resources\app`, backs up the files it replaces, copies in the four desktop artefacts and drops a stale renderer startup cache. It also brands the shell's window, tray tooltip, Task Manager name and shortcuts as LarpCord, and moves the shell's own settings to `%APPDATA%\LarpCord Desktop`. Set `LARPCORD_DESKTOP_APP` if the shell lives somewhere else. Restart the shell afterwards.
 
-The installers verify every file against the release checksums and, where `openssl` is available, against the signed `version.json` — set `LARPCORD_ALLOW_UNSIGNED=1` only if you understand the trade-off.
+### Browser
 
-### 2. Build and inject from source
+`LarpCordWeb.zip` is an unpacked Chromium extension; `dist/LarpCord.user.js` is a Tampermonkey/Violentmonkey userscript. Firefox requires a signed build or Developer Edition; see [`browser/FIREFOX.md`](browser/FIREFOX.md).
+
+## Build from source & desktop interop
 
 Requirements: **Node.js 22 or newer** and **pnpm 11**.
 
@@ -92,126 +97,43 @@ Requirements: **Node.js 22 or newer** and **pnpm 11**.
 git clone https://github.com/lolcaken/LarpCord.git
 cd LarpCord
 pnpm install
-pnpm buildStandalone
-pnpm inject
+pnpm buildStandalone        # desktop, Discord app and desktop-shell renderer
+pnpm buildWebStandalone     # browser extension and userscript
+pnpm inject                 # write the loader into detected Discord installs
+pnpm installDesktop         # copy the desktop build into the installed shell
 ```
 
-`pnpm inject` finds your Discord installs, writes the loader and copies the built files. `pnpm uninject` removes them again. For development, `pnpm watch` rebuilds on save while Discord is open.
+For development, `pnpm watch` rebuilds on save. `pnpm uninject` removes the loader. The full verification suite is listed in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Useful scripts:
+### Why the Endcord names stay
 
-| Command | What it does |
-|---|---|
-| `pnpm build` | Desktop + Discord-app bundles |
-| `pnpm buildStandalone` | Self-contained build with everything inlined |
-| `pnpm buildWebStandalone` | Browser extension and userscript builds |
-| `pnpm test` | Full type, lint, quality-ratchet and behaviour matrix |
+Endcord Desktop is a separate Electron shell that loads these exact filenames:
 
-### 3. Browser extension and userscript
-
-**Chromium (Chrome, Edge, Brave, Opera, Vivaldi)**
-
-1. Download `LarpCordWeb.zip` from the [latest release](https://github.com/lolcaken/LarpCord/releases/latest) and unzip it somewhere permanent.
-2. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`).
-3. Turn on **Developer mode**.
-4. Click **Load unpacked** and choose the unzipped folder.
-5. Reload `discord.com`.
-
-**Firefox**
-
-Firefox requires Mozilla-signed extensions. Unsigned builds work in Developer Edition or Nightly with `xpinstall.signatures.required` set to `false`; see [`browser/FIREFOX.md`](browser/FIREFOX.md). Signed store builds are not published yet.
-
-**Tampermonkey / Violentmonkey userscript**
-
-```sh
-pnpm install
-pnpm buildWebStandalone
+```text
+endcordDesktopMain.js
+endcordDesktopPreload.js
+endcordDesktopRenderer.js
+endcordDesktopRenderer.css
 ```
 
-Then drag `dist/LarpCord.user.js` into your userscript manager and open `discord.com`. The userscript build is a supported target (`IS_USERSCRIPT`) and loads every plugin the desktop build does, minus the native-only desktop features.
+The shell's `main.js`, `EndcordDesktop.exe` and `EndcordDesktopTrim.exe` are also part of that contract, as are the `ecp1 ` profile-share prefix and the `--ec-*` CSS custom properties that themes and LarpCord's own styles target. Renaming any of them would break existing desktop installs, so the interop layer keeps its names while every user-facing string says LarpCord.
 
----
+Desktop builds read the shell's own signed manifest. LarpCord's `version.json` is signed with the public key shipped in [`src/main/updater/updateKey.pem`](src/main/updater/updateKey.pem); `LARPCORD_DESKTOP_MANIFEST_URL` can point desktop updates at another manifest.
 
-## Potato / Low-End Laptop Mode
+## Community & documentation
 
-LarpCord Client detects weak hardware itself: **6 GB of RAM or less**, or **4 CPU threads or less**, turns low-end mode on automatically. You can also force it either way.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — setup, build commands, hard invariants, PR workflow.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — Contributor Covenant v2.1.
+- [SECURITY.md](SECURITY.md) — private vulnerability reporting and the security model.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — how the patcher, IPC gate, updater and plugin chunks fit together.
+- [Issues](https://github.com/lolcaken/LarpCord/issues) and [Releases](https://github.com/lolcaken/LarpCord/releases).
 
-**From the UI:** Settings → **LarpCord** → **Main** → **Low-end mode (Potato PC)**. Set it to *Auto* (default), *On*, or *Off*. Takes effect on the next start; the toggle also turns on reduced-motion UI effects immediately.
+## Credits & license
 
-**From the environment:**
+LarpCord stands on three projects:
 
-```sh
-LARPCORD_LOW_END=1 discord      # force on
-LARPCORD_LOW_END=0 discord      # force off
-```
+- **[Endcord](https://github.com/Endcord/Endcord)** — the direct upstream: architecture, plugin set, installers, updater and design.
+- **[Vencord](https://github.com/Vendicated/Vencord)** — the original project Endcord forked, and the source of the webpack patcher, plugin API and settings architecture.
+- **[Equicord](https://github.com/Equicord/Equicord)** — the plugin-heavy Vencord fork whose plugins and conventions Endcord inherited.
 
-What it changes, with every feature still working:
-
-- V8 heap capped (`--max-old-space-size`, `--optimize-for-size`) so Chromium can't balloon into the pagefile on a 4 GB machine.
-- Disk and media caches capped (`--disk-cache-size`, `--media-cache-size`), background renderer retention limited.
-- Unfocused frame rate lowered through the frame limiter and background throttling kept on; **voice, video and screen share keep their full frame rate while in a call**.
-- More frequent, faster idle memory trims when minimized or unfocused.
-- Expensive UI compositing (`backdrop-filter` blurs, multi-layer shadows, decorative keyframe animations) disabled on LarpCord's own screens, also applied automatically when the OS asks for `prefers-reduced-motion`. Themes, controls, plugins and voice are untouched.
-
-### Playing a game in the foreground
-
-LarpCord is built to cost a fullscreen game nothing. Chromium's background throttling stays on, so a window that is minimized or fully covered stops producing frames on its own; an unfocused but still visible window is held to a few frames a second by the frame limiter instead of sixty, and its decorative animations pause until it is focused again. The gateway connection, notifications and any call you are in are not throttled: voice, video and screen-share processes keep running at full rate.
-
-That means Minecraft, Roblox or any other borderless game gets the CPU and GPU to itself, and LarpCord is instantly smooth again the moment you alt-tab back.
-
-### Environment variables
-
-| Variable | Purpose |
-|---|---|
-| `LARPCORD_USER_DATA_DIR` | Settings/themes folder (default `%APPDATA%\LarpCord`, `~/.config/LarpCord`, `~/Library/Application Support/LarpCord`) |
-| `LARPCORD_LOW_END` | `1` / `0` to force low-end mode |
-| `LARPCORD_DESKTOP_DATA_DIR` | Profile folder for the Endcord Desktop shell |
-| `LARPCORD_UPDATE_KEY` | Path to the signing key used when publishing a release |
-| `LARPCORD_VERSION_URL` | Override the update manifest URL |
-| `LARPCORD_SITE_VERSION_URL` | Override the site manifest URL (installers) |
-| `LARPCORD_ALLOW_UNSIGNED` | Skip signature verification in `install.sh` (checksums are still enforced) |
-| `LARPCORD_DESKTOP_MANIFEST_URL` | Point desktop-build updates at your own manifest |
-
-Older `ENDCORD_*` names are still read as a fallback, so existing scripts keep working.
-
----
-
-## Migrating from Endcord
-
-On first start, if a `LarpCord` data folder does not exist and an `Endcord` one does, LarpCord Client **copies** it (read-only migration — the Endcord folder is never moved or deleted). Settings, themes, QuickCSS, plugin configuration and the notification log come along.
-
-Renamed plugin keys are mapped automatically: `EndcordToolbox` → `LarpCordToolbox`, `HideEndcord` → `HideLarpCord`. The IndexedDB store is copied once from `EndcordData` to `LarpCordData`, and legacy `localStorage` keys are mirrored to their new names. Nothing is deleted, so switching back to Endcord still works.
-
----
-
-## Desktop shell interop
-
-The desktop app around Discord's web app — *Endcord Desktop* — is developed in a separate repository ([`Endcord/EndcordDesktop`](https://github.com/Endcord/EndcordDesktop)). LarpCord Client builds a compatible desktop renderer and keeps the artefact names that shell loads (`endcordDesktopMain.js`, `endcordDesktopPreload.js`, `endcordDesktopRenderer.js`, `endcordDesktopRenderer.css`) as a **frozen interop contract**, along with the shell's `EndcordDesktop.exe` and `EndcordDesktopTrim.exe`. Renaming them would break every existing desktop install, so the branding stops at the source tree.
-
-The same applies to the updater: `version.json` is signed, and LarpCord Client ships its own signing public key (`src/main/updater/updateKey.pem`). Release manifests for LarpCord itself come from `lolcaken/LarpCord`; desktop builds keep reading the shell's own signed manifest unless you set `LARPCORD_DESKTOP_MANIFEST_URL`.
-
-### Run your build inside the installed shell
-
-A shell installed from Endcord Desktop ships Endcord's own four files, so launching it shows Endcord, not LarpCord. To point it at this build:
-
-```sh
-pnpm buildStandalone
-pnpm installDesktop
-```
-
-`pnpm installDesktop` finds the shell (`%LOCALAPPDATA%\Programs\Endcord Desktop\resources\app` on Windows; set `LARPCORD_DESKTOP_APP` for another location), backs its four files up to `LarpCord/backups/desktop-app-<time>`, copies the built ones in and drops a stale renderer startup cache. The shell's own `main.js` and `preload.js` are untouched, so uninstalling the shell or running its setup again restores it. Restart Endcord Desktop afterwards — the window then runs LarpCord, with its settings tab, toolbox, themes and plugins.
-
----
-
-## Security
-
-- Every update is checked against a signed manifest and per-file SHA-256 before it is installed.
-- The boot guard reverts a release that fails to start, and safe mode starts without plugins.
-- IPC goes through a single validated gate; only Discord's own origins receive the native API.
-- CSP overrides are explicit, per-domain and visible in the settings.
-
-See [`SECURITY.md`](SECURITY.md) for reporting a vulnerability, and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for how the pieces fit together.
-
-## License
-
-GPL-3.0-or-later. LarpCord Client is a fork of Endcord, which is a fork of Vencord; all upstream copyright notices are retained in full.
+LarpCord is licensed **GPL-3.0-or-later**, the same as its upstreams. Every original copyright notice is preserved.

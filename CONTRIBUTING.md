@@ -1,159 +1,124 @@
 # Contributing to LarpCord
 
-First off, thank you for considering contributing to **LarpCord**!
+Thanks for helping build LarpCord. This document covers the setup, the rules that keep the client fast and compatible, and the pull-request workflow.
 
-LarpCord is an open-source, high-performance, and feature-rich Discord client modification built for speed, clean UX, and deep customization. Whether you are fixing bugs, optimizing existing modules, translating to new languages, writing innovative plugins, or enhancing documentation, your contributions make LarpCord better for everyone.
+By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately as described in [SECURITY.md](SECURITY.md), never in a public issue.
 
----
+## Requirements
 
-## Table of Contents
-1. [Code of Conduct](#code-of-conduct)
-2. [Getting Started & Development Setup](#getting-started--development-setup)
-3. [Ways to Contribute](#ways-to-contribute)
-   - [Bug Fixes & Core Improvements](#bug-fixes--core-improvements)
-   - [Developing Plugins](#developing-plugins)
-   - [Translations & Localization](#translations--localization)
-   - [UI & Theme Enhancements](#ui--theme-enhancements)
-   - [Documentation & Community Support](#documentation--community-support)
-4. [Plugin Development Guidelines](#plugin-development-guidelines)
-5. [Code Quality & Standards](#code-quality--standards)
-6. [Pull Request (PR) Workflow](#pull-request-pr-workflow)
-7. [Need Help?](#need-help)
+- **Node.js 22 or newer** (`scripts/checkNodeVersion.js` enforces it)
+- **pnpm 11** (the repo pins `11.9.0`; newer 11.x works and prints a version warning)
+- A Discord install (Stable, PTB or Canary) for runtime testing, and optionally Endcord Desktop for the shell integration
 
----
+Corepack is the simplest way to match the pinned pnpm:
 
-## Code of Conduct
+```sh
+corepack enable
+corepack install
+```
 
-All contributors and community members are expected to follow our [Code of Conduct](./CODE_OF_CONDUCT.md). Please ensure respectful, collaborative, and inclusive communication across all issues, pull requests, and our Discord server.
+## Set up
 
----
+```sh
+git clone https://github.com/lolcaken/LarpCord.git
+cd LarpCord
+pnpm install
+```
 
-## Getting Started & Development Setup
+Recommended loop:
 
-### Prerequisites
-- **Node.js** (v18+ or v22 recommended)
-- **pnpm** (recommended package manager)
-- A working Discord client (Discord Stable, PTB, Canary, or Development)
+```sh
+pnpm watch        # rebuild on save
+pnpm inject       # write the loader into detected Discord installs
+pnpm uninject     # remove it again
+```
 
-### Local Environment Setup
+## Build commands
 
-1. **Fork and Clone the Repository:**
-   ```bash
-   git clone https://github.com/<your-username>/LarpCord.git
-   cd LarpCord
-   ```
+| Command | Output |
+|---|---|
+| `pnpm buildStandalone` | Standalone Discord patcher, renderer, preload, desktop-shell artefacts and CSS |
+| `pnpm buildWebStandalone` | Chromium extension, Firefox extension and userscript |
+| `pnpm installDesktop` | Copy the desktop build into the installed Endcord Desktop shell |
+| `pnpm build` | Local (non-standalone) desktop and Discord bundles |
+| `pnpm test` | Full build, type, lint, quality, behaviour, security, chunk, mutation and fuzz suite |
 
-2. **Install Dependencies:**
-   ```bash
-   pnpm install
-   ```
+`pnpm buildStandalone` writes the four shipped files to `dist/`: `patcher.js`, `preload.js`, `renderer.js`, `renderer.css`. `pnpm buildStandalone` also writes the desktop renderer (`endcordDesktopRenderer.js`) and main/preload bundles used by `pnpm installDesktop`.
 
-3. **Build or Watch Mode:**
-   - Development build with watch mode:
-     ```bash
-     pnpm build:watch
-     ```
-   - Production / Standalone bundle build:
-     ```bash
-     pnpm build --standalone
-     pnpm package:resources
-     ```
+## Hard invariants
 
-4. **Injecting LarpCord into Discord for Testing:**
-   - Run the installer in development mode or use the build script:
-     ```bash
-     pnpm inject
-     ```
+These are not style preferences. Breaking them breaks installed clients, updates or the desktop shell.
 
----
+### 1. Endcord Desktop interop is frozen
 
-## Ways to Contribute
+Keep these names and formats exactly as they are:
 
-### Bug Fixes & Core Improvements
-- Check open issues labeled `bug` or `help wanted`.
-- Keep core patch routines robust, safe, and guarded with fallback boundaries (`ErrorBoundary`).
-- Avoid brittle patches that depend on unstable Discord minified identifiers. Always patch using meaningful constants, AST patterns, or regex with flexible spacing.
+| Contract | Why |
+|---|---|
+| `endcordDesktopMain.js`, `endcordDesktopPreload.js`, `endcordDesktopRenderer.js`, `endcordDesktopRenderer.css` | The shell's `main.js` hard-codes these four filenames |
+| `EndcordDesktop.exe`, `EndcordDesktopTrim.exe` | Shell binaries; `src/main/memoryTrim.ts` invokes the trim helper by path |
+| `ecp1 ` prefix in `src/plugins/customProfile/sharing.ts` | Wire format for shared CustomProfile payloads |
+| `--ec-*` CSS custom properties | User themes and LarpCord's own styles target them |
 
-### Developing Plugins
-Plugins are the heart of LarpCord's modular experience. If you are creating a new plugin:
-- Create your plugin folder under `src/plugins/<pluginName>/`.
-- Define it using `definePlugin({...})`.
-- Ensure settings are properly typed and defaults are sound.
+All user-facing text still says LarpCord. The interop names above are the exception.
 
-### Translations & Localization (5-Language System)
-LarpCord supports native multilingual localization across English (`en`), Turkish (`tr`), Russian (`ru`), Spanish (`es`), and French (`fr`).
-- When introducing user-facing text, add the translations to each file in `src/utils/i18n/locales`.
-- Use `t("Your String")` or `useI18n()` inside components.
-- Do not call React hooks inside non-component layout callbacks (such as `useTitle` or static builders).
+### 2. Bundle budgets and verification must pass
 
-### UI & Theme Enhancements
-- Adhere to LarpCord's sleek dark/blue aesthetic with high performance (subtle transitions, minimal layout reflows, 0 unnecessary re-renders).
-- Always use CSS variables (`var(--...)`) to blend seamlessly with user themes and Discord styles.
+`scripts/quality-baseline.json` is a ratchet: numbers may go down, never up. Do not loosen the baseline to make a change fit. The relevant suite is:
 
-### Documentation & Community Support
-- Improve or expand guides in the repository.
-- Help users solve installation or configuration issues in our Discord server.
+```sh
+pnpm testTsc
+pnpm lint
+pnpm lint-styles
+pnpm testQuality
+pnpm testChunks
+pnpm testSecurity
+pnpm testDesktop
+```
 
----
+`pnpm test` also runs the rules, mutation, sharing, webpack and fuzz checks plus `generatePluginJson`. A pull request should pass the full suite; `testQuality` and `testChunks` require a fresh `pnpm buildStandalone`.
 
-## Plugin Development Guidelines
+### 3. Keep the design system
 
-To keep LarpCord safe, lightweight, and compliant with Discord's user environment, please abide by the following rules:
+LarpCord uses **Obsidian Black** (`#09090c`), panel `#101015`, and **Crimson** (`#dc2626`, lighter `#ef4444`). Use the existing `--ec-*` tokens or Discord variables; do not hard-code a second palette. LarpCord-owned UI must remain usable in pixel mode, low-end mode and `prefers-reduced-motion`.
 
-### Allowed & Encouraged:
-- Enhancing accessibility, readability, and media controls.
-- Useful UI utilities and quality-of-life adjustments.
-- Visual profile enhancements and client-side styling that don't harm other users.
-- Clean Webpack and React component patching.
+### 4. Protect startup and frame time
 
-### Prohibited / Reject Criteria:
-- **No Malicious or Abusive Features:** Token loggers, selfbots, auto-spammers, raid tools, mass deleters, API spammers, or nitro snipers.
-- **No Deceptive / Fake Audio Manipulation:** No FakeMute, FakeDeafen, or unauthorized mic injections that mislead or disrupt voice channels.
-- **No Untrusted External APIs:** Do not transmit user tokens, message logs, or private data to unverified third-party servers.
-- **No Forced API Keys:** Do not create plugins that mandate individual paid or third-party secret keys unless approved.
-- **No Raw Destructive DOM Hacking:** Prefer Discord React tree injection, hooks, and proper component replacements over raw DOM mutation whenever possible.
-- **No Bloated Dependencies:** Keep bundle size minimal. Do not pull heavy npm packages for trivial helpers.
+- Do not add unthrottled timers, intervals or `requestAnimationFrame` loops. Background work must pause or slow when unfocused and must never run while a capped window is idle.
+- Do not add synchronous filesystem reads or directory walks to the startup path (`src/preload.ts`, `src/plugins/pluginChunkLoader.ts`, `src/main/patcher.ts`, `src/main/index.ts`). One small read that avoids a blocking IPC is fine; loops are not.
+- Keep plugin code lazy. Non-required plugins must not load or start synchronously on boot.
+- Do not force GPU layers, filters or `backdrop-filter` on LarpCord surfaces; prefer containment, solid surfaces and cheap transitions.
 
----
+### 5. Updates and IPC are security boundaries
 
-## Code Quality & Standards
+- Never commit or log the release signing key. The public key in `src/main/updater/updateKey.pem` is the only key material that belongs in the repo.
+- New IPC goes through `handleIpc` / the existing validation gate. Do not expose native APIs to non-Discord origins.
+- Update manifests keep ECDSA P-256 signatures and per-file SHA-256. Do not weaken a check to make a test pass.
 
-- **TypeScript:** Strict type checks should pass without errors. Avoid `any` when proper Discord types are available.
-- **Clean Code:** Write readable, self-documenting code with informative comments where complex webpack patching takes place.
-- **React Hooks Rules:** Always respect React's Rules of Hooks. Never call hooks conditionally, inside loops, or inside static layout descriptor objects.
-- **Formatting:** Run code formatters and linters before submitting:
-  ```bash
-  pnpm lint
-  ```
+## Plugin development
 
----
+Create a folder under `src/plugins/<pluginName>/`, export `definePlugin({ ... })`, and declare settings with `definePluginSettings`.
 
-## Pull Request (PR) Workflow
+- Use `StartAt.Init` or `StartAt.DOMContentLoaded` only when the plugin truly needs that early moment. The default `WebpackReady` stage is batched.
+- Prefer `managedStyle` or plugin CSS modules over inline style injection.
+- Do not bundle heavy dependencies for small helpers; the ratchet will fail.
+- No token loggers, selfbots, raid tools, mass deleters, snipers, deceptive voice manipulation, or sending user data to unverified servers.
+- Patches must target stable patterns, not brittle minified identifiers. Include a predicate when Discord ships variants.
 
-1. **Branching:** Create a descriptive branch from `main`:
-   ```bash
-   git checkout -b feature/my-cool-plugin
-   ```
-2. **Commit Messages:** Use clear, concise commit messages (e.g., `feat(plugins): add SmoothType animation options` or `fix(settings): prevent crash on tab transition`).
-3. **Test Thoroughly:** Verify that:
-   - The client builds cleanly (`pnpm build`).
-   - Discord launches without console errors.
-   - Settings, hot-reloading, and persistence work across client restarts.
-4. **Submit PR:** Open a Pull Request on GitHub against the `main` branch. Provide a clear description of:
-   - What the PR does
-   - Any visual before/after changes (screenshots or GIFs are appreciated!)
-   - Verification steps
+## Translations
 
----
+LarpCord ships English, Turkish, Russian, Spanish and French under `src/utils/i18n/locales`. New user-facing strings need an entry in `en.ts` and should be translated in the other four files. Use `t("Key")` or `useI18n()`; keep hooks inside components.
 
-## Need Help?
+## Pull requests
 
-Have questions, ideas, or need guidance on writing a complex patch?
-- Join our [Official Discord Server](https://discord.gg/larpcord).
-- Connect with other developers in the `#development` channel.
+1. Branch from `main` with a descriptive name.
+2. Keep the diff focused; unrelated cleanups belong in a separate PR.
+3. Run the verification suite above and include the commands you ran.
+4. Use clear commit messages, for example `fix(toolbox): keep the look ring on the press frame`.
+5. In the PR description, explain the behaviour change, add before/after screenshots for UI work, and list runtime verification.
 
-Thank you for contributing and helping make LarpCord the most fluid Discord experience! 💙
+Small documentation fixes are welcome without a build. Runtime changes should be tested in a real client; `pnpm test` alone does not prove the UI feels right.
 
-## Architecture
+## Architecture and help
 
-Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before touching a `native.ts` or anything in `src/main`. It covers the rules that lint and `pnpm test` enforce.
+Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before touching `src/main`, a `native.ts` or the update path. Questions can go to the [LarpCord Discord](https://discord.gg/larpcord) or a GitHub discussion on the repository.
