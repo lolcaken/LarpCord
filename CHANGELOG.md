@@ -6,7 +6,10 @@ What changed in each LarpCord release. Every release is signed, and the updater 
 
 ### Fixed
 
-- Clicks and menus no longer wait on the background frame cap. The renderer used `document.hasFocus()`, which reads false for a moment while Discord moves focus into a popout, so the page dropped to 4 FPS mid-click. The window's own focus state now comes from the main process, and pointer, mouse and key presses draw the queued frame immediately.
+- Clicks and menus no longer wait on the background frame cap. The renderer used `document.hasFocus()`, which reads false for a moment while Discord moves focus into a popout, so the page dropped to 4 FPS mid-click. The window's own focus state now comes from the main process, and pointer, mouse, key and wheel input draws the queued frame immediately and lifts only the background cap for a moment.
+- Memory trims wait for 15 seconds without input, cancel the moment input arrives, and never run while the window is audible, so a call, video or screen share cannot take a garbage-collection pause.
+- Toggling plugins repeatedly no longer stacks flux wrappers, and a plugin whose `stop()` throws still loses its flux subscriptions, styles and UI hooks.
+- Theme Studio saves the last drag when its tab closes inside the debounce window, LastOnline keeps presence bursts in order with later updates, and TTLMap stops walking the whole map on every lookup.
 - The LarpCord Control Center moves its switches, the Look ring and its buttons on the press frame; saving the setting and rebuilding the theme CSS wait until that frame has painted. Its panel uses a solid obsidian surface and a contained box shadow instead of a filter that re-blurred the popover on every repaint.
 - The desktop shell's tray tooltip, window title, jump-list labels and Windows Task Manager name say LarpCord. `installDesktop` renames the shell's `productName`, patches its `main.js` and VersionInfo (with a backup) and moves its settings to `%APPDATA%\LarpCord Desktop`, leaving the `endcordDesktop*` file contract untouched.
 
@@ -17,7 +20,8 @@ What changed in each LarpCord release. Every release is signed, and the updater 
 
 ### Build
 
-- `scripts/uploadRelease.mjs` works from this checkout again: the missing `syncDesktopRepo.mjs` import is only loaded for `--desktop`, the release can commit into this repo itself, and a missing site folder is skipped instead of stopping the release.
+- `scripts/uploadRelease.mjs` works from this checkout again: the missing `syncDesktopRepo.mjs` import is only loaded for `--desktop`, the release can commit into this repo itself, and a missing site folder is skipped instead of stopping the release. A retry after a failed publish continues when the release files are already committed.
+- `installDesktop` removes the shell's `--optimize-for-size` V8 flag, which traded click latency for size, and sets the shell's window background to Obsidian Black.
 
 ## 4.1.3 (2026-11-25)
 
