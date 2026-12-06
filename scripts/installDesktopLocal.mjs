@@ -289,8 +289,15 @@ function brandShell() {
             .replaceAll('setToolTip("Endcord")', 'setToolTip("LarpCord")')
             .replaceAll("Endcord \\xB7 ", "LarpCord \\xB7 ")
             .replaceAll('title:"Endcord"', 'title:"LarpCord"')
-            // Menu labels and the jump list's name ("Open Endcord", "Quit Endcord", localized copies)
-            .replace(/(:\s*"[^"]*?)\bEndcord\b([^"]*")/g, "$1LarpCord$2");
+            // The shell asks V8 to trade JIT speed for size; LarpCord's own patcher uses the memory ceiling instead, and
+            // --optimize-for-size made clicks slower (see src/main/patcher.ts)
+            .replace(/appendSwitch\(\s*["']js-flags["']\s*,\s*["']--optimize-for-size["']\s*\)/g,
+                'appendSwitch("js-flags","--max-old-space-size=448 --max-semi-space-size=8")')
+            // Obsidian Black window background, so the first frame and popouts do not flash the shell's navy
+            .replace(/["']#10182a["']/gi, '"#09090c"')
+            // Menu labels and the jump list's name ("Open Endcord", "Quit Endcord", localized copies). Skip URLs: a link
+            // that happens to contain Endcord must keep pointing where it did
+            .replace(/(:\s*"(?![^"]*\/\/)[^"]*?)\bEndcord\b([^"]*")/g, "$1LarpCord$2");
         if (patched !== original) writeFileSync(mainJs, patched);
     }
 

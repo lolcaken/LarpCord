@@ -44,7 +44,7 @@ export default ErrorBoundary.wrap(function NotificationComponent({
                 onClose!();
             else
                 setElapsed(elapsed);
-        }, 10);
+        }, 100);
 
         return () => clearInterval(intervalId);
     }, [timeout, isHover, hasFocus]);

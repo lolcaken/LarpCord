@@ -46,6 +46,7 @@ export const settings = definePluginSettings({
 
 let style: HTMLStyleElement | undefined;
 let scales: DiscordScales | undefined;
+let running = false;
 
 function readScale(prefix: string) {
     const computed = getComputedStyle(document.documentElement);
@@ -107,6 +108,7 @@ export default definePlugin({
     startAt: StartAt.DOMContentLoaded,
 
     start() {
+        running = true;
         SettingsPlugin.customEntries.push({
             key: "larpcord_theme_studio",
             title: "Theme Studio",
@@ -116,13 +118,14 @@ export default definePlugin({
 
         // The design reads Discord's color scales and rebuilds a large stylesheet. That is not worth holding the first
         // frame for; the default look is what Discord paints until this runs a frame later
-        const apply = () => applyDesign(settings.store.design);
+        const apply = () => { if (running) applyDesign(settings.store.design); };
         requestAnimationFrame(() => setTimeout(apply, 0));
         // Discord's styles can still be loading this early, and the background is worked out from them
         if (!scales) window.addEventListener("load", apply, { once: true });
     },
 
     stop() {
+        running = false;
         removeFromArray(SettingsPlugin.customEntries, entry => entry.key === "larpcord_theme_studio");
         style?.remove();
         style = undefined;

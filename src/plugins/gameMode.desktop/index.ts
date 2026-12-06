@@ -8,7 +8,7 @@ import "./styles.css";
 
 import { definePluginSettings } from "@api/Settings";
 import { Devs } from "@utils/constants";
-import { setFrameRate } from "@utils/frameLimiter";
+import { isWindowFocused, setFrameRate } from "@utils/frameLimiter";
 import definePlugin, { OptionType } from "@utils/types";
 import { RunningGameStore } from "@webpack/common";
 
@@ -60,7 +60,7 @@ function pauseScriptAnimations(pause: boolean) {
 
 function update() {
     const isGameRunning = RunningGameStore.getVisibleRunningGames().length > 0 || desktopGames.length > 0;
-    const isActive = !document.hasFocus() && (isGameRunning || settings.store.activeWhen === "background");
+    const isActive = !isWindowFocused() && (isGameRunning || settings.store.activeWhen === "background");
 
     document.documentElement.toggleAttribute(ACTIVE_ATTRIBUTE, isActive);
     setFrameRate(isActive ? settings.store.frameRate : 0);
@@ -91,6 +91,7 @@ export default definePlugin({
     start() {
         window.addEventListener("focus", update);
         window.addEventListener("blur", update);
+        window.addEventListener("larpcord-window-focus", update);
         if (IS_LARPCORD_DESKTOP) EndcordDesktopNative.games?.watch((games: string[]) => {
             desktopGames = games;
             update();
@@ -101,6 +102,7 @@ export default definePlugin({
     stop() {
         window.removeEventListener("focus", update);
         window.removeEventListener("blur", update);
+        window.removeEventListener("larpcord-window-focus", update);
         clearTimeout(trimTimer);
         if (IS_LARPCORD_DESKTOP) EndcordDesktopNative.games?.unwatch();
         desktopGames = [];

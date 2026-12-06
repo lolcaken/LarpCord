@@ -53,7 +53,8 @@ if (location.protocol === "data:") {
         const source = `try{${rendererJs}}catch(e){console.error("[LarpCord] Renderer failed to start", e && e.stack || e);throw e;}`;
         webFrame.executeJavaScript(source).catch(err => {
             discardStartupFile(rendererPath);
-            throw err;
+            // The rejected promise has no other handler; log it instead of leaving an unhandled rejection
+            console.error("[LarpCord] Renderer failed to start", err);
         });
     }
 

@@ -55,6 +55,34 @@ const dirtyEntries = new Map<string, PresenceStatus>();
 const pendingDeletes = new Set<string>();
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 
+// Presence bursts are processed off the dispatch path, but a later small update must not overtake them: everything goes
+// through one ordered queue until the burst has run
+const pendingPresence: Array<{ status: string; userId: string; }> = [];
+let presenceTimer: ReturnType<typeof setTimeout> | null = null;
+
+function flushPresenceQueue() {
+    presenceTimer = null;
+    const batch = pendingPresence.splice(0);
+    for (const { status, userId } of batch) handlePresenceUpdate(status, userId);
+}
+
+function consumePresenceUpdates(updates: Array<{ user?: { id?: string; }; status?: string; }>) {
+    const parsed = updates.filter(update => update?.user?.id).map(update => ({
+        status: update.status ?? "offline",
+        userId: update.user!.id!
+    }));
+    if (!parsed.length) return;
+
+    // A normal dispatch stays synchronous; only a burst, or anything queued behind one, waits a tick so order is kept
+    if (!presenceTimer && parsed.length <= 200) {
+        for (const { status, userId } of parsed) handlePresenceUpdate(status, userId);
+        return;
+    }
+
+    pendingPresence.push(...parsed);
+    presenceTimer ??= setTimeout(flushPresenceQueue, 0);
+}
+
 function pruneOnlineList() {
     // Time-based pruning doesn't need per-flush precision. The map can hold
     // tens of thousands of persisted entries, so a full iteration on every
@@ -105,7 +133,8 @@ async function loadOnlineList() {
     try {
         const storedData = await getAllPresence();
         for (const [userId, status] of Object.entries(storedData)) {
-            recentlyOnlineList.set(userId, status);
+            // A presence update that arrived while the database was loading is newer than the stored copy
+            if (!recentlyOnlineList.has(userId)) recentlyOnlineList.set(userId, status);
         }
     } catch (e) {
         log.error("Failed to load presence from idb:", e);
@@ -186,27 +215,10 @@ export default definePlugin({
     flux: {
         PRESENCE_UPDATES({ updates }: { updates?: Array<{ user?: { id?: string; }; status?: string; }>; }) {
             if (!Array.isArray(updates)) return;
-            // Login/guild-switch bursts can carry thousands of entries. The
-            // bookkeeping below is cheap per entry but blocks the dispatch
-            // (and every other subscriber) in aggregate, so huge batches are
-            // processed just off the dispatch path. Results are identical,
-            // only delayed by a tick.
-            if (updates.length > 200) {
-                const batch = updates;
-                setTimeout(() => {
-                    for (const update of batch) {
-                        if (update?.user?.id) {
-                            handlePresenceUpdate(update.status ?? "offline", update.user.id);
-                        }
-                    }
-                }, 0);
-                return;
-            }
-            for (const update of updates) {
-                if (update?.user?.id) {
-                    handlePresenceUpdate(update.status ?? "offline", update.user.id);
-                }
-            }
+            // Login/guild-switch bursts can carry thousands of entries. The bookkeeping below is cheap per entry but
+            // blocks the dispatch (and every other subscriber) in aggregate, so huge batches are processed just off the
+            // dispatch path, in order with later updates. Results are identical, only delayed by a tick.
+            consumePresenceUpdates(updates);
         }
     },
 
@@ -255,7 +267,12 @@ export default definePlugin({
         } catch (e) {
             log.error("Failed to remove member list decorator:", e);
         }
-        // Flush any pending debounced write so data isn't lost, and clear the timer
+        // Flush any presence burst and debounced write so data isn't lost, and clear the timers
+        if (presenceTimer !== null) {
+            clearTimeout(presenceTimer);
+            presenceTimer = null;
+            flushPresenceQueue();
+        }
         if (saveTimer !== null) {
             clearTimeout(saveTimer);
             saveTimer = null;

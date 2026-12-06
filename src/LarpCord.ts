@@ -34,7 +34,7 @@ import { debounce } from "@shared/debounce";
 import { resolveLowEnd } from "@shared/lowEndMode";
 import { IS_WINDOWS } from "@utils/constants";
 import { createAndAppendStyle } from "@utils/css";
-import { installFrameLimiter, setBackgroundFrameRate } from "@utils/frameLimiter";
+import { installFrameLimiter, isWindowFocused, setBackgroundFrameRate, setWindowFocused } from "@utils/frameLimiter";
 import { StartAt } from "@utils/types";
 import { SettingsRouter } from "@webpack/common";
 
@@ -223,11 +223,10 @@ const isLowEnd = () => resolveLowEnd(Settings.lowEndMode, LarpCordHardwareLowEnd
 // cap is a second layer that only ever slows the page further
 const BACKGROUND_FPS = 4;
 let backgroundCapped = false;
-// document.hasFocus() can read false for a moment while Discord moves focus into a popout or a portal, which used to
-// cap the whole page at 4 FPS mid-click. The window's own focus state comes from the main process instead
-let windowFocused = document.hasFocus();
+// The window's own focus state, from the main process. document.hasFocus() can read false for a moment while Discord
+// moves focus into a popout or a portal, which used to cap the whole page at 4 FPS mid-click
 const applyWindowFocus = () => {
-    const background = document.hidden || !windowFocused;
+    const background = document.hidden || !isWindowFocused();
     document.documentElement?.toggleAttribute("data-lc-unfocused", background);
 
     if (background && !backgroundCapped) {
@@ -245,11 +244,13 @@ const applyLowEndMode = () => {
 applyLowEndMode();
 
 try {
-    windowFocused = LarpCordNative.native.isWindowFocused();
+    setWindowFocused(LarpCordNative.native.isWindowFocused());
 } catch { }
 LarpCordNative.native.onWindowFocusChange?.(focused => {
-    windowFocused = focused;
+    setWindowFocused(focused);
     applyWindowFocus();
+    // GameMode and anything else that reacts to the real window focus rather than a popout
+    window.dispatchEvent(new Event("larpcord-window-focus"));
 });
 
 applyWindowFocus();

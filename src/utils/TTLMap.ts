@@ -62,10 +62,12 @@ export class TTLMap<K, V> extends Map<K, V> {
     }
 
     private _sweepIfDue() {
-        this._sweep();
+        // get() is hot; only walk the map when the earliest entry is actually due
+        if (this._sweepAt <= Date.now()) this._sweep();
     }
 
     private _sweep() {
+        if (this._sweepTimer !== undefined) clearTimeout(this._sweepTimer);
         const now = Date.now();
         let next = Infinity;
 
@@ -84,10 +86,7 @@ export class TTLMap<K, V> extends Map<K, V> {
             this.onExpire?.(key, value as V);
         }
 
-        if (next !== Infinity) {
-            this._sweepAt = next;
-            this._sweepTimer = setTimeout(() => this._sweep(), Math.max(0, next - now));
-            this._sweepTimer.unref?.();
-        }
+        // _schedule keeps a timer set by an onExpire callback and moves it to the earliest entry
+        if (next !== Infinity) this._schedule(next);
     }
 }

@@ -21,7 +21,7 @@ const SETTLE_TIME = 3_000;
 /** Chromium's own HTTP cache; anything above this is pruned on an idle trim */
 const CACHE_LIMIT = 25 * 1024 * 1024;
 /** After this long without input, a trim can't take a garbage collection pause from a click */
-const INPUT_QUIET = 10_000;
+const INPUT_QUIET = 15_000;
 
 export interface MemoryStats {
     usedMb: number;
@@ -38,7 +38,13 @@ export interface MemoryTrimOptions {
 let freedKilobytes = 0;
 let trims = 0;
 
-const usedKilobytes = () => app.getAppMetrics().reduce((total, { memory }) => total + memory.workingSetSize, 0);
+const usedKilobytes = () => {
+    try {
+        return app.getAppMetrics().reduce((total, { memory }) => total + memory.workingSetSize, 0);
+    } catch {
+        return 0;
+    }
+};
 const toMegabytes = (kilobytes: number) => Math.round(kilobytes / 1024);
 
 /**
@@ -76,9 +82,20 @@ async function pruneCache(win: BrowserWindow) {
 
 /** The app's processes, the ids Chromium reports, through the helper; skipped where there's no helper */
 function emptyWorkingSets() {
-    if (!WORKING_SET_HELPER || !existsSync(WORKING_SET_HELPER)) return Promise.resolve();
-    const ids = app.getAppMetrics().map(({ pid }) => String(pid));
-    return new Promise<void>(resolve => execFile(WORKING_SET_HELPER, ids, { windowsHide: true, timeout: 10_000 }, () => resolve()));
+    try {
+        if (!WORKING_SET_HELPER || !existsSync(WORKING_SET_HELPER)) return Promise.resolve();
+        const ids = app.getAppMetrics().map(({ pid }) => String(pid));
+        return new Promise<void>(resolve => {
+            try {
+                execFile(WORKING_SET_HELPER!, ids, { windowsHide: true, timeout: 10_000 }, () => resolve());
+            } catch {
+                // A missing helper, an antivirus lock or a spawn failure must never fail the trim
+                resolve();
+            }
+        });
+    } catch {
+        return Promise.resolve();
+    }
 }
 
 /**
@@ -86,12 +103,21 @@ function emptyWorkingSets() {
  * sight, since a window in use would only take them straight back
  */
 export async function trimAndMeasure(win: BrowserWindow, { workingSets = false, light = false } = {}) {
+    if (win.isDestroyed() || win.webContents.isCurrentlyAudible()) return 0;
+
     const before = usedKilobytes();
 
-    await trim(win, light);
-    await pruneCache(win);
-    await new Promise(resolve => setTimeout(resolve, light ? 1_000 : SETTLE_TIME));
-    if (workingSets && !win.isDestroyed() && (!win.isVisible() || win.isMinimized())) await emptyWorkingSets();
+    try {
+        await trim(win, light);
+        await pruneCache(win);
+        await new Promise(resolve => setTimeout(resolve, light ? 1_000 : SETTLE_TIME));
+        if (workingSets && !win.isDestroyed() && (!win.isVisible() || win.isMinimized())) await emptyWorkingSets();
+    } catch {
+        // Trimming is best effort; a failed pass must not reject an IPC call or a timer
+        return 0;
+    }
+
+    if (win.isDestroyed()) return 0;
 
     const freed = Math.max(0, before - usedKilobytes());
     freedKilobytes += freed;
@@ -101,7 +127,14 @@ export async function trimAndMeasure(win: BrowserWindow, { workingSets = false, 
 }
 
 export function getMemoryStats(): MemoryStats {
-    return { usedMb: toMegabytes(usedKilobytes()), freedMb: toMegabytes(freedKilobytes), trims };
+    let used = 0;
+    try {
+        used = usedKilobytes();
+    } catch {
+        // The app may be shutting down while the settings page still polls
+    }
+
+    return { usedMb: toMegabytes(used), freedMb: toMegabytes(freedKilobytes), trims };
 }
 
 export function initMemoryTrim(win: BrowserWindow, { lowEnd = false }: MemoryTrimOptions = {}) {
@@ -118,12 +151,17 @@ export function initMemoryTrim(win: BrowserWindow, { lowEnd = false }: MemoryTri
     let unfocusedTimer: ReturnType<typeof setTimeout> | undefined;
 
     const isOutOfSight = () => !win.isDestroyed() && (!win.isVisible() || win.isMinimized());
+    const canTrim = () => !win.isDestroyed() && !win.webContents.isCurrentlyAudible();
 
     const schedule = (delay: number) => {
         clearTimeout(timer);
         timer = setTimeout(async () => {
             if (!isOutOfSight()) return;
-            await trimAndMeasure(win, { workingSets: true });
+            // A hidden window can still be in a call or playing a stream; leave it alone while it is audible
+            if (!canTrim()) return schedule(repeatDelay);
+            try {
+                await trimAndMeasure(win, { workingSets: true });
+            } catch { }
             if (isOutOfSight()) schedule(repeatDelay);
         }, delay);
     };
@@ -132,29 +170,44 @@ export function initMemoryTrim(win: BrowserWindow, { lowEnd = false }: MemoryTri
     const onShown = () => clearTimeout(timer);
 
     // Unfocused but still visible: only a light pass, and never while something is playing, so voice, video and screen
-    // share keep their frames. A window back in focus cancels it.
-    // Input is watched so a collection can never land while someone is typing or clicking
-    if (!win.isDestroyed()) win.webContents.on("input-event", () => { lastInput = Date.now(); });
-
+    // share keep their frames. A window back in focus cancels it. Input is watched so a collection can never land while
+    // someone is typing or clicking, and every input restarts the quiet window
     const onBlur = () => {
         clearTimeout(unfocusedTimer);
+        if (!canTrim() || win.isFocused()) return;
         unfocusedTimer = setTimeout(async () => {
-            if (win.isDestroyed() || win.isFocused() || win.webContents.isCurrentlyAudible()) return;
+            if (!canTrim() || win.isFocused()) return;
             // Recent input means the person is still there, even if the window reports itself unfocused
             if (Date.now() - lastInput < INPUT_QUIET) return onBlur();
-            await trimAndMeasure(win, { light: true });
-            if (win.isDestroyed() || win.isFocused()) return;
+            try {
+                await trimAndMeasure(win, { light: true });
+            } catch { }
+            if (!canTrim() || win.isFocused()) return;
 
             clearTimeout(unfocusedTimer);
             unfocusedTimer = setTimeout(async () => {
-                if (win.isDestroyed() || win.isFocused() || win.webContents.isCurrentlyAudible()) return;
+                if (!canTrim() || win.isFocused()) return;
                 if (Date.now() - lastInput < INPUT_QUIET) return onBlur();
-                await trimAndMeasure(win, { workingSets: true });
-                if (!win.isDestroyed() && !win.isFocused() && !win.webContents.isCurrentlyAudible()) onBlur();
+                try {
+                    await trimAndMeasure(win, { workingSets: true });
+                } catch { }
+                if (canTrim() && !win.isFocused()) onBlur();
             }, deepDelay);
         }, unfocusedDelay);
     };
     const onFocus = () => clearTimeout(unfocusedTimer);
+
+    // Any input cancels a trim that was already on its way, then waits the quiet period again
+    if (!win.isDestroyed()) {
+        win.webContents.on("input-event", () => {
+            lastInput = Date.now();
+            if (unfocusedTimer !== undefined) {
+                clearTimeout(unfocusedTimer);
+                unfocusedTimer = undefined;
+                onBlur();
+            }
+        });
+    }
 
     win.on("hide", onHidden);
     win.on("minimize", onHidden);

@@ -343,9 +343,14 @@ for (const name of UPDATE_FILES) copyFileSync(join(DIST, name), join(publicRepo,
 writeFileSync(join(publicRepo, "version.json"), versionJson);
 // dist/ is gitignored in the public repo, so the update files are added explicitly
 git(publicRepo, "add", "-f", "--", ...releasePaths);
-// Only the release files go into this commit, even if other changes are staged
-git(publicRepo, "commit", "-m", `Release ${version}`, "--", ...releasePaths);
-console.log(git(publicRepo, "log", "--oneline", "-1"));
+// Only the release files go into this commit, even if other changes are staged. A retry after a failed publish has
+// nothing new to commit, and must still reach the publish step
+if (git(publicRepo, "status", "--porcelain", "--", ...releasePaths).trim()) {
+    git(publicRepo, "commit", "-m", `Release ${version}`, "--", ...releasePaths);
+    console.log(git(publicRepo, "log", "--oneline", "-1"));
+} else {
+    console.log("Release files already committed; continuing.");
+}
 
 // Endcord Desktop's release in its own repository: the six files and the manifest, with a copy of the app's code
 let desktopCommit = null;

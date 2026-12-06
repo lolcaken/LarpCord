@@ -47,7 +47,7 @@ export function initStyles() {
     const desktopCssNode = IS_LARPCORD_DESKTOP ? createAndAppendStyle("larpcord-desktop-css-core", coreStyleRootNode) : null;
     createAndAppendStyle("larpcord-margins", coreStyleRootNode).textContent = generateMarginCss();
 
-    LarpCordNative.native.getRendererCss().then(css => rendererCssNode.textContent = css);
+    LarpCordNative.native.getRendererCss().then(css => rendererCssNode.textContent = css).catch(() => { });
     if (IS_DEV) {
         LarpCordNative.native.onRendererCssUpdate(newCss => {
             rendererCssNode.textContent = newCss;
@@ -67,7 +67,7 @@ export function initStyles() {
             .map(([k, v]) => `--${k}: ${v};`)
             .join("");
         osValuesNode.textContent = `:root{${variables}}`;
-    });
+    }).catch(() => { });
 }
 
 document.addEventListener("DOMContentLoaded", () => {

@@ -17,7 +17,7 @@ import { classNameFactory } from "@utils/css";
 import { useI18n } from "@utils/i18n";
 import { Margins } from "@utils/margins";
 import { saveFile } from "@utils/web";
-import { showToast, Slider, TextInput, Toasts, useMemo, useState } from "@webpack/common";
+import { showToast, Slider, TextInput, Toasts, useEffect, useMemo, useState } from "@webpack/common";
 
 import { applyDesign, getThemeCss, saveDesign, settings } from ".";
 import { DISCORD_ACCENT, DISCORD_BACKGROUND, DISCORD_DESIGN, FONTS, fromShareCode, isSameDesign, LARPCORD_DESIGN, normalizeDesign, PRESETS, randomDesign, ThemeDesign, toShareCode, toThemeFile } from "./design";
@@ -89,6 +89,13 @@ function StudioTab() {
     // Pickers and sliders fire on every pixel: only the last value in a frame reaches the stylesheet, so a drag costs
     // one style write per frame instead of one per event, and the rest of the page doesn't reflow in between
     const frameState = useMemo(() => ({ frame: 0, pending: null as ThemeDesign | null }), []);
+
+    // Closing the tab or the settings modal inside the debounce window must still keep the last drag
+    useEffect(() => () => {
+        if (frameState.frame) cancelAnimationFrame(frameState.frame);
+        frameState.frame = 0;
+        save.flush();
+    }, []);
 
     function change(next: ThemeDesign) {
         setDesign(next);

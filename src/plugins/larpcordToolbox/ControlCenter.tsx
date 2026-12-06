@@ -191,7 +191,9 @@ function Memory() {
     const [freeing, setFreeing] = useState(false);
     const shownMb = useCountTo(usedMb);
 
-    const refresh = () => LarpCordNative.native.getMemoryStats().then(stats => setUsedMb(stats.usedMb));
+    const refresh = () => LarpCordNative.native.getMemoryStats()
+        .then(stats => setUsedMb(stats.usedMb))
+        .catch(() => { });
 
     useEffect(() => {
         refresh();
@@ -202,12 +204,17 @@ function Memory() {
 
     async function free() {
         setFreeing(true);
-        const size = await LarpCordNative.native.trimMemory();
-        setFreed(size);
-        await refresh();
-        setFreeing(false);
+        try {
+            const size = await LarpCordNative.native.trimMemory();
+            setFreed(size);
+            await refresh();
 
-        if (size >= GOOD_CLEANUP) peek(t("*munches {size} MB of bamboo*", { size }));
+            if (size >= GOOD_CLEANUP) peek(t("*munches {size} MB of bamboo*", { size }));
+        } catch {
+            // A trim is best effort; the button must not stay disabled if the IPC call fails
+        } finally {
+            setFreeing(false);
+        }
     }
 
     return (

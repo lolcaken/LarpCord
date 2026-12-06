@@ -144,7 +144,8 @@ function runBootBatch(queue: Plugin[], at = 0) {
     if (i >= queue.length) return;
 
     const next = () => runBootBatch(queue, i);
-    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(next, { timeout: 500 });
+    // A hidden window may never get an idle callback; keep its background plugins moving on a timer instead
+    if (!document.hidden && typeof window.requestIdleCallback === "function") window.requestIdleCallback(next, { timeout: 500 });
     else setTimeout(next, 0);
 }
 
@@ -227,22 +228,30 @@ export function startDependenciesRecursive(p: Plugin) {
     return { restartNeeded, failures };
 }
 
+/** Marks a flux handler that already has the error-reporting wrapper, so toggling a plugin cannot stack wrappers */
+const wrappedFluxHandler = Symbol("larpcordWrappedFluxHandler");
+
 export function subscribePluginFluxEvents(p: Plugin, fluxDispatcher: typeof FluxDispatcher) {
     if (p.flux && !subscribedFluxEventsPlugins.has(p.name) && (!IS_REPORTER || isReporterTestable(p, ReporterTestable.FluxEvents))) {
         subscribedFluxEventsPlugins.add(p.name);
 
         logger.debug("Subscribing to flux events of plugin", p.name);
         for (const [event, handler] of Object.entries(p.flux)) {
-            const wrappedHandler = p.flux[event] = function () {
-                try {
-                    const res = handler!.apply(p, arguments as any);
-                    return res instanceof Promise
-                        ? res.catch(e => logger.error(`${p.name}: Error while handling ${event}\n`, e))
-                        : res;
-                } catch (e) {
-                    logger.error(`${p.name}: Error while handling ${event}\n`, e);
-                }
-            };
+            let wrappedHandler = p.flux[event] = handler!;
+            if (!(wrappedHandler as any)[wrappedFluxHandler]) {
+                const original = wrappedHandler;
+                wrappedHandler = p.flux[event] = function () {
+                    try {
+                        const res = original!.apply(p, arguments as any);
+                        return res instanceof Promise
+                            ? res.catch(e => logger.error(`${p.name}: Error while handling ${event}\n`, e))
+                            : res;
+                    } catch (e) {
+                        logger.error(`${p.name}: Error while handling ${event}\n`, e);
+                    }
+                };
+                Object.defineProperty(wrappedHandler, wrappedFluxHandler, { value: true });
+            }
 
             fluxDispatcher.subscribe(event, wrappedHandler);
         }
@@ -373,6 +382,7 @@ export const stopPlugin = traceFunction("stopPlugin", function stopPlugin(p: Plu
         renderNicknameIcon, headerBarButton, audioProcessor, userAreaButton, renderProfileCollection, chatBarButtonWrapper,
         renderProfileSection
     } = p;
+    let ok = true;
 
     if (p.stop) {
         logger.info("Stopping plugin", name);
@@ -385,7 +395,8 @@ export const stopPlugin = traceFunction("stopPlugin", function stopPlugin(p: Plu
             (p.stop() as unknown as Promise<void> | undefined)?.catch?.(failed);
         } catch (e) {
             failed(e);
-            return false;
+            // A throwing stop() must not leave its flux subscriptions, styles and UI hooks behind
+            ok = false;
         }
     }
 
@@ -398,7 +409,7 @@ export const stopPlugin = traceFunction("stopPlugin", function stopPlugin(p: Plu
                 unregisterCommand(cmd.name);
             } catch (e) {
                 logger.error(`Failed to unregister command ${cmd.name}\n`, e);
-                return false;
+                ok = false;
             }
         }
     }
@@ -443,7 +454,7 @@ export const stopPlugin = traceFunction("stopPlugin", function stopPlugin(p: Plu
     if (chatBarButtonWrapper) removeChatBarButtonWrapper(name);
     if (renderProfileSection) removeProfileSection(name);
 
-    return true;
+    return ok;
 }, p => `stopPlugin ${p.name}`);
 
 function bindPluginSettings(p: Plugin) {

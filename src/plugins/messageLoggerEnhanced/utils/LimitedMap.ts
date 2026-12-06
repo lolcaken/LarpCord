@@ -22,7 +22,7 @@ export class LimitedMap<K, V> {
     public map: Map<K, V> = new Map();
 
     set(key: K, value: V) {
-        if (settings.store.cacheLimit > 0 && this.map.size >= settings.store.cacheLimit) {
+        if (!this.map.has(key) && settings.store.cacheLimit > 0 && this.map.size >= settings.store.cacheLimit) {
             // delete the first entry
             this.map.delete(this.map.keys().next().value!);
         }

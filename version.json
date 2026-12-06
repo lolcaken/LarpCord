@@ -1,27 +1,27 @@
 {
   "version": "4.1.4",
-  "hash": "5390583",
-  "updatedAt": 1796457694595,
-  "date": "2026-12-05T08:01:34.595Z",
+  "hash": "b0ed22a",
+  "updatedAt": 1796555592234,
+  "date": "2026-12-06T11:13:12.234Z",
   "downloadUrl": "https://github.com/lolcaken/LarpCord/releases/latest",
   "bundle": "https://github.com/lolcaken/LarpCord/LarpCordFiles.tar.gz",
-  "installerSha256": "b2b0c8bae60205a064cd86ac8414b499c528fd4a334eb7b7be1d6adf8d998483",
-  "signature": "MEQCIBoI1yWjRwgI0Cl44iulZRbt7XBnxAkfbVfB3LTXa2UHAiA7eRVla0Y5R/3lM18SXH65c934L00xbJu36QL36oMVnQ==",
+  "installerSha256": "2cc2c2a82865b75b5161ac3b859f47a881eb390bd3b9af4e9b4a8d4ad8f74189",
+  "signature": "MEYCIQDcr1x2dxFSK6q272civztqhD0Bo1gAVcrKTyDgbjBclwIhAKiRNCJCl1xnaBDfARucb4ws/a97+rmkShK3yojw2ETE",
   "assets": [
     {
       "name": "patcher.js",
       "url": "https://raw.githubusercontent.com/lolcaken/LarpCord/main/dist/patcher.js",
-      "sha256": "881000fa1c3d67891eaa7af48dd62ce285cfc4747c90d8e50394a9f9e3538744"
+      "sha256": "d3e19c3ed3af5c642de322fb429271c8ea4d51b72e253ae8de376108f1adf4b1"
     },
     {
       "name": "preload.js",
       "url": "https://raw.githubusercontent.com/lolcaken/LarpCord/main/dist/preload.js",
-      "sha256": "3f4aeb6190072a77dd3668da9f2f97e687753da29e63478eb6133641813fb36b"
+      "sha256": "7c63e79ebc46ff160644f303c5da2a2efb64581cb0e951e5a7418fa486f4cd5e"
     },
     {
       "name": "renderer.js",
       "url": "https://raw.githubusercontent.com/lolcaken/LarpCord/main/dist/renderer.js",
-      "sha256": "96b3afc81461634d72033c6ac24e441e60c96583b297a2ff1eb484d70252cb7d"
+      "sha256": "ed25be5fc3175dcb0a537478afedb91bfdd7d61738a1f7728f8a08a24731de85"
     },
     {
       "name": "renderer.css",
