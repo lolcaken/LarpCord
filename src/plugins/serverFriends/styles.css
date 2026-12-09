@@ -156,3 +156,93 @@
 .ec-server-friends-scan-results {
     margin-top: 12px;
 }
+
+.ec-server-friends-scan-sort {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.ec-server-friends-chip {
+    padding: 3px 10px;
+    border: 1px solid #2a2a35;
+    border-radius: 999px;
+    background: #1a1a22;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ec-server-friends-chip:hover {
+    background: #22222c;
+}
+
+.ec-server-friends-chip-on {
+    border-color: #3f3f52;
+    background: #22222c;
+    color: var(--text-normal);
+}
+
+.ec-server-friends-jumpbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin-top: 8px;
+}
+
+.ec-server-friends-jumpbar button {
+    min-width: 22px;
+    padding: 2px 4px;
+    border-radius: 6px;
+    background: none;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ec-server-friends-jumpbar button:hover {
+    background: #22222c;
+    color: var(--text-normal);
+}
+
+/*
+ * The Find modal in LarpCord's own palette instead of Discord's slate-blue modal surface: the dialog, its
+ * content and its footer all take the obsidian tones, Close button included. Scoped by the scan container
+ * inside it, so no other modal changes
+ */
+.ec-server-friends-scan {
+    --modal-background: #0c0c0f;
+    --background-floating: #0c0c0f;
+    --background-primary: #0c0c0f;
+
+    background: #0c0c0f;
+}
+
+div[role="dialog"]:has(.ec-server-friends-scan) {
+    --modal-background: #0c0c0f;
+    --background-floating: #0c0c0f;
+    --background-primary: #0c0c0f;
+
+    background: #0c0c0f;
+    border: 1px solid #23232b;
+}
+
+div[role="dialog"]:has(.ec-server-friends-scan) [class*="footer"] {
+    background: #111116;
+}
+
+div[role="dialog"]:has(.ec-server-friends-scan) [class*="footer"] button {
+    background: #1a1a22;
+    border: 1px solid #2a2a35;
+    color: var(--text-normal);
+}
+
+div[role="dialog"]:has(.ec-server-friends-scan) [class*="footer"] button:hover {
+    background: #22222c;
+}

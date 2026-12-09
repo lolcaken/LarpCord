@@ -18,6 +18,8 @@
  * limitations under the License.
  */
 
+import { recordLarpError } from "@utils/LarpErrorHandling";
+
 export function promisifyRequest<T = undefined>(
     request: IDBRequest<T> | IDBTransaction,
 ): Promise<T> {
@@ -95,11 +97,17 @@ function defaultGetStore() {
  * @param key
  * @param customStore Method to get a custom store. Use with caution (see the docs).
  */
-export function get<T = any>(
+export async function get<T = any>(
     key: IDBValidKey,
     customStore = defaultGetStore(),
 ): Promise<T | undefined> {
-    return customStore("readonly", store => promisifyRequest(store.get(key)));
+    try {
+        return await customStore("readonly", store => promisifyRequest(store.get(key)));
+    } catch (e) {
+        // An unreadable store must read as empty, not take the caller (often startup) down with it
+        recordLarpError({ source: "renderer", code: "ERR_STORAGE", severity: "warn", error: e, message: `DataStore ${String(key)} failed` });
+        return undefined;
+    }
 }
 
 /**

@@ -66,6 +66,27 @@ html.lc-low-latency *::after {
     transition-duration: 1ms !important;
 }
 
+.ec-error-boundary-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.ec-error-boundary-actions button {
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--background-modifier-accent);
+    color: var(--text-normal);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ec-error-boundary-actions button:hover {
+    background: var(--background-modifier-hover);
+}
+
 @media (prefers-reduced-motion: reduce) {
     [class*="ec-"] {
         animation-duration: 1ms !important;

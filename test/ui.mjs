@@ -25,6 +25,7 @@ await esbuild.build({
             export { createKeySequence } from "./src/utils/keySequence";
             export { isHostOf, isSafeMediaUrl, isSnowflake, isUrlOn } from "./src/shared/hosts";
             export { addSuspects, beginBoot, confirmBoot, readBootRecord, withGpuDisabled } from "./src/shared/bootGuard";
+            export { clearPluginFault, configureLarpErrorHandling, faultedPlugins, larpErrorRecords, recordLarpError, scrubLarpText } from "./src/utils/LarpErrorHandling";
             export { findLocaleTable, stripLocales } from "./src/shared/externalLocales";
             export { ICON_BASE, parseSupporters } from "./src/plugins/_api/badges/supporterBadges";
         `,
@@ -168,6 +169,35 @@ check("a damaged record reads as a clean one", startFrom({ pending: "x", lastGoo
 const gpuOff = m.withGpuDisabled(m.readBootRecord({ pending: 2, lastGood: ["A"] }));
 check("a GPU crash loop asks for a safe start with acceleration off", gpuOff.safeNext && gpuOff.disableGpu && gpuOff.pending === 2 && gpuOff.lastGood.join() === "A");
 check("the GPU-off record survives a round trip and a good start", m.readBootRecord(JSON.parse(JSON.stringify(gpuOff))).disableGpu && m.confirmBoot(gpuOff, ["A"]).disableGpu && !m.confirmBoot(gpuOff, ["A"]).safeNext);
+
+// ---- LarpErrorHandling ----------------------------------------------------------------------------------------
+const secretToken = `${"A".repeat(24)}.${"B".repeat(6)}.${"C".repeat(27)}`;
+const scrubbed = m.scrubLarpText(`tok ${secretToken} hook https://discord.com/api/webhooks/123/abc key sk-abcdefgh12345678 path C:\\Users\\alice\\x.ts and /home/alice/y.ts`);
+check("tokens, webhooks, keys and home paths are scrubbed", !scrubbed.includes(secretToken) && !scrubbed.includes("webhooks/123") && !scrubbed.includes("sk-abcdefgh") && !scrubbed.includes("alice"));
+
+m.larpErrorRecords.length = 0;
+for (let i = 0; i < 150; i++) m.recordLarpError({ source: "renderer", code: "ERR_TEST", message: `boom ${i}` });
+check("the error log is capped at 100 entries, oldest first out", m.larpErrorRecords.length === 100 && m.larpErrorRecords[0].sanitizedMessage === "boom 50");
+
+m.larpErrorRecords.length = 0;
+for (let i = 0; i < 3; i++) m.recordLarpError({ source: "plugin", code: "ERR_PLUGIN_RUNTIME", pluginName: "LoopPlugin", message: "same failure" });
+const deduped = m.larpErrorRecords;
+check("identical errors within ten seconds deduplicate into a count", deduped.length === 1 && deduped[0].count === 3);
+
+m.configureLarpErrorHandling({ attribute: stack => stack.includes("WirePlugin") ? "WirePlugin" : undefined });
+const attributed = m.recordLarpError({ source: "renderer", code: "ERR_UNCAUGHT", error: Object.assign(new Error("kaboom"), { stack: "at x (WebpackModule1)\nWirePlugin frame" }) });
+check("a stack traces back to its plugin", attributed.pluginName === "WirePlugin");
+
+m.clearPluginFault("LoopPlugin");
+for (let i = 0; i < 5; i++) m.recordLarpError({ source: "plugin", code: "ERR_PLUGIN_RUNTIME", pluginName: "LoopPlugin", message: `loop ${i}` });
+check("five runtime errors in ten seconds trip the circuit-breaker", m.faultedPlugins.has("LoopPlugin"));
+m.clearPluginFault("LoopPlugin");
+check("restarting clears the fault", !m.faultedPlugins.has("LoopPlugin"));
+
+m.recordLarpError({ source: "renderer", code: "ERR_UNCAUGHT", message: `leaked ${secretToken}` });
+const scrubbedRecord = m.larpErrorRecords.at(-1);
+check("recorded messages are scrubbed before storing", !scrubbedRecord.sanitizedMessage.includes(secretToken) && scrubbedRecord.sanitizedMessage.includes("[REDACTED]"));
+m.larpErrorRecords.length = 0;
 
 // ---- Frame limiter --------------------------------------------------------------------------------------------
 const makeHost = () => {

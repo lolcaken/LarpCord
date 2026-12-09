@@ -2,6 +2,17 @@
 
 What changed in each LarpCord release. Every release is signed, and the updater checks the signature before it installs anything; [SECURITY.md](SECURITY.md) explains how to check a release yourself.
 
+## 4.1.8 (2026-12-09)
+
+### Added
+
+- **Unified error handling (`LarpErrorHandling`).** Everything LarpCord catches now lands in one scrubbed, deduplicated log (tokens, webhook URLs, API keys and home paths are stripped before anything is stored): plugin start/runtime failures, interface crashes with Retry Render / Disable / Copy Sanitized Report actions, a circuit-breaker that pauses a plugin looping errors (with a FAULTED badge in the Plugins tab), storage failure recovery, and a filterable Error log in Diagnostics with one-click sanitized bundle export.
+- **ServerFriends whole-server scans.** Find who in a server knows a friend now sweeps the entire member list: already-known profiles answer instantly from a day-long persisted graph cache, the rest stream in through a paced 4-worker pool ranked by activity (voice/typing/online first), with live elapsed progress, automatic pause-and-resume on rate limits, and Active / A–Z result sorting with a letter jump bar. The scan modal now uses the LarpCord palette instead of Discord's blue.
+
+### Fixed
+
+- Storage read/write failures (corrupt data, full disk) degrade to clean defaults with a quarantined copy instead of rejecting into startup paths.
+
 ## 4.1.7 (2026-12-09)
 
 ### Added

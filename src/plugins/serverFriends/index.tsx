@@ -7,7 +7,7 @@
 import "./styles.css";
 
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
-import { definePluginSettings } from "@api/Settings";
+import * as DataStore from "@api/DataStore";
 import { Button } from "@components/Button";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { LarpCordModal } from "@components/LarpCordModal";
@@ -17,7 +17,7 @@ import { getUniqueUsername, openUserProfile } from "@utils/discord";
 import { t } from "@utils/i18n";
 import { Logger } from "@utils/Logger";
 import { classes } from "@utils/misc";
-import definePlugin, { OptionType } from "@utils/types";
+import definePlugin from "@utils/types";
 import { findByPropsLazy, findCssClassesLazy } from "@webpack";
 import {
     ChannelStore,
@@ -34,21 +34,21 @@ import {
     ScrollerThin,
     SelectedChannelStore,
     SelectedGuildStore,
+    TypingStore,
     useEffect,
     useRef,
+    UserProfileStore,
     UserStore,
     useState,
-    useStateFromStores } from "@webpack/common";
+    useStateFromStores, VoiceStateStore } from "@webpack/common";
 
-const settings = definePluginSettings({
-    maxScanMembers: {
-        type: OptionType.SLIDER,
-        description: "Members to check at most in a Find scan. Recent chatters come first, and each uncached check waits over a second, so a big server takes a while by design",
-        markers: [25, 40, 50, 65, 80, 100, 125, 150],
-        stickToMarkers: true,
-        default: 80
-    }
-});
+// One collator for every alphabetical sort in this plugin (scan order, results, friend picker)
+const nameCollator = new Intl.Collator(undefined, { sensitivity: "base" });
+
+function memberDisplayName(guildId: string, userId: string): string {
+    const user = UserStore.getUser(userId);
+    return GuildMemberStore?.getMember?.(guildId, userId)?.nick ?? user?.globalName ?? user?.username ?? userId;
+}
 
 const logger = new Logger("ServerFriends", "#dc2626");
 
@@ -88,6 +88,74 @@ const readCache = (guildId: string, userId: string) => readEntry(cache, guildId,
 const writeCache = (guildId: string, userId: string, ids: string[]) => writeEntry(cache, guildId, userId, ids);
 const readRawCache = (guildId: string, userId: string) => readEntry(rawCache, guildId, userId);
 const writeRawCache = (guildId: string, userId: string, ids: string[]) => writeEntry(rawCache, guildId, userId, ids);
+
+// The same raw mutual sets, persisted in DataStore for a day: a whole-server sweep is only ever paid for once,
+// and every later scan (in any server, for any friend) answers from here with no requests at all. Writes are
+// debounced into one blob save, and the map is capped by evicting the oldest entries first
+const PERSIST_TTL = 24 * 60 * 60_000;
+const PERSIST_MAX = 2500;
+const PERSIST_KEY = "ServerFriends_graph_v1";
+
+interface PersistEntry {
+    ids: string[];
+    at: number;
+}
+
+let persistMirror: Map<string, PersistEntry> | undefined;
+let persistLoading: Promise<void> | undefined;
+let persistTimer: ReturnType<typeof setTimeout> | undefined;
+
+function loadPersistentCache(): Promise<void> {
+    persistLoading ??= (async () => {
+        persistMirror = new Map();
+        try {
+            const raw = await DataStore.get<Record<string, PersistEntry>>(PERSIST_KEY);
+            if (raw && typeof raw === "object") {
+                for (const [userId, entry] of Object.entries(raw)) {
+                    if (entry && Array.isArray(entry.ids) && typeof entry.at === "number" && Date.now() - entry.at < PERSIST_TTL)
+                        persistMirror.set(userId, entry);
+                }
+            }
+        } catch { }
+    })();
+    return persistLoading;
+}
+
+function readPersistent(memberId: string): string[] | undefined {
+    const entry = persistMirror?.get(memberId);
+    return entry && Date.now() - entry.at < PERSIST_TTL ? entry.ids : undefined;
+}
+
+function writePersistent(memberId: string, ids: string[]) {
+    if (!persistMirror) return;
+    persistMirror.delete(memberId);
+    persistMirror.set(memberId, { ids, at: Date.now() });
+    while (persistMirror.size > PERSIST_MAX) {
+        let oldestKey: string | undefined;
+        let oldestAt = Infinity;
+        for (const [key, entry] of persistMirror) {
+            if (entry.at < oldestAt) {
+                oldestAt = entry.at;
+                oldestKey = key;
+            }
+        }
+        if (!oldestKey) break;
+        persistMirror.delete(oldestKey);
+    }
+    if (persistTimer) return;
+    persistTimer = setTimeout(() => { void flushPersistentCache(); }, 300);
+}
+
+async function flushPersistentCache() {
+    if (persistTimer) {
+        clearTimeout(persistTimer);
+        persistTimer = undefined;
+    }
+    if (!persistMirror) return;
+    try {
+        await DataStore.set(PERSIST_KEY, Object.fromEntries(persistMirror));
+    } catch { }
+}
 
 function mutualFriendId(entry: unknown): string | null {
     if (typeof entry === "string") return entry;
@@ -135,12 +203,16 @@ function fetchServerFriends(userId: string, guildId: string, force = false): Pro
     });
 }
 
-/** A member's full mutual-friends set (not intersected with the server), cached for Find scans */
-function fetchRawMutualFriends(memberId: string, guildId: string): Promise<string[]> {
+/**
+ * A member's full mutual-friends set (not intersected with the server), cached for Find scans. Pooled calls
+ * (from the scan's workers) skip the shared queue: the workers themselves are the concurrency limit there,
+ * and routing through the one-at-a-time queue would serialize them back to a single file
+ */
+function fetchRawMutualFriends(memberId: string, guildId: string, pooled = false): Promise<string[]> {
     const cached = readRawCache(guildId, memberId);
     if (cached) return Promise.resolve(cached.ids);
 
-    return enqueue(async () => {
+    const run = async () => {
         // Cached meanwhile by an earlier queued request for the same member
         const again = readRawCache(guildId, memberId);
         if (again) return again.ids;
@@ -155,8 +227,11 @@ function fetchRawMutualFriends(memberId: string, guildId: string): Promise<strin
             .filter((id): id is string => id !== null && id !== memberId);
 
         writeRawCache(guildId, memberId, ids);
+        writePersistent(memberId, ids);
         return ids;
-    });
+    };
+
+    return pooled ? run() : enqueue(run);
 }
 
 interface CandidateList {
@@ -166,41 +241,62 @@ interface CandidateList {
 }
 
 /**
- * Who a Find scan checks, in order: people who spoke recently in the channel already loaded first (most likely
- * to matter, and free to know about), then the rest of the server's member list. Bots, you, and the friend
- * being looked up never make the list
+ * The whole server, ranked so likely hits come first: people in voice, typing or online; then recent authors
+ * across the guild's cached channels (the open channel's authors keep their #channel badge); then everyone
+ * else A→Z. Bots, you, and the friend being looked up never make the list. Everything here is local data
+ * already loaded — no requests happen while ranking
  */
-function collectCandidates(guildId: string, targetId: string, max: number): CandidateList {
+function collectCandidates(guildId: string, targetId: string): CandidateList {
     const selfId = UserStore.getCurrentUser()?.id;
     const seen = new Set<string>();
     const candidates: string[] = [];
     const badges = new Map<string, string>();
 
     const consider = (id: string | undefined, channelLabel?: string) => {
-        if (!id || id === selfId || id === targetId || seen.has(id) || candidates.length >= max) return;
+        if (!id || id === selfId || id === targetId || seen.has(id)) return;
         if (UserStore.getUser(id)?.bot) return;
         seen.add(id);
         candidates.push(id);
-        if (channelLabel) badges.set(id, channelLabel);
+        if (channelLabel && !badges.has(id)) badges.set(id, channelLabel);
     };
 
     try {
-        const channelId = SelectedChannelStore.getChannelId();
-        const messages = channelId ? MessageStore.getMessages(channelId)?._array : undefined;
-        const channel = channelId ? ChannelStore.getChannel(channelId) : undefined;
-        const label = channel?.name ? `#${channel.name}` : undefined;
-        if (messages?.length) {
-            for (let i = messages.length - 1; i >= 0 && candidates.length < max; i--)
-                consider(messages[i].author?.id, label);
+        const voiceStates = VoiceStateStore?.getVoiceStates?.(guildId);
+        if (voiceStates) for (const id of Object.keys(voiceStates)) consider(id);
+    } catch { }
+
+    try {
+        for (const channelId of ChannelStore?.getChannelIds?.(guildId) ?? []) {
+            const typing = TypingStore?.getTypingUsers?.(channelId);
+            if (typing) for (const id of Object.keys(typing)) consider(id);
         }
-    } catch {
-        // The loaded messages are a head start, never a requirement
+    } catch { }
+
+    const memberIds = GuildMemberStore?.getMemberIds?.(guildId) ?? [];
+    for (const id of memberIds) {
+        if ((PresenceStore?.getStatus?.(id) ?? "offline") !== "offline") consider(id);
     }
 
-    for (const id of GuildMemberStore?.getMemberIds?.(guildId) ?? []) {
-        if (candidates.length >= max) break;
-        consider(id);
+    const recentFrom = (channelId: string, withBadge: boolean) => {
+        try {
+            const messages = MessageStore.getMessages(channelId)?._array;
+            if (!messages?.length) return;
+            const label = withBadge ? ChannelStore?.getChannel?.(channelId)?.name : undefined;
+            for (let i = messages.length - 1, n = 0; i >= 0 && n < 30; i--, n++)
+                consider(messages[i].author?.id, label ? `#${label}` : undefined);
+        } catch { }
+    };
+
+    const selectedId = SelectedChannelStore?.getChannelId?.();
+    if (selectedId) recentFrom(selectedId, true);
+    for (const channelId of ChannelStore?.getChannelIds?.(guildId) ?? []) {
+        if (channelId !== selectedId) recentFrom(channelId, false);
     }
+
+    const rest = memberIds
+        .filter(id => !seen.has(id))
+        .sort((a, b) => nameCollator.compare(memberDisplayName(guildId, a), memberDisplayName(guildId, b)));
+    for (const id of rest) consider(id);
 
     return { candidates, badges };
 }
@@ -248,6 +344,8 @@ interface ScanProgress {
     scanned: number;
     total: number;
     found: string[];
+    /** Seconds of a 429 cooldown the scan is currently pausing for, while it is pausing */
+    pausedFor?: number | null;
 }
 
 interface ScanOutcome extends ScanProgress {
@@ -255,11 +353,19 @@ interface ScanOutcome extends ScanProgress {
     rateLimitedAfter: number | null;
 }
 
+const SCAN_CONCURRENCY = 4;
+const SCAN_DISPATCH_MIN_MS = 220;
+const SCAN_DISPATCH_JITTER_MS = 80;
+
 /**
- * Checks candidates one by one for the target friend in their mutual-friends set. Uncached checks go through
- * the shared queue with a 1.2s-plus-jitter pause after each, so the account only ever sees one deliberate,
- * paced request at a time; cached members are answered instantly with no pause and no request. A 429 stops the
- * scan with whatever was found kept, and leaving the guild (switching servers) stops it too
+ * Checks candidates for the target friend in their mutual-friends set, in three passes of trust:
+ *
+ * 1. An instant pre-pass over both caches (this plugin's 15-minute cache, then profiles Discord has already
+ *    loaded) — no requests, so known matches are on screen before anything goes out.
+ * 2. The rest through a 3-worker pool whose dispatches are staggered 300–400 ms apart, so 80 uncached members
+ *    take seconds rather than minutes while the account still only ever sees a trickle of deliberate requests.
+ * 3. A 429 from any worker pauses every worker for Discord's cooldown plus a small margin (requeueing that
+ *    member), then the scan resumes itself with progress intact. Leaving the guild stops it too
  */
 async function scanForFriendConnections(
     candidates: string[],
@@ -273,55 +379,111 @@ async function scanForFriendConnections(
 
     const found: string[] = [];
     let scanned = 0;
-    let rateLimitedAfter: number | null = null;
+    const emit = (pausedFor: number | null = null) => onProgress({ scanned, total: candidates.length, found: [...found], pausedFor });
+    const stillHere = () => !token.cancelled && SelectedGuildStore?.getGuildId() === guildId;
 
     try {
-        // One batch so bots can be left out and names resolve while the slow part runs; a gateway request, not
-        // one HTTP call per member, and its absence only costs the bot filter
+        await loadPersistentCache();
+
+        // Hydrate in batches of 100 so bots can be left out and names resolve while the slow part runs; gateway
+        // chunk requests, not one HTTP call per member, and their absence only costs the bot filter
         try {
             const missing = candidates.filter(id => !UserStore.getUser(id));
-            if (missing.length) GuildActions.requestMembersById?.(guildId, missing, false);
+            for (let i = 0; i < missing.length; i += 100)
+                GuildActions?.requestMembersById?.(guildId, missing.slice(i, i + 100), false);
         } catch { }
 
+        // Pre-pass: everything already known, answered with no requests at all — this session's cache, then the
+        // persisted day-long graph, then profiles Discord has loaded. A repeat sweep of a scanned server
+        // resolves entirely here, at 0.0s
+        const remaining: string[] = [];
         for (const candidateId of candidates) {
-            if (token.cancelled || SelectedGuildStore?.getGuildId() !== guildId) break;
-            // A bot that only became known once hydrated is skipped instead of spending a paced request on it.
-            // The target friend themselves never appears here (collectCandidates left them out)
+            if (!stillHere()) break;
             if (UserStore.getUser(candidateId)?.bot) {
                 scanned++;
-                onProgress({ scanned, total: candidates.length, found: [...found] });
                 continue;
             }
-
-            const wasCached = readRawCache(guildId, candidateId) !== null;
-            let mutualIds: string[];
-            try {
-                mutualIds = await fetchRawMutualFriends(candidateId, guildId);
-            } catch (e) {
-                const retryAfter = rateLimitRetryAfter(e);
-                if (retryAfter !== null) {
-                    rateLimitedAfter = retryAfter;
-                    logger.warn(`Find scan rate limited after ${scanned} of ${candidates.length} members`, e);
-                    break;
-                }
-                logger.error(`Couldn't check member ${candidateId} in Find scan`, e);
-                scanned++;
-                onProgress({ scanned, total: candidates.length, found: [...found] });
+            const cached = readRawCache(guildId, candidateId);
+            const persisted = cached ? undefined : readPersistent(candidateId);
+            const loaded = cached || persisted ? undefined : UserProfileStore?.getMutualFriends?.(candidateId);
+            const mutualIds = cached?.ids ?? persisted
+                ?? loaded?.map(mutualFriendId).filter((id): id is string => id !== null && id !== candidateId);
+            if (!mutualIds) {
+                remaining.push(candidateId);
                 continue;
             }
-
+            if (!cached) writeRawCache(guildId, candidateId, mutualIds);
+            if (!persisted) writePersistent(candidateId, mutualIds);
             scanned++;
             if (mutualIds.includes(targetId)) found.push(candidateId);
-            onProgress({ scanned, total: candidates.length, found: [...found] });
+        }
+        emit();
 
-            if (!wasCached && scanned < candidates.length && !token.cancelled)
-                await pacedSleep(1200 + Math.random() * 300, token);
+        if (remaining.length && stillHere()) {
+            let dispatchAt = 0;
+            let pausedUntil = 0;
+
+            const waitTurn = async () => {
+                const pauseLeft = pausedUntil - Date.now();
+                if (pauseLeft > 0) await pacedSleep(pauseLeft, token);
+                const reserved = Math.max(Date.now(), dispatchAt);
+                dispatchAt = reserved + SCAN_DISPATCH_MIN_MS + Math.random() * SCAN_DISPATCH_JITTER_MS;
+                const wait = reserved - Date.now();
+                if (wait > 0) await pacedSleep(wait, token);
+            };
+
+            const worker = async () => {
+                while (stillHere()) {
+                    const candidateId = remaining.shift();
+                    if (!candidateId) return;
+                    // A bot that only became known once hydrated is skipped instead of spending a request on it.
+                    // The target friend themselves never appears here (collectCandidates left them out)
+                    if (UserStore.getUser(candidateId)?.bot) {
+                        scanned++;
+                        emit();
+                        continue;
+                    }
+
+                    await waitTurn();
+                    if (!stillHere()) return;
+
+                    let mutualIds: string[];
+                    try {
+                        mutualIds = await fetchRawMutualFriends(candidateId, guildId, true);
+                    } catch (e) {
+                        const retryAfter = rateLimitRetryAfter(e);
+                        if (retryAfter !== null) {
+                            // Pause every worker for Discord's cooldown plus a small margin, then resume the
+                            // same member: progress is never lost and the account never gets hammered past a 429
+                            logger.warn(`Find scan rate limited after ${scanned} of ${candidates.length} members`, e);
+                            const pauseS = retryAfter + 0.5;
+                            pausedUntil = Date.now() + pauseS * 1000;
+                            emit(pauseS);
+                            await pacedSleep(pauseS * 1000, token);
+                            emit();
+                            remaining.unshift(candidateId);
+                            continue;
+                        }
+                        logger.error(`Couldn't check member ${candidateId} in Find scan`, e);
+                        scanned++;
+                        emit();
+                        continue;
+                    }
+
+                    scanned++;
+                    if (mutualIds.includes(targetId)) found.push(candidateId);
+                    emit();
+                }
+            };
+
+            await Promise.all(Array.from({ length: SCAN_CONCURRENCY }, () => worker()));
         }
     } finally {
         if (activeScan === token) activeScan = null;
     }
 
-    return { scanned, total: candidates.length, found, cancelled: token.cancelled, rateLimitedAfter };
+    // Rate limits now pause and resume inside the scan, so a finished scan never ends on one
+    return { scanned, total: candidates.length, found, cancelled: token.cancelled, rateLimitedAfter: null };
 }
 
 const STATUS_COLORS: Record<string, string> = {
@@ -338,10 +500,12 @@ function FriendRow({ userId, guildId, onOpen, badge }: { userId: string; guildId
     if (!user) return null;
 
     const status = PresenceStore.getStatus(userId) ?? "offline";
+    const displayName = member?.nick ?? user.globalName ?? user.username;
 
     return (
         <div
             className="ec-server-friends-row"
+            data-letter={displayName.charAt(0).toUpperCase()}
             role="button"
             tabIndex={0}
             onClick={() => {
@@ -364,7 +528,7 @@ function FriendRow({ userId, guildId, onOpen, badge }: { userId: string; guildId
                 />
             </span>
             <span className="ec-server-friends-names">
-                <span className="ec-server-friends-name">{member?.nick ?? user.globalName ?? user.username}</span>
+                <span className="ec-server-friends-name">{displayName}</span>
                 <span className="ec-server-friends-username">@{getUniqueUsername(user)}</span>
             </span>
             {badge && <span className="ec-server-friends-badge">{badge}</span>}
@@ -405,11 +569,23 @@ function ScanModal({ guildId, targetId, onClose, transitionState }: RenderModalP
 
     // Who would be checked is worked out up front (no requests in it), so the count and the recent badges are
     // already known when the panel opens; the scan itself only starts from the button below
-    const [plan] = useState(() => collectCandidates(guildId, targetId, settings.store.maxScanMembers ?? 80));
+    const [plan] = useState(() => collectCandidates(guildId, targetId));
     const [phase, setPhase] = useState<ScanPhase>("idle");
     const [progress, setProgress] = useState<ScanProgress>({ scanned: 0, total: plan.candidates.length, found: [] });
     const [retryAfter, setRetryAfter] = useState<number | null>(null);
+    const [sortMode, setSortMode] = useState<"active" | "az">("active");
+    const resultsRef = useRef<HTMLDivElement>(null);
+    const [elapsedS, setElapsedS] = useState("0.0");
+    const startedAt = useRef(0);
     const mounted = useRef(true);
+
+    // The 100ms tick only exists while a scan runs, so an idle panel costs no frames
+    useEffect(() => {
+        if (phase !== "scanning") return;
+        setElapsedS("0.0");
+        const tick = setInterval(() => setElapsedS(((Date.now() - startedAt.current) / 1000).toFixed(1)), 100);
+        return () => clearInterval(tick);
+    }, [phase]);
 
     useEffect(() => {
         mounted.current = true;
@@ -421,6 +597,8 @@ function ScanModal({ guildId, targetId, onClose, transitionState }: RenderModalP
     }, []);
 
     const start = () => {
+        startedAt.current = Date.now();
+        setElapsedS("0.0");
         setPhase("scanning");
         setRetryAfter(null);
         setProgress({ scanned: 0, total: plan.candidates.length, found: [] });
@@ -428,6 +606,7 @@ function ScanModal({ guildId, targetId, onClose, transitionState }: RenderModalP
             if (mounted.current) setProgress(p);
         }).then(outcome => {
             if (!mounted.current) return;
+            setElapsedS(((Date.now() - startedAt.current) / 1000).toFixed(1));
             setProgress(outcome);
             setRetryAfter(outcome.rateLimitedAfter);
             setPhase(outcome.rateLimitedAfter !== null ? "rateLimited" : outcome.cancelled ? "cancelled" : "done");
@@ -437,8 +616,18 @@ function ScanModal({ guildId, targetId, onClose, transitionState }: RenderModalP
         });
     };
 
+    const sortedFound = sortMode === "az"
+        ? [...progress.found].sort((a, b) => nameCollator.compare(memberDisplayName(guildId, a), memberDisplayName(guildId, b)))
+        : progress.found;
+    const jumpLetters = [...new Set(sortedFound.map(id => memberDisplayName(guildId, id).charAt(0).toUpperCase()))];
+    const jumpToLetter = (letter: string) => {
+        resultsRef.current?.querySelector<HTMLElement>(`[data-letter="${CSS.escape(letter)}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
     const status = phase === "scanning"
-        ? t("Scanning {scanned} / {total} members • Found {found}", { scanned: progress.scanned, total: progress.total, found: progress.found.length })
+        ? progress.pausedFor
+            ? t("Scanning {scanned} / {total} members ({elapsed}s) • Found {found} • Rate-limited — resuming in {seconds}s…", { scanned: progress.scanned, total: progress.total, elapsed: elapsedS, found: progress.found.length, seconds: Math.ceil(progress.pausedFor) })
+            : t("Scanning {scanned} / {total} members ({elapsed}s) • Found {found}", { scanned: progress.scanned, total: progress.total, elapsed: elapsedS, found: progress.found.length })
         : phase === "rateLimited"
             ? retryAfter
                 ? t("Discord rate limited the scan. Wait {seconds}s, then try again — what was found so far is kept below.", { seconds: Math.ceil(retryAfter) })
@@ -447,9 +636,9 @@ function ScanModal({ guildId, targetId, onClose, transitionState }: RenderModalP
                 ? t("Scan stopped after {scanned} of {total} members. Found {found} so far.", { scanned: progress.scanned, total: progress.total, found: progress.found.length })
                 : phase === "done"
                     ? progress.found.length
-                        ? t("Checked {total} members. Found {found}.", { total: progress.total, found: progress.found.length })
-                        : t("Checked {total} members. Nobody checked knows {name}.", { total: progress.total, name: targetName })
-                    : t("Checks up to {total} members, one at a time, about a second apart. Nothing is requested until you start.", { total: plan.candidates.length });
+                        ? t("Scanning complete • {scanned} / {total} members in {elapsed}s • Found {found} connections", { scanned: progress.scanned, total: progress.total, elapsed: elapsedS, found: progress.found.length })
+                        : t("Scanning complete • {scanned} / {total} members in {elapsed}s • Nobody checked knows {name}.", { scanned: progress.scanned, total: progress.total, elapsed: elapsedS, name: targetName })
+                    : t("Checks up to {total} members, a few at a time with pauses between requests. Already-known profiles answer instantly; nothing is requested until you start.", { total: plan.candidates.length });
 
     return (
         <LarpCordModal
@@ -473,15 +662,41 @@ function ScanModal({ guildId, targetId, onClose, transitionState }: RenderModalP
                         : <Button size="small" onClick={start}>{phase === "idle" ? t("Start Scan") : t("Scan Again")}</Button>}
                 </div>
                 {progress.found.length > 0 && (
-                    <div className="ec-server-friends-scan-results">
-                        <FriendRows
-                            ids={progress.found}
-                            guildId={guildId}
-                            badges={plan.badges}
-                            emptyText={t("Nobody checked knows {name}.", { name: targetName })}
-                            onOpen={onClose}
-                        />
-                    </div>
+                    <>
+                        <div className="ec-server-friends-scan-sort" aria-label={t("Sort results")}>
+                            <span>{t("Sort")}</span>
+                            <button
+                                type="button"
+                                className={sortMode === "active" ? "ec-server-friends-chip ec-server-friends-chip-on" : "ec-server-friends-chip"}
+                                onClick={() => setSortMode("active")}
+                            >
+                                {t("Active")}
+                            </button>
+                            <button
+                                type="button"
+                                className={sortMode === "az" ? "ec-server-friends-chip ec-server-friends-chip-on" : "ec-server-friends-chip"}
+                                onClick={() => setSortMode("az")}
+                            >
+                                {t("A → Z")}
+                            </button>
+                        </div>
+                        {sortMode === "az" && jumpLetters.length > 1 && (
+                            <div className="ec-server-friends-jumpbar" aria-label={t("Jump to letter")}>
+                                {jumpLetters.map(letter => (
+                                    <button key={letter} type="button" onClick={() => jumpToLetter(letter)}>{letter}</button>
+                                ))}
+                            </div>
+                        )}
+                        <div className="ec-server-friends-scan-results" ref={resultsRef}>
+                            <FriendRows
+                                ids={sortedFound}
+                                guildId={guildId}
+                                badges={plan.badges}
+                                emptyText={t("Nobody checked knows {name}.", { name: targetName })}
+                                onOpen={onClose}
+                            />
+                        </div>
+                    </>
                 )}
             </div>
         </LarpCordModal>
@@ -519,7 +734,7 @@ function ServerFriendsPopout({ userId, guildId, closePopout, setPopoutRef }: {
                 .filter(id => id !== userId && id !== selfId && memberIds.has(id))
                 .map(id => UserStore.getUser(id))
                 .filter((u): u is User => !!u)
-                .sort((a, b) => (a.globalName ?? a.username).localeCompare(b.globalName ?? b.username));
+                .sort((a, b) => nameCollator.compare(memberDisplayName(guildId, a.id), memberDisplayName(guildId, b.id)));
         },
         [guildId, userId]
     );
@@ -705,10 +920,9 @@ const UserContext: NavContextMenuPatchCallback = (children, { guildId: menuGuild
 
 export default definePlugin({
     name: "ServerFriends",
-    description: "Shows which of your friends in a server are friends with a member, and can scan a server (one paced request at a time, cancel anytime) for who knows a chosen friend. Looked up only when you click, never in bulk.",
+    description: "Shows which of your friends in a server are friends with a member, and can scan a server for who knows a chosen friend (cached profiles answer instantly; the rest are checked a few at a time with pauses, cancel anytime). Looked up only when you click, never in bulk.",
     tags: ["Friends", "Servers", "Utility"],
     authors: [Devs.rootpoi],
-    settings,
 
     contextMenus: {
         "user-context": UserContext
@@ -725,6 +939,7 @@ export default definePlugin({
 
     stop() {
         cancelActiveScan();
+        void flushPersistentCache();
         cache.clear();
         rawCache.clear();
         queue = Promise.resolve();

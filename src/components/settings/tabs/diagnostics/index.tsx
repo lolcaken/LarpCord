@@ -19,10 +19,13 @@ import { openPluginModal } from "@components/settings/tabs/plugins/PluginModal";
 import type { MemoryStats } from "@main/memoryTrim";
 import { classNameFactory } from "@utils/css";
 import { useI18n } from "@utils/i18n";
+import { larpErrorRecords } from "@utils/LarpErrorHandling";
 import { Margins } from "@utils/margins";
 import { relaunch } from "@utils/native";
 import { useEffect, useMemo, useState } from "@webpack/common";
 import { patchTimeByPlugin } from "@webpack/patcher";
+
+import gitHash from "~git-hash";
 
 const cl = classNameFactory("ec-diagnostics-");
 
@@ -160,6 +163,35 @@ function PluginHealth() {
     );
 }
 
+function ErrorLogSection() {
+    const { t } = useI18n();
+
+    const copyBundle = () => {
+        const rows = larpErrorRecords.map(r => `${r.code} ×${r.count} ${r.sanitizedMessage}`);
+        const bundle = `${gitHash} safe:${IS_SAFE_MODE ? 1 : 0} plugins:${Object.keys(plugins).filter(name => isPluginEnabled(name)).length}\n${rows.join("\n")}`;
+        navigator.clipboard?.writeText(bundle)?.catch(() => { });
+    };
+
+    return (
+        <section className={Margins.bottom20}>
+            <div className={cl("error-filters")}>
+                <Button variant="secondary" onClick={() => { larpErrorRecords.length = 0; }}>{t("Clear Log")}</Button>
+                <Button variant="secondary" onClick={copyBundle}>{t("Copy Sanitized Diagnostic Bundle")}</Button>
+            </div>
+            {larpErrorRecords.length ? (
+                <pre className={cl("error-pre")}>
+                    {larpErrorRecords.map(r => `${r.code}${r.count > 1 ? ` ×${r.count}` : ""} ${r.pluginName ? `${r.pluginName} · ` : ""}${r.sanitizedMessage}`).join("\n")}
+                </pre>
+            ) : (
+                <div className={cl("all-good")}>
+                    <ShieldCheckIcon width={20} />
+                    <Paragraph>{t("Nothing caught this session.")}</Paragraph>
+                </div>
+            )}
+        </section>
+    );
+}
+
 function SafeModeSection() {
     const { t } = useI18n();
 
@@ -201,6 +233,7 @@ function Diagnostics() {
             {(IS_DISCORD_DESKTOP || IS_LARPCORD_DESKTOP) && <MemorySection />}
             {(IS_DISCORD_DESKTOP || IS_LARPCORD_DESKTOP) && <GameModeSwitch />}
             <PluginHealth />
+            <ErrorLogSection />
             <PluginTimes />
             <SafeModeSection />
         </SettingsTab>

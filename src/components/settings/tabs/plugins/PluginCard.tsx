@@ -15,6 +15,7 @@ import { LarpCordModal } from "@components/LarpCordModal";
 import { AddonCard } from "@components/settings/AddonCard";
 import { BAN_RISK } from "@utils/banRisk";
 import { useI18n } from "@utils/i18n";
+import { faultedPlugins } from "@utils/LarpErrorHandling";
 import { relaunch } from "@utils/native";
 import { Plugin } from "@utils/types";
 import { openModal, React, showToast, Toasts, useCallback, useRef, useState } from "@webpack/common";
@@ -211,6 +212,7 @@ function Card({ plugin, disabled, onRestartNeeded, onMouseEnter, onMouseLeave, i
             banRisk={BAN_RISK[plugin.name]}
             failed={!IS_SAFE_MODE && failedPlugins.has(plugin.name)}
             slow={!IS_SAFE_MODE && slowPlugins.has(plugin.name)}
+            faulted={!IS_SAFE_MODE && faultedPlugins.has(plugin.name)}
             needsFix={!IS_SAFE_MODE && isEnabled() && getPatchProblemCount(plugin.name) > 0}
             enabled={sliding ?? isEnabled()}
             setEnabled={onSwitch}

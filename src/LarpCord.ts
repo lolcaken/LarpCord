@@ -35,6 +35,7 @@ import { resolveLowEnd } from "@shared/lowEndMode";
 import { IS_WINDOWS } from "@utils/constants";
 import { createAndAppendStyle } from "@utils/css";
 import { installFrameLimiter, isWindowFocused, setBackgroundFrameRate, setWindowFocused } from "@utils/frameLimiter";
+import { recordLarpError } from "@utils/LarpErrorHandling";
 import { StartAt } from "@utils/types";
 import { SettingsRouter } from "@webpack/common";
 
@@ -262,6 +263,10 @@ LarpCordNative.native.onWindowFocusChange?.(focused => {
 applyWindowFocus();
 SettingsStore.addChangeListener("lowEndMode", applyLowEndMode);
 SettingsStore.addChangeListener("lowLatencyLite", applyLowLatencyLite);
+
+// One net under everything still uncaught: record it in the shared log (scrubbed and deduplicated there).
+// Repeated renderer deaths already feed the boot guard through render-process-gone in the main process
+window.addEventListener("error", e => recordLarpError({ source: "renderer", code: "ERR_UNCAUGHT", error: e.error ?? e.message }));
 window.addEventListener("blur", applyWindowFocus);
 window.addEventListener("focus", applyWindowFocus);
 document.addEventListener("visibilitychange", applyWindowFocus);

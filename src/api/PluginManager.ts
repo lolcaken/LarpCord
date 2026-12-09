@@ -18,11 +18,12 @@ import { addMessagePopoverButton, removeMessagePopoverButton } from "@api/Messag
 import { addNicknameIcon, removeNicknameIcon } from "@api/NicknameIcons";
 import { addProfileCollection, removeProfileCollection } from "@api/ProfileCollections";
 import { addProfileSection, removeProfileSection } from "@api/ProfileSections";
-import { IS_SAFE_MODE } from "@api/SafeMode";
+import { findSuspects, IS_SAFE_MODE } from "@api/SafeMode";
 import { Settings, SettingsStore } from "@api/Settings";
 import { disableStyle, enableStyle } from "@api/Styles";
 import { addUserAreaButton, removeUserAreaButton } from "@api/UserArea";
 import { traceFunction } from "@debug/Tracer";
+import { clearPluginFault, configureLarpErrorHandling, faultedPlugins, recordLarpError } from "@utils/LarpErrorHandling";
 import { Logger } from "@utils/Logger";
 import { onlyOnce } from "@utils/onlyOnce";
 import { canonicalizeFind, canonicalizeReplacement } from "@utils/patches";
@@ -130,8 +131,7 @@ function mustStartAtBoot(name: string, p: Plugin) {
     return getPluginFlag(name, "required") || !!p.patches?.length;
 }
 
-/** How many plugin starts one task may do, and how long it may hold the thread before yielding */
-const BOOT_BATCH_SIZE = 8;
+/** How long one idle slice may hold the thread before yielding */
 const BOOT_SLICE_MS = 5;
 
 /** Plugins waiting for an idle slice. Module-level, so stop(), toggles and flushPendingPluginStarts() all see the same queue */
@@ -160,8 +160,7 @@ function scheduleBootBatch(first = false) {
 
 function runBootBatch() {
     const end = performance.now() + BOOT_SLICE_MS;
-    let startedCount = 0;
-    while (pendingStarts.length && startedCount++ < BOOT_BATCH_SIZE) {
+    while (pendingStarts.length) {
         startPlugin(pendingStarts.shift()!);
         if (performance.now() >= end) break;
     }
@@ -271,14 +270,20 @@ export function subscribePluginFluxEvents(p: Plugin, fluxDispatcher: typeof Flux
             let wrappedHandler = p.flux[event] = handler!;
             if (!(wrappedHandler as any)[wrappedFluxHandler]) {
                 const original = wrappedHandler;
+                const onFluxError = (e: unknown) => {
+                    logger.error(`${p.name}: Error while handling ${event}\n`, e);
+                    recordLarpError({ source: "plugin", code: "ERR_PLUGIN_RUNTIME", pluginName: p.name, error: e });
+                };
                 wrappedHandler = p.flux[event] = function () {
+                    // A faulted plugin's listeners pause here: five runtime errors in ten seconds trip the
+                    // breaker in LarpErrorHandling, and dropping the event is what stops the 100%-CPU loop.
+                    // Restarting or disabling the plugin from the Plugins tab clears the fault
+                    if (faultedPlugins.has(p.name)) return;
                     try {
                         const res = original!.apply(p, arguments as any);
-                        return res instanceof Promise
-                            ? res.catch(e => logger.error(`${p.name}: Error while handling ${event}\n`, e))
-                            : res;
+                        return res instanceof Promise ? res.catch(onFluxError) : res;
                     } catch (e) {
-                        logger.error(`${p.name}: Error while handling ${event}\n`, e);
+                        onFluxError(e);
                     }
                 };
                 Object.defineProperty(wrappedHandler, wrappedFluxHandler, { value: true });
@@ -322,7 +327,16 @@ const SLOW_START_MS = 10;
 function noteStartFailure(name: string, e: unknown) {
     failedPlugins.add(name);
     logger.error(`Failed to start ${name}\n`, e);
+    recordLarpError({ source: "plugin", code: "ERR_PLUGIN_START", pluginName: name, error: e });
 }
+
+// The shared error log attributes production stacks (WebpackModule ids, no file paths) through the same
+// suspect mapping the boot guard uses, and disables a plugin for the ErrorBoundary fallback without the
+// boundary having to import this module
+configureLarpErrorHandling({
+    attribute: stack => findSuspects(stack)[0],
+    disable: name => setPluginEnabled(name, false)
+});
 
 /** For plugins with no patches, which can start and stop without a restart */
 export function setPluginEnabled(name: string, enabled: boolean) {
@@ -420,6 +434,7 @@ export const startPlugin = traceFunction("startPlugin", function startPlugin(p: 
     if (renderProfileSection) addProfileSection(name, renderProfileSection.render, renderProfileSection.priority);
 
     failedPlugins.delete(name);
+    clearPluginFault(name);
     return true;
 }, p => `startPlugin ${p.name}`);
 

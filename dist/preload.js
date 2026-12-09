@@ -1,5 +1,5 @@
-// LarpCord c47f643
-// Version: 4.1.7
+// LarpCord 1774b4d
+// Version: 4.1.8
 // Standalone: true
 // Platform: Universal
 // Updater Disabled: false

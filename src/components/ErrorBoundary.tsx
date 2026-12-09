@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { disableAttributedPlugin, recordLarpError } from "@utils/LarpErrorHandling";
 import { LazyComponent, LazyComponentWrapper } from "@utils/lazyReact";
 import { Logger } from "@utils/Logger";
 import { Margins } from "@utils/margins";
@@ -42,7 +43,16 @@ const ErrorBoundary = LazyComponent(() => {
         override state = {
             error: NO_ERROR as any,
             stack: "",
-            message: ""
+            message: "",
+            pluginName: "",
+            code: ""
+        };
+
+        retryRender = () => this.setState({ error: NO_ERROR, stack: "", message: "", pluginName: "", code: "" });
+
+        copyReport = () => {
+            // message/stack in state were replaced with the record's scrubbed fields in componentDidCatch
+            navigator.clipboard?.writeText(`${this.state.pluginName}\n${this.state.message}\n${this.state.stack}`)?.catch(() => { });
         };
 
         static getDerivedStateFromError(error: any) {
@@ -63,6 +73,8 @@ const ErrorBoundary = LazyComponent(() => {
         override componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
             this.props.onError?.({ error, errorInfo, props: this.props.wrappedProps });
             logger.error(`${this.props.message || "A component threw an Error"}\n`, error, errorInfo.componentStack);
+            const record = recordLarpError({ source: "ui-boundary", code: "ERR_UI_RENDER", error });
+            this.setState({ pluginName: record.pluginName ?? "", code: record.code, message: record.sanitizedMessage, stack: record.sanitizedStack });
         }
 
         get isNoop() {
@@ -91,7 +103,14 @@ const ErrorBoundary = LazyComponent(() => {
             return (
                 <ErrorCard style={{ overflow: "hidden" }}>
                     <h1>{translate("Oopsie! (｡•́︿•̀｡)")}</h1>
-                    <p>{msg}</p>
+                    <p>{msg}{[this.state.code, this.state.pluginName].filter(Boolean).length ? ` (${[this.state.code, this.state.pluginName].filter(Boolean).join(" · ")})` : ""}</p>
+                    <div className="ec-error-boundary-actions">
+                        <button onClick={this.retryRender}>{translate("Retry Render")}</button>
+                        {!!this.state.pluginName && (
+                            <button onClick={() => disableAttributedPlugin(this.state.pluginName)}>{translate("Disable Offending Plugin")}</button>
+                        )}
+                        <button onClick={this.copyReport}>{translate("Copy Sanitized Report")}</button>
+                    </div>
                     <code>
                         {this.state.message}
                         {!!this.state.stack && (
