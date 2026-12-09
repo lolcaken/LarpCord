@@ -2,6 +2,16 @@
 
 What changed in each LarpCord release. Every release is signed, and the updater checks the signature before it installs anything; [SECURITY.md](SECURITY.md) explains how to check a release yourself.
 
+## 4.1.9 (2026-12-10)
+
+### Added
+
+- **ServerFriends true whole-server scans.** Find scans now hydrate the full member roster over the gateway (`requestMembers`, with a prefix sweep for offline members the sidebar never loaded) and enqueue members live as they arrive, instead of stopping at the ~90 the sidebar had cached. Progress shows the roster fetching in, then scans the whole server.
+
+### Fixed
+
+- **Scan modal theme and pacing.** The Find modal now paints Discord's outer dialog shell in the LarpCord palette (no inner black box, no navy/blurple), its controls sit on one compact row with a subtle dark-crimson Cancel, and uncached profile checks run at two workers with 650–850 ms dispatch spacing so scans stay under Discord's rate limit instead of stalling at member ~55. Already-known profiles still answer instantly.
+
 ## 4.1.8 (2026-12-09)
 
 ### Added
