@@ -8,8 +8,14 @@
     padding: 12px;
     width: 100%;
     transition: var(--ec-motion-base) var(--ec-ease-out);
-    transition-property: box-shadow, transform, background, opacity;
+    transition-property: transform, background, opacity;
     box-sizing: border-box;
+
+    /* Hundreds of cards: off-screen ones skip layout and paint entirely. The auto size is remembered per card
+       after its first render, so the estimate only stands in until a card has been on screen once */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 118px;
+    contain: layout style paint;
 }
 
 .vc-addon-card-disabled {
@@ -18,7 +24,6 @@
 
 .vc-addon-card:hover {
     transform: translateY(-1px);
-    box-shadow: var(--elevation-high);
 }
 
 /* Enabled plugins get a tinted border. The transition is slow on purpose */

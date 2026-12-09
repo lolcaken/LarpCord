@@ -90,6 +90,9 @@
     display: flex;
     flex-direction: column;
     gap: 0.25em;
+
+    /* Sits above the stat cards in normal flow; without this the hover lift on a stat tile clips its border */
+    margin-bottom: 12px;
 }
 
 .vc-plugins-restart-button {
@@ -134,9 +137,11 @@
 }
 
 .vc-plugins-stats {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
     gap: 8px;
-    margin-bottom: 12px;
+    margin: 0 0 12px;
 }
 
 .vc-plugins-stat {
@@ -163,8 +168,6 @@
 
 .vc-plugins-stat-wide {
     --ec-meter: var(--ec-bamboo);
-
-    flex-grow: 2;
 }
 
 .ec-theme .vc-plugins-stat-selected,

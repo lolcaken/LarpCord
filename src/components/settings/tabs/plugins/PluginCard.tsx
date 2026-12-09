@@ -17,7 +17,7 @@ import { BAN_RISK } from "@utils/banRisk";
 import { useI18n } from "@utils/i18n";
 import { relaunch } from "@utils/native";
 import { Plugin } from "@utils/types";
-import { openModal, React, showToast, Toasts, useRef, useState } from "@webpack/common";
+import { openModal, React, showToast, Toasts, useCallback, useRef, useState } from "@webpack/common";
 
 import { cl, holdInPlace, logger } from ".";
 import { hasSettingsToShow, realPlugin } from "./listItems";
@@ -55,6 +55,13 @@ function Card({ plugin, disabled, onRestartNeeded, onMouseEnter, onMouseLeave, i
     // Optimistic switch state while it animates, before the plugin is actually toggled
     const [sliding, setSliding] = useState<boolean | null>(null);
     const cardRef = useRef<HTMLDivElement>(null);
+
+    // Required-plugin cards arrive wrapped in a Tooltip whose enter/leave handlers are new functions on every
+    // parent render; forwarding them would defeat the memo above. These always call the latest pair instead
+    const mouseRef = useRef({ onMouseEnter, onMouseLeave });
+    mouseRef.current = { onMouseEnter, onMouseLeave };
+    const stableEnter = useCallback((e: React.MouseEvent<HTMLDivElement>) => mouseRef.current.onMouseEnter?.(e), []);
+    const stableLeave = useCallback((e: React.MouseEvent<HTMLDivElement>) => mouseRef.current.onMouseLeave?.(e), []);
 
     // Nothing runs in safe mode, so the switch shows and changes what the next normal start does
     const isEnabled = () => IS_SAFE_MODE ? !!settings.enabled : isPluginEnabled(plugin.name);
@@ -208,8 +215,8 @@ function Card({ plugin, disabled, onRestartNeeded, onMouseEnter, onMouseLeave, i
             setEnabled={onSwitch}
             disabled={disabled}
             cardRef={cardRef}
-            onMouseEnter={onMouseEnter}
-            onMouseLeave={onMouseLeave}
+            onMouseEnter={stableEnter}
+            onMouseLeave={stableLeave}
             footer={(
                 <>
                     {!IS_SAFE_MODE && failedPlugins.has(plugin.name) && (
