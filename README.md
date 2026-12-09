@@ -29,15 +29,6 @@ LarpCord is a hardened, performance-first fork of [Endcord](https://github.com/E
 | **Desktop shell interop** | Frozen compatibility with Endcord Desktop (`endcordDesktop*` artefacts, `EndcordDesktop.exe`, `EndcordDesktopTrim.exe`) |
 | **Source & license** | TypeScript, Node 22+, pnpm 11, **GPL-3.0-or-later** |
 
-## What's new in 4.1.5
-
-- **Portable profile backups.** The new Profile Backup plugin exports a single `.larpcord` file — enabled plugins, themes, QuickCSS and the Theme Studio design — and imports it back on another machine. The archive only ever carries that allowlist, never settings secrets, tokens, webhook URLs or API keys.
-- **Theme share cards.** Paste an `ECS1:` Theme Studio code in chat and anyone with Theme Share Cards sees a preview card (accent, background, font, radius) with an **Apply Theme** button. Codes are decoded through the same validated pipeline Theme Studio uses, so a card can never smuggle CSS in.
-- **Server Friends.** See which of your friends in a server are friends with a member — a **Friends in This Server** section in their profile and a **Server Friends** popout in the user menu. Lookups happen only when you click **Check**/Refresh (cached 15 minutes, one request at a time), never in bulk on join.
-- **Crash-loop protection.** If the renderer dies abnormally twice within five minutes — even long after a healthy start — the next launch comes up in Safe Mode automatically. Launch with `--safe-mode` any time for a one-shot safe start without touching your settings.
-- **Plugin failure badges.** A plugin whose `start()` throws or rejects now shows a **FAILED** badge (with a Disable button) in the Plugins tab, plus one startup notice. Nothing is turned off for you automatically.
-- **New plugins.** BetterSearch (extra message-search filters), JumpToTop, MutedServersActivityBadge, ClickableRoles, DraftNavigator (Ctrl+Shift+D cycles draft channels), RecentDMSwitcher (Ctrl+Tab through recent DMs), plus the three features above.
-
 ## Why LarpCord?
 
 - **Sub-950 MB multi-process RAM caps.** Chromium caches and the V8 heap are capped, renderer retention and spare processes are trimmed, and idle memory goes back to the OS without touching voice or video.
