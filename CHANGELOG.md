@@ -2,6 +2,21 @@
 
 What changed in each LarpCord release. Every release is signed, and the updater checks the signature before it installs anything; [SECURITY.md](SECURITY.md) explains how to check a release yourself.
 
+## 4.1.7 (2026-12-09)
+
+### Added
+
+- **Low-Latency Lite Mode** (Settings → Appearance, off by default): drops blur and makes transitions instant across the whole window for very weak machines. Animations and modal blur stay on out of the box.
+- **Slow plugin badges.** A plugin whose start takes over 10 ms now shows a SLOW badge in the Plugins tab next to FAILED. Nothing is auto-disabled.
+
+### Fixed
+
+- **GPU crash loops heal themselves.** Two GPU-process deaths within five minutes make the next start come up in Safe Mode with GPU acceleration off, so a broken laptop driver can no longer trap the client in a black-screen loop.
+- **No white flash or invisible window on cold start, and no duplicate launches.** The main window now paints dark and appears on its first frame (with a 2.5 s fallback), a second launch focuses the running window, and the Chromium disk cache is bounded at 100 MB.
+- **GPU rasterization on by default** for smoother scrolling where hardware acceleration is available.
+- **Plugins tab header:** the Restart-required card keeps a clean 12 px gap above stat cards that now share one even grid whether or not a New card exists, and off-screen plugin cards skip layout and paint entirely for smoother scrolling through ~500 plugins.
+- **Input and boot hardening:** global hotkeys exit immediately on ordinary typing and can no longer stack duplicates across restarts, pending plugin starts can be flushed deterministically by teardown paths, and recently added plugins tolerate Discord modules moving underneath them.
+
 ## 4.1.5 (2026-12-09)
 
 ### Added

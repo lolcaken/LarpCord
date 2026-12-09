@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { addSuspects, beginBoot, BootRecord, BootState, confirmBoot, isMainPage, isSignedOutPage, readBootRecord } from "@shared/bootGuard";
+import { addSuspects, beginBoot, BootRecord, BootState, confirmBoot, isMainPage, isSignedOutPage, readBootRecord, withGpuDisabled } from "@shared/bootGuard";
 import { IpcEvents } from "@shared/IpcEvents";
 import { app, type BrowserWindow, type IpcMainEvent, type WebContents } from "electron";
 import { basename, join } from "path";
@@ -119,3 +119,25 @@ export function watchRendererCrash(win: BrowserWindow) {
 export function forgetFailedStarts() {
     write({ ...read(), pending: 0 });
 }
+
+/** Whether the record says to keep the GPU off; read once at startup to set the command-line switches */
+export function isGpuDisabledRequested() {
+    return read().disableGpu;
+}
+
+const GPU_CRASH_WINDOW = 5 * 60_000;
+const gpuCrashes: number[] = [];
+
+/**
+ * A GPU process that dies twice in five minutes is a driver problem, not a plugin one: the next start is safe
+ * and stays off the GPU entirely. Renderer deaths are counted per window in watchRendererCrash above and only
+ * ask for the safe start, so a plugin crash loop never permanently costs hardware acceleration
+ */
+app.on("child-process-gone", (_event, details) => {
+    if (details.type !== "GPU" || details.reason === "clean-exit") return;
+
+    const now = Date.now();
+    gpuCrashes.push(now);
+    while (gpuCrashes.length && now - gpuCrashes[0] > GPU_CRASH_WINDOW) gpuCrashes.shift();
+    if (gpuCrashes.length >= 2) write(withGpuDisabled(read()));
+});

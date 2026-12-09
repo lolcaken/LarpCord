@@ -7,7 +7,7 @@
 import { showNotice } from "@api/Notices";
 import { getEnabledConflicts } from "@api/PluginConflicts";
 import { getPatchProblemCount } from "@api/PluginHealth";
-import { failedPlugins, isPluginEnabled, pluginRequiresRestart, plugins, startDependenciesRecursive, startPlugin, stopPlugin } from "@api/PluginManager";
+import { failedPlugins, isPluginEnabled, pluginRequiresRestart, plugins, slowPlugins, startDependenciesRecursive, startPlugin, stopPlugin } from "@api/PluginManager";
 import { IS_SAFE_MODE } from "@api/SafeMode";
 import { Settings, useSettings } from "@api/Settings";
 import { CogWheel, InfoIcon } from "@components/Icons";
@@ -210,6 +210,7 @@ function Card({ plugin, disabled, onRestartNeeded, onMouseEnter, onMouseLeave, i
             isPopular={isPopular}
             banRisk={BAN_RISK[plugin.name]}
             failed={!IS_SAFE_MODE && failedPlugins.has(plugin.name)}
+            slow={!IS_SAFE_MODE && slowPlugins.has(plugin.name)}
             needsFix={!IS_SAFE_MODE && isEnabled() && getPatchProblemCount(plugin.name) > 0}
             enabled={sliding ?? isEnabled()}
             setEnabled={onSwitch}

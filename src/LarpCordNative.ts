@@ -30,6 +30,9 @@ export function sendSync<T = any>(event: IpcEvents, ...args: any[]) {
 }
 
 let primedSettings: Settings | undefined;
+/** Answers that cannot change while running, read once instead of a blocking round-trip per call */
+let windowsMaterialSupport: boolean | undefined;
+let lastWindowFocused: boolean | undefined;
 /** undefined until primed, and again once taken or when the main process didn't begin the start (an older one) */
 let primedBoot: BootState | null | undefined;
 
@@ -151,13 +154,17 @@ export default {
 
     native: {
         getVersions: () => process.versions as Partial<NodeJS.ProcessVersions>,
-        supportsWindowsMaterial: () => sendSync<boolean>(IpcEvents.SUPPORTS_WINDOWS_MATERIAL),
+        supportsWindowsMaterial: () => windowsMaterialSupport ??= sendSync<boolean>(IpcEvents.SUPPORTS_WINDOWS_MATERIAL),
         openExternal: (url: string) => invoke<void>(IpcEvents.OPEN_EXTERNAL, url),
         getMemoryStats: () => invoke<MemoryStats>(IpcEvents.GET_MEMORY_STATS),
         trimMemory: () => invoke<number>(IpcEvents.TRIM_MEMORY),
-        isWindowFocused: () => sendSync<boolean>(IpcEvents.IS_WINDOW_FOCUSED),
+        // Seeded by the one startup read, then kept current by the focus pushes the main process already sends
+        isWindowFocused: () => lastWindowFocused ??= sendSync<boolean>(IpcEvents.IS_WINDOW_FOCUSED),
         onWindowFocusChange: (cb: (focused: boolean) => void) => {
-            ipcRenderer.on(IpcEvents.WINDOW_FOCUS_CHANGE, (_e, focused: boolean) => cb(focused));
+            ipcRenderer.on(IpcEvents.WINDOW_FOCUS_CHANGE, (_e, focused: boolean) => {
+                lastWindowFocused = focused;
+                cb(focused);
+            });
         },
         getRendererCss: () => invoke<string>(IpcEvents.GET_RENDERER_CSS),
         onRendererCssUpdate: (cb: (newCss: string) => void) => {

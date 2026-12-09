@@ -233,7 +233,8 @@ function Appearance() {
                 { key: "pixelStyle", title: t("Pixel style"), description: t("Pixel corners, icons and lettering in LarpCord's screens, like the installer") },
                 { key: "uiSounds", title: t("Play quiet sounds in LarpCord's settings"), description: t("A soft click on switches, and a tone when something succeeds or fails") },
                 { key: "pandaVisits", title: t("Panda visits"), description: t("Now and then a panda flips along the bottom of Discord. Click it to catch it") },
-                { key: "hideContributorBadge", title: t("Hide the LarpCord badges"), description: t("Leaves the developer and contributor badges off every profile on this PC. Other people who use LarpCord still see them") }
+                { key: "hideContributorBadge", title: t("Hide the LarpCord badges"), description: t("Leaves the developer and contributor badges off every profile on this PC. Other people who use LarpCord still see them") },
+                { key: "lowLatencyLite", title: t("Low-Latency Lite Mode"), description: t("For very weak machines: drops blur effects and makes transitions instant across the whole window. Everything still works the same") }
             ]} />
         </Group>
     );

@@ -77,6 +77,8 @@ export interface Settings {
     gpuRasterization: boolean;
     /** Lighter memory, cache and UI settings for weak laptops; "auto" follows the hardware (see @shared/lowEndMode) */
     lowEndMode: "auto" | "on" | "off";
+    /** Strips blur and clamps transitions page-wide. Off by default: animations stay on out of the box */
+    lowLatencyLite: boolean;
     winNativeTitleBar: boolean;
     /** Named sets of plugins to switch between, see @api/PluginProfiles */
     pluginProfiles: PluginProfile[];
@@ -133,6 +135,7 @@ const DefaultSettings: Settings = {
     pluginDefaultsVersion: 0,
     gpuRasterization: false,
     lowEndMode: "auto",
+    lowLatencyLite: false,
     winNativeTitleBar: false,
     pluginProfiles: [],
     welcomePending: false,

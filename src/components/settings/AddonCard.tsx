@@ -30,6 +30,8 @@ interface Props {
     needsFix?: boolean;
     /** This plugin's start() threw or rejected this session */
     failed?: boolean;
+    /** This plugin's start() took over 10ms this session */
+    slow?: boolean;
     onMouseEnter?: MouseEventHandler<HTMLDivElement>;
     onMouseLeave?: MouseEventHandler<HTMLDivElement>;
 
@@ -39,7 +41,7 @@ interface Props {
     cardRef?: Ref<HTMLDivElement>;
 }
 
-export function AddonCard({ disabled, isNew, isPopular, banRisk, needsFix, failed, name, infoButton, footer, author, enabled, setEnabled, description, onMouseEnter, onMouseLeave, cardRef }: Props) {
+export function AddonCard({ disabled, isNew, isPopular, banRisk, needsFix, failed, slow, name, infoButton, footer, author, enabled, setEnabled, description, onMouseEnter, onMouseLeave, cardRef }: Props) {
     // Also shown outside the settings, in the new plugins dialog
     enableScreenStyles();
     const { t } = useI18n();
@@ -72,6 +74,7 @@ export function AddonCard({ disabled, isNew, isPopular, banRisk, needsFix, faile
                             </div>
                         </div>
                         {failed && <AddonBadge text={t("FAILED")} tone="fix" title={t("This plugin failed to start this time, so part of it may not work. Nothing was turned off for you")} />}
+                        {slow && !failed && <AddonBadge text={t("SLOW")} tone="risk" title={t("This plugin took over 10ms to start this time, which can delay the window becoming responsive. It stays on")} />}
                         {needsFix && <AddonBadge text={t("NEEDS FIX")} tone="fix" title={t("Discord changed code this plugin relies on, so part of it may not work until LarpCord updates it")} />}
                         {banRisk && <AddonBadge text={t("BAN RISK")} tone="risk" title={`${t(BAN_RISK_LEAD)} ${t(banRisk)}`} />}
                         {isPopular && !needsFix && !banRisk && <AddonBadge text={t("POPULAR")} tone="popular" />}

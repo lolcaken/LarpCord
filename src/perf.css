@@ -15,6 +15,11 @@ div[data-list-item-id^="channels___"] {
     contain: layout style;
 }
 
+/* Typing in the composer repaints the caret, never the sidebars around it */
+[class*="channelTextArea-"] {
+    contain: layout style;
+}
+
 /*
  * Low-end mode, and the system's own reduced-motion request: LarpCord's screens stop paying for blur, layered shadows and
  * decorative loops. Only cosmetic properties change, so every control, theme, list and plugin keeps working, and voice
@@ -42,6 +47,20 @@ div[data-list-item-id^="channels___"] {
 [data-lc-lowend] [class*="ec-"]::after {
     backdrop-filter: none !important;
     box-shadow: none !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+}
+
+/*
+ * Opt-in only (Low-Latency Lite Mode, off by default so every animation and modal blur stays on): the same
+ * clamps, but for the whole page including Discord's own modals. The universal selector costs nothing while
+ * the class is absent, which is every install that has not turned it on
+ */
+html.lc-low-latency *,
+html.lc-low-latency *::before,
+html.lc-low-latency *::after {
+    backdrop-filter: none !important;
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;

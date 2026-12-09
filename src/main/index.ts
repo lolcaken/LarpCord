@@ -7,11 +7,11 @@
 import "./ipcMain";
 
 import { IpcEvents } from "@shared/IpcEvents";
-import { app, type BrowserWindow, net, protocol } from "electron";
+import { app, BrowserWindow, net, protocol } from "electron";
 import { join } from "path";
 import { pathToFileURL } from "url";
 
-import { watchRendererCrash } from "./bootGuard";
+import { isGpuDisabledRequested, watchRendererCrash } from "./bootGuard";
 import { initCsp } from "./csp";
 import { initMemoryTrim } from "./memoryTrim";
 import { preOpenRenderer } from "./preOpenRenderer";
@@ -20,6 +20,27 @@ import { IS_VANILLA, THEMES_DIR } from "./utils/constants";
 import { ensureSafePath } from "./utils/ensureSafePath";
 import { installExt } from "./utils/extensions";
 import { isLowEndMode } from "./utils/lowEnd";
+
+// Rasterization on the GPU keeps scrolling and animation off the CPU. A record left by two GPU crashes (see
+// ./bootGuard) drops acceleration instead, so a broken driver starts a usable window rather than a black one.
+// The disk cache is bounded either way: Chromium's default grows until the drive complains
+if (isGpuDisabledRequested()) app.commandLine.appendSwitch("disable-gpu");
+else if (!app.commandLine.hasSwitch("disable-gpu")) {
+    app.commandLine.appendSwitch("enable-gpu-rasterization");
+    app.commandLine.appendSwitch("enable-zero-copy");
+}
+app.commandLine.appendSwitch("disk-cache-size", "104857600");
+
+// The desktop shell locks itself (its main.js), so this is Discord's own process only: a second launch focuses
+// the running window instead of racing it on the shared settings and cache files
+if (!IS_LARPCORD_DESKTOP && !app.requestSingleInstanceLock()) app.quit();
+else if (!IS_LARPCORD_DESKTOP) app.on("second-instance", () => {
+    const win = BrowserWindow.getAllWindows().find(w => !w.isDestroyed());
+    if (!win) return;
+    if (win.isMinimized()) win.restore();
+    win.show();
+    win.focus();
+});
 
 if (IS_LARPCORD_DESKTOP) preOpenRenderer();
 

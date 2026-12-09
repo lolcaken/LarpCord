@@ -197,7 +197,7 @@ function collectCandidates(guildId: string, targetId: string, max: number): Cand
         // The loaded messages are a head start, never a requirement
     }
 
-    for (const id of GuildMemberStore.getMemberIds(guildId) ?? []) {
+    for (const id of GuildMemberStore?.getMemberIds?.(guildId) ?? []) {
         if (candidates.length >= max) break;
         consider(id);
     }
@@ -284,7 +284,7 @@ async function scanForFriendConnections(
         } catch { }
 
         for (const candidateId of candidates) {
-            if (token.cancelled || SelectedGuildStore.getGuildId() !== guildId) break;
+            if (token.cancelled || SelectedGuildStore?.getGuildId() !== guildId) break;
             // A bot that only became known once hydrated is skipped instead of spending a paced request on it.
             // The target friend themselves never appears here (collectCandidates left them out)
             if (UserStore.getUser(candidateId)?.bot) {
@@ -515,7 +515,7 @@ function ServerFriendsPopout({ userId, guildId, closePopout, setPopoutRef }: {
         () => {
             const memberIds = new Set<string>(GuildMemberStore.getMemberIds(guildId) ?? []);
             const selfId = UserStore.getCurrentUser()?.id;
-            return RelationshipStore.getFriendIDs()
+            return (RelationshipStore?.getFriendIDs?.() ?? [])
                 .filter(id => id !== userId && id !== selfId && memberIds.has(id))
                 .map(id => UserStore.getUser(id))
                 .filter((u): u is User => !!u)
@@ -637,7 +637,7 @@ function ServerFriendsSection({ userId }: { userId: string; }) {
             </div>
             {failed && <div className="ec-server-friends-empty">{t("Couldn't load that. Try again.")}</div>}
             {ids !== null && <FriendRows ids={ids} guildId={guildId} />}
-            {RelationshipStore.isFriend(userId) && (
+            {RelationshipStore?.isFriend?.(userId) && (
                 <div className="ec-server-friends-find">
                     <Button size="small" variant="secondary" onClick={() => openScanModal(guildId, userId)}>
                         {t("Find who in this server knows {name}", {

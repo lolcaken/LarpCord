@@ -147,18 +147,21 @@ function openDraftNavigator() {
     openModal(props => <ErrorBoundary><DraftPanel {...props} /></ErrorBoundary>, { modalKey });
 }
 
-// Ctrl+Shift+D walks the channels that still hold an unsent draft, newest first, without opening the panel
+// Ctrl+Shift+D walks the channels that still hold an unsent draft, newest first, without opening the panel.
+// The modifier check comes first, so ordinary typing never gets past this line
 function cycleDrafts(e: KeyboardEvent) {
-    if (e.repeat || !e.ctrlKey || !e.shiftKey || e.altKey || e.key.toLowerCase() !== "d") return;
+    if (!e.ctrlKey || !e.shiftKey || e.altKey || e.metaKey || e.repeat || e.key.toLowerCase() !== "d") return;
     const drafts = getDrafts().filter(d => d.available);
     if (!drafts.length) return;
 
     e.preventDefault();
-    const current = SelectedChannelStore.getChannelId();
+    const current = SelectedChannelStore?.getChannelId();
     const next = drafts.find(d => d.channelId !== current) ?? drafts[0];
     ChannelRouter.transitionToChannel(next.channelId);
     showToast(`Draft in ${next.name}: ${next.content.slice(0, 80)}${next.content.length > 80 ? "…" : ""}`, Toasts.Type.MESSAGE, { position: Toasts.Position.BOTTOM });
 }
+
+let keysAbort: AbortController | undefined;
 
 const DraftChatBarButton = ErrorBoundary.wrap<Parameters<ChatBarButtonFactory>[0]>(({ isAnyChat }) => {
     if (!isAnyChat) return null;
@@ -188,11 +191,15 @@ export default definePlugin({
     settingsAboutComponent: ErrorBoundary.wrap(() => <Button onClick={openDraftNavigator}>Open Draft Navigator</Button>, { noop: true }),
 
     start() {
-        document.addEventListener("keydown", cycleDrafts, true);
+        // One controller for the plugin's listeners: stop() aborts it, so a restart can never stack a second one
+        keysAbort?.abort();
+        keysAbort = new AbortController();
+        document.addEventListener("keydown", cycleDrafts, { capture: true, signal: keysAbort.signal });
     },
 
     stop() {
-        document.removeEventListener("keydown", cycleDrafts, true);
+        keysAbort?.abort();
+        keysAbort = undefined;
         closeModal(modalKey);
     }
 });

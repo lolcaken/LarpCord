@@ -132,21 +132,53 @@ function mustStartAtBoot(name: string, p: Plugin) {
 
 /** How many plugin starts one task may do, and how long it may hold the thread before yielding */
 const BOOT_BATCH_SIZE = 8;
-const BOOT_SLICE_MS = 4;
+const BOOT_SLICE_MS = 5;
 
-function runBootBatch(queue: Plugin[], at = 0) {
+/** Plugins waiting for an idle slice. Module-level, so stop(), toggles and flushPendingPluginStarts() all see the same queue */
+const pendingStarts: Plugin[] = [];
+let bootScheduled = false;
+
+function dequeuePending(p: Plugin) {
+    const at = pendingStarts.indexOf(p);
+    if (at >= 0) pendingStarts.splice(at, 1);
+}
+
+function scheduleBootBatch(first = false) {
+    if (bootScheduled || !pendingStarts.length) return;
+    bootScheduled = true;
+    const next = () => {
+        bootScheduled = false;
+        runBootBatch();
+    };
+    if (first) {
+        // A window that starts hidden in the tray has no first frame to wait for; its background plugins still start
+        if (document.hidden) setTimeout(next, 0);
+        else requestAnimationFrame(() => setTimeout(next, 0));
+    } else if (!document.hidden && typeof window.requestIdleCallback === "function") window.requestIdleCallback(next, { timeout: 500 });
+    else setTimeout(next, 0);
+}
+
+function runBootBatch() {
     const end = performance.now() + BOOT_SLICE_MS;
-    let i = at;
-    while (i < queue.length && i - at < BOOT_BATCH_SIZE) {
-        startPlugin(queue[i++]);
+    let startedCount = 0;
+    while (pendingStarts.length && startedCount++ < BOOT_BATCH_SIZE) {
+        startPlugin(pendingStarts.shift()!);
         if (performance.now() >= end) break;
     }
-    if (i >= queue.length) return;
+    if (pendingStarts.length) scheduleBootBatch();
+}
 
-    const next = () => runBootBatch(queue, i);
-    // A hidden window may never get an idle callback; keep its background plugins moving on a timer instead
-    if (!document.hidden && typeof window.requestIdleCallback === "function") window.requestIdleCallback(next, { timeout: 500 });
-    else setTimeout(next, 0);
+/**
+ * Starts everything still queued, right now. Teardown paths and tests call this so a pending idle start can
+ * never land after the plugin was stopped or the settings under it changed; each start keeps its own isolation
+ */
+export function flushPendingPluginStarts() {
+    let flushed = 0;
+    while (pendingStarts.length) {
+        startPlugin(pendingStarts.shift()!);
+        flushed++;
+    }
+    return flushed;
 }
 
 export const startAllPlugins = traceFunction("startAllPlugins", function startAllPlugins(target: StartAt) {
@@ -172,9 +204,8 @@ export const startAllPlugins = traceFunction("startAllPlugins", function startAl
     }
 
     if (!deferred.length) return;
-    // A window that starts hidden in the tray has no first frame to wait for; its background plugins still start
-    if (document.hidden) setTimeout(() => runBootBatch(deferred), 0);
-    else requestAnimationFrame(() => setTimeout(() => runBootBatch(deferred), 0));
+    pendingStarts.push(...deferred);
+    scheduleBootBatch(true);
 });
 
 /** The API plugins a plugin uses through its definition, without listing them in dependencies */
@@ -284,6 +315,10 @@ export const pluginStartTimes = new Map<string, number>();
 /** Plugins whose start() threw or rejected this session, read by the Plugins tab and the one startup notice */
 export const failedPlugins = new Set<string>();
 
+/** Plugins whose start() took over 10ms this session, read by the Plugins tab's Slow badge. Never auto-disabled */
+export const slowPlugins = new Set<string>();
+const SLOW_START_MS = 10;
+
 function noteStartFailure(name: string, e: unknown) {
     failedPlugins.add(name);
     logger.error(`Failed to start ${name}\n`, e);
@@ -305,6 +340,8 @@ export const startPlugin = traceFunction("startPlugin", function startPlugin(p: 
         renderProfileSection
     } = p;
 
+    dequeuePending(p);
+
     if (p.start) {
         logger.info("Starting plugin", name);
         if (p.started) {
@@ -316,7 +353,10 @@ export const startPlugin = traceFunction("startPlugin", function startPlugin(p: 
             const startedAt = performance.now();
             // A rejected async start() would otherwise go unnoticed
             (p.start() as unknown as Promise<void> | undefined)?.catch?.(failed);
-            pluginStartTimes.set(name, performance.now() - startedAt);
+            const tookMs = performance.now() - startedAt;
+            pluginStartTimes.set(name, tookMs);
+            if (tookMs > SLOW_START_MS) slowPlugins.add(name);
+            else slowPlugins.delete(name);
         } catch (e) {
             failed(e);
             return false;
@@ -410,7 +450,9 @@ export const stopPlugin = traceFunction("stopPlugin", function stopPlugin(p: Plu
     }
 
     p.started = false;
+    dequeuePending(p);
     failedPlugins.delete(name);
+    slowPlugins.delete(name);
 
     if (commands?.length) {
         logger.debug("Unregistering commands of plugin", name);

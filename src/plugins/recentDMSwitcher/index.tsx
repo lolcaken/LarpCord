@@ -18,6 +18,7 @@ import { ChannelRouter, ChannelStore, closeModal, IconUtils, openModal, React, R
 
 const STORAGE_KEY = "RDMSwitch_history";
 
+let keysAbort: AbortController | undefined;
 let rmdsDmChannelIds: string[] = [];
 let isCyclingSessionActive = false;
 let suppressRdmsWhileCycling = false;
@@ -114,7 +115,7 @@ function sanitizeHistory(ids: string[]): string[] {
     const result: string[] = [];
     for (const id of ids) {
         if (!id || seen.has(id)) continue;
-        if (!ChannelStore.hasChannel(id)) continue;
+        if (!ChannelStore?.hasChannel?.(id)) continue;
         if (!isDirectMessageChannel(id)) continue;
         seen.add(id);
         result.push(id);
@@ -144,7 +145,7 @@ function stepCycle(direction: 1 | -1) {
 
     cycleIndex = (cycleIndex + direction + total) % total;
     const targetId = cycleSnapshot[cycleIndex];
-    if (!targetId || !ChannelStore.hasChannel(targetId)) return;
+    if (!targetId || !ChannelStore?.hasChannel?.(targetId)) return;
 
     const vis = settings.store.visualStyle;
     if (vis === "overlay") renderOverlay();
@@ -208,7 +209,7 @@ function getDisplayForChannel(id: string) {
     if (ch.isDM()) {
         const uid = ch.recipients?.[0];
         const user = uid ? UserStore.getUser(uid) : null;
-        const friendNick = user ? RelationshipStore.getNickname(user.id) : null;
+        const friendNick = user ? RelationshipStore?.getNickname?.(user.id) : null;
         return { name: friendNick ?? user?.globalName ?? user?.username ?? "DM", avatar: user ? IconUtils.getUserAvatarURL(user, true, 64) : "" };
     }
 
@@ -353,13 +354,16 @@ export default definePlugin({
         const current = SelectedChannelStore.getChannelId();
         if (isDirectMessageChannel(current)) pushChannelToFront(current!);
 
-        document.addEventListener("keydown", onKeyDown, true);
-        document.addEventListener("keyup", onKeyUp, true);
+        // One controller for both listeners: stop() aborts it, so a restart can never stack duplicates
+        keysAbort?.abort();
+        keysAbort = new AbortController();
+        document.addEventListener("keydown", onKeyDown, { capture: true, signal: keysAbort.signal });
+        document.addEventListener("keyup", onKeyUp, { capture: true, signal: keysAbort.signal });
     },
 
     stop() {
-        document.removeEventListener("keydown", onKeyDown, true);
-        document.removeEventListener("keyup", onKeyUp, true);
+        keysAbort?.abort();
+        keysAbort = undefined;
         isCyclingSessionActive = false;
         suppressRdmsWhileCycling = false;
         cycleSnapshot = [];

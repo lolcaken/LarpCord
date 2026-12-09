@@ -138,7 +138,7 @@
 
 .vc-plugins-stats {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     align-items: stretch;
     gap: 8px;
     margin: 0 0 12px;

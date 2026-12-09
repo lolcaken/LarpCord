@@ -107,7 +107,25 @@ if (!IS_VANILLA) {
 
             process.env.DISCORD_PRELOAD = original;
 
+            // Dark from the first pixel, and shown only once the page has painted: Discord's own white flash on
+            // cold start is gone, and the timer below means a stalled ready-to-show can never leave an invisible
+            // window. Windows Discord meant to keep hidden (popouts open with show:false) are left alone
+            if (!transparent && !options.backgroundColor) options.backgroundColor = "#0a0a0d";
+            const deferShow = options.show !== false;
+            if (deferShow) options.show = false;
+
             super(options);
+
+            if (deferShow) {
+                const fallback = setTimeout(() => {
+                    if (!this.isDestroyed() && !this.isVisible()) this.show();
+                }, 2500);
+                fallback.unref?.();
+                this.once("ready-to-show", () => {
+                    clearTimeout(fallback);
+                    if (!this.isDestroyed()) this.show();
+                });
+            }
 
             if (disableMinSize) {
                 // Disable the Electron call entirely so that Discord can't dynamically change the size

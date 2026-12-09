@@ -49,7 +49,7 @@ function RoleMembersList({ roleId, guildId, closePopout, setPopoutRef }: { roleI
     const [memberIds, setMemberIds] = useState<string[]>([]);
     const [loading, setLoading] = useState(true);
 
-    const role = useStateFromStores([GuildRoleStore], () => GuildRoleStore.getRole(guildId, roleId));
+    const role = useStateFromStores([GuildRoleStore], () => GuildRoleStore?.getRole?.(guildId, roleId));
 
     const [totalCount, setTotalCount] = useState(0);
 
@@ -178,7 +178,7 @@ export default definePlugin({
 
     RoleGroup({ Original, ...props }: { Original: React.ComponentType<{ id: string; guildId: string; }>; id: string; guildId: string; }) {
         const result = <Original {...props} />;
-        if (!GuildRoleStore.getRole(props.guildId, props.id)) return result;
+        if (!GuildRoleStore?.getRole?.(props.guildId, props.id)) return result;
         return (
             <WrappedClickableRole roleId={props.id} guildId={props.guildId}>
                 {result}

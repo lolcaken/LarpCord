@@ -243,6 +243,12 @@ const applyLowEndMode = () => {
 };
 applyLowEndMode();
 
+// Opt-in speed over smoothness (see perf.css): off by default, so animations and modal blur stay as they are
+const applyLowLatencyLite = () => {
+    document.documentElement?.classList.toggle("lc-low-latency", !!Settings.lowLatencyLite);
+};
+applyLowLatencyLite();
+
 try {
     setWindowFocused(LarpCordNative.native.isWindowFocused());
 } catch { }
@@ -255,6 +261,7 @@ LarpCordNative.native.onWindowFocusChange?.(focused => {
 
 applyWindowFocus();
 SettingsStore.addChangeListener("lowEndMode", applyLowEndMode);
+SettingsStore.addChangeListener("lowLatencyLite", applyLowLatencyLite);
 window.addEventListener("blur", applyWindowFocus);
 window.addEventListener("focus", applyWindowFocus);
 document.addEventListener("visibilitychange", applyWindowFocus);
@@ -263,6 +270,7 @@ init();
 
 document.addEventListener("DOMContentLoaded", () => {
     applyPixelStyle();
+    applyLowLatencyLite();
     startAllPlugins(StartAt.DOMContentLoaded);
 
     // FIXME

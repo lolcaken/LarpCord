@@ -25,6 +25,8 @@ export interface BootRecord {
     pending: number;
     /** Someone asked for the next start to be a safe one */
     safeNext: boolean;
+    /** The GPU process died twice in five minutes: start without GPU acceleration from now on */
+    disableGpu: boolean;
     /** The plugins that were on the last time Discord came up properly */
     lastGood: string[];
     /** Plugins whose changes to Discord's code were in a crash since then */
@@ -40,6 +42,11 @@ export interface BootState {
 }
 
 export const NORMAL_BOOT: BootState = { safeMode: false, reason: null, failedStarts: 0, suspects: [], lastGood: [] };
+
+/** Records a GPU crash loop: the next start is safe and stays off the GPU, so a broken iGPU driver can't trap the user in a black-screen loop */
+export function withGpuDisabled(record: BootRecord): BootRecord {
+    return { ...record, safeNext: true, disableGpu: true };
+}
 
 function pathOf(url: string) {
     try {
@@ -75,6 +82,7 @@ export function readBootRecord(raw: unknown): BootRecord {
     return {
         pending: Number.isSafeInteger(pending) && pending > 0 ? pending : 0,
         safeNext: record.safeNext === true,
+        disableGpu: record.disableGpu === true,
         lastGood: names(record.lastGood),
         suspects: names(record.suspects, MAX_SUSPECTS)
     };
@@ -97,7 +105,7 @@ export function beginBoot(record: BootRecord): [BootRecord, BootState] {
  */
 export function confirmBoot(record: BootRecord, enabledPlugins: string[] | null): BootRecord {
     return enabledPlugins
-        ? { pending: 0, safeNext: false, lastGood: names(enabledPlugins), suspects: [] }
+        ? { pending: 0, safeNext: false, disableGpu: record.disableGpu, lastGood: names(enabledPlugins), suspects: [] }
         : { ...record, pending: 0 };
 }
 

@@ -35,7 +35,7 @@ function jumpLabel() {
 const ChannelToolbarIcon = findComponentByCodeLazy("tooltipPosition:", '"aria-haspopup":', '"data-jump-section":');
 
 function jumpToTop(channelId: string) {
-    MessageActions.jumpToMessage({
+    MessageActions?.jumpToMessage?.({
         channelId,
         messageId: channelId,
         flash: false,

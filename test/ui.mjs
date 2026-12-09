@@ -24,7 +24,7 @@ await esbuild.build({
             export { createFrameLimiter } from "./src/utils/frameLimiter";
             export { createKeySequence } from "./src/utils/keySequence";
             export { isHostOf, isSafeMediaUrl, isSnowflake, isUrlOn } from "./src/shared/hosts";
-            export { addSuspects, beginBoot, confirmBoot, readBootRecord } from "./src/shared/bootGuard";
+            export { addSuspects, beginBoot, confirmBoot, readBootRecord, withGpuDisabled } from "./src/shared/bootGuard";
             export { findLocaleTable, stripLocales } from "./src/shared/externalLocales";
             export { ICON_BASE, parseSupporters } from "./src/plugins/_api/badges/supporterBadges";
         `,
@@ -165,6 +165,9 @@ const [afterAsk, asked] = startFrom({ safeNext: true });
 check("asking for safe mode gets one safe start", asked.reason === "manual" && !afterAsk.safeNext);
 check("suspects are kept once each, newest first", m.addSuspects({ suspects: ["A"] }, ["B", "A"]).suspects.join() === "B,A");
 check("a damaged record reads as a clean one", startFrom({ pending: "x", lastGood: "A", suspects: [1, {}] })[1].failedStarts === 0 && m.readBootRecord({ suspects: [1, {}] }).suspects.length === 0);
+const gpuOff = m.withGpuDisabled(m.readBootRecord({ pending: 2, lastGood: ["A"] }));
+check("a GPU crash loop asks for a safe start with acceleration off", gpuOff.safeNext && gpuOff.disableGpu && gpuOff.pending === 2 && gpuOff.lastGood.join() === "A");
+check("the GPU-off record survives a round trip and a good start", m.readBootRecord(JSON.parse(JSON.stringify(gpuOff))).disableGpu && m.confirmBoot(gpuOff, ["A"]).disableGpu && !m.confirmBoot(gpuOff, ["A"]).safeNext);
 
 // ---- Frame limiter --------------------------------------------------------------------------------------------
 const makeHost = () => {
