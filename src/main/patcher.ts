@@ -9,6 +9,7 @@ import electron, { app, BrowserWindowConstructorOptions, Menu } from "electron";
 import { enableCompileCache, flushCompileCache } from "module";
 import { dirname, join } from "path";
 
+import { watchRendererCrash } from "./bootGuard";
 import { initMemoryTrim } from "./memoryTrim";
 import { preOpenRenderer } from "./preOpenRenderer";
 import { RendererSettings } from "./settings";
@@ -113,6 +114,7 @@ if (!IS_VANILLA) {
                 this.setMinimumSize = (_width: number, _height: number) => { };
             }
 
+            watchRendererCrash(this);
             if (!settings.disableBackgroundMemoryTrim) initMemoryTrim(this, { lowEnd });
         }
     }

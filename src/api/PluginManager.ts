@@ -281,6 +281,14 @@ export function subscribeAllPluginsFluxEvents(fluxDispatcher: typeof FluxDispatc
 /** Milliseconds each plugin's start() took this session, for the Diagnostics page */
 export const pluginStartTimes = new Map<string, number>();
 
+/** Plugins whose start() threw or rejected this session, read by the Plugins tab and the one startup notice */
+export const failedPlugins = new Set<string>();
+
+function noteStartFailure(name: string, e: unknown) {
+    failedPlugins.add(name);
+    logger.error(`Failed to start ${name}\n`, e);
+}
+
 /** For plugins with no patches, which can start and stop without a restart */
 export function setPluginEnabled(name: string, enabled: boolean) {
     Settings.plugins[name].enabled = enabled;
@@ -303,7 +311,7 @@ export const startPlugin = traceFunction("startPlugin", function startPlugin(p: 
             logger.warn(`${name} already started`);
             return false;
         }
-        const failed = (e: unknown) => logger.error(`Failed to start ${name}\n`, e);
+        const failed = (e: unknown) => noteStartFailure(name, e);
         try {
             const startedAt = performance.now();
             // A rejected async start() would otherwise go unnoticed
@@ -323,7 +331,7 @@ export const startPlugin = traceFunction("startPlugin", function startPlugin(p: 
             try {
                 registerCommand(cmd, name);
             } catch (e) {
-                logger.error(`Failed to register command ${cmd.name}\n`, e);
+                noteStartFailure(name, e);
                 return false;
             }
         }
@@ -371,6 +379,7 @@ export const startPlugin = traceFunction("startPlugin", function startPlugin(p: 
     if (chatBarButtonWrapper) addChatBarButtonWrapper(name, chatBarButtonWrapper.wrapper, chatBarButtonWrapper.priority);
     if (renderProfileSection) addProfileSection(name, renderProfileSection.render, renderProfileSection.priority);
 
+    failedPlugins.delete(name);
     return true;
 }, p => `startPlugin ${p.name}`);
 
@@ -401,6 +410,7 @@ export const stopPlugin = traceFunction("stopPlugin", function stopPlugin(p: Plu
     }
 
     p.started = false;
+    failedPlugins.delete(name);
 
     if (commands?.length) {
         logger.debug("Unregistering commands of plugin", name);

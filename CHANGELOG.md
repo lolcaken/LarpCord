@@ -2,6 +2,20 @@
 
 What changed in each LarpCord release. Every release is signed, and the updater checks the signature before it installs anything; [SECURITY.md](SECURITY.md) explains how to check a release yourself.
 
+## 4.1.5 (2026-12-09)
+
+### Added
+
+- **Portable profile backups.** Profile Backup exports one `.larpcord` file with the enabled plugin list, themes, QuickCSS and Theme Studio design, and imports it back anywhere. Only that allowlist ever travels: no settings secrets, tokens, webhook URLs or API keys.
+- **Theme share cards.** A message containing a Theme Studio `ECS1:` code gets a preview card under it with an Apply Theme button, decoded through the same validation Theme Studio uses.
+- **Server Friends.** A **Friends in This Server** section in a member's profile and a **Server Friends** popout in the user menu show which of your friends in that server are friends with them. Lookups run only on click, cached for 15 minutes and queued one at a time.
+- **New plugins, ported with their original authors credited:** BetterSearch, JumpToTop, MutedServersActivityBadge, ClickableRoles, DraftNavigator (Ctrl+Shift+D cycles draft channels) and RecentDMSwitcher (Ctrl+Tab through recent DMs).
+
+### Fixed
+
+- **Repeated renderer crashes now escalate.** Two abnormal renderer exits within five minutes — even long after a healthy start, which the shell reload cap alone never escalated — make the next launch start in Safe Mode. `--safe-mode` on the command line forces a one-shot safe start without touching settings.
+- **Plugins that fail to start now say so.** A throwing or rejecting `start()` leaves the plugin on but visibly broken; the Plugins tab now shows a FAILED badge with a Disable button and one startup notice lists them. Nothing is auto-disabled.
+
 ## 4.1.4 (2026-12-05)
 
 ### Fixed

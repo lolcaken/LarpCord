@@ -1,0 +1,110 @@
+.ec-server-friends-section {
+    margin-top: 12px;
+    color: var(--text-normal);
+}
+
+.ec-server-friends-section-head,
+.ec-server-friends-popout-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ec-server-friends-section-title,
+.ec-server-friends-popout-title {
+    flex: 1;
+    min-width: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.ec-server-friends-age {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.ec-server-friends-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.ec-server-friends-row:hover {
+    background: var(--background-modifier-hover);
+}
+
+.ec-server-friends-avatar-wrap {
+    position: relative;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+}
+
+.ec-server-friends-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+}
+
+.ec-server-friends-dot {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 8px;
+    height: 8px;
+    border: 2px solid var(--background-surface-high);
+    border-radius: 50%;
+}
+
+.ec-server-friends-names {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 16px;
+}
+
+.ec-server-friends-name {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ec-server-friends-username {
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ec-server-friends-empty {
+    padding: 8px;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.ec-server-friends-popout {
+    display: flex;
+    flex-direction: column;
+    width: 280px;
+    max-width: 280px;
+    max-height: 320px;
+    padding: 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    background: var(--background-surface-high);
+    color: var(--text-normal);
+    box-shadow: var(--elevation-high);
+}
+
+.ec-server-friends-popout-list {
+    min-height: 0;
+    margin-top: 8px;
+}

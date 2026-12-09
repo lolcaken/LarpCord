@@ -6,7 +6,7 @@
 
 import { addSuspects, beginBoot, BootRecord, BootState, confirmBoot, isMainPage, isSignedOutPage, readBootRecord } from "@shared/bootGuard";
 import { IpcEvents } from "@shared/IpcEvents";
-import { app, type IpcMainEvent, type WebContents } from "electron";
+import { app, type BrowserWindow, type IpcMainEvent, type WebContents } from "electron";
 import { basename, join } from "path";
 
 import { SETTINGS_DIR } from "./utils/constants";
@@ -42,6 +42,15 @@ export function beginBootFor(event: IpcMainEvent): BootState {
     const url = event.sender.getURL();
     if (current && !isMainPage(url)) return current;
 
+    // A one-shot recovery flag from the command line: safe this start only, and the record on disk is left alone
+    if (process.argv.includes("--safe-mode")) {
+        const record = read();
+        const signedOut = isSignedOutPage(url);
+        unconfirmed = signedOut ? undefined : event.sender;
+        watchForSignedOut(event.sender);
+        return current = { safeMode: true, reason: "manual", failedStarts: record.pending, suspects: record.suspects, lastGood: record.lastGood };
+    }
+
     const [record, state] = beginBoot(read());
     // Signed out, Discord waits on its login page and never confirms
     const signedOut = isSignedOutPage(url);
@@ -74,7 +83,37 @@ handleIpc(IpcEvents.BOOT_CONFIRM, (_, enabledPlugins: unknown) => {
 
 handleIpc(IpcEvents.BOOT_REPORT_CRASH, (_, plugins: unknown) => write(addSuspects(read(), plugins)));
 
-handleIpc(IpcEvents.BOOT_REQUEST_SAFE_MODE, () => write({ ...read(), safeNext: true }));
+handleIpc(IpcEvents.BOOT_REQUEST_SAFE_MODE, () => requestSafeNextBoot());
+
+/** The next start is a safe one, whatever the failed-start count says */
+export function requestSafeNextBoot() {
+    write({ ...read(), safeNext: true });
+}
+
+const RENDERER_CRASH_WINDOW = 5 * 60_000;
+const crashWatched = new WeakSet<WebContents>();
+const rendererCrashes: number[] = [];
+
+/**
+ * A renderer that dies minutes after a good start never trips the failed-start count, and a shell that only reloads
+ * it would loop forever. Two abnormal exits inside five minutes asks for a safe start instead
+ */
+export function watchRendererCrash(win: BrowserWindow) {
+    const page = win.webContents;
+    if (crashWatched.has(page)) return;
+    crashWatched.add(page);
+
+    page.on("render-process-gone", (_event, details) => {
+        if (details.reason === "clean-exit") return;
+        const url = page.getURL();
+        if (url && !isMainPage(url)) return;
+
+        const now = Date.now();
+        rendererCrashes.push(now);
+        while (rendererCrashes.length && now - rendererCrashes[0] > RENDERER_CRASH_WINDOW) rendererCrashes.shift();
+        if (rendererCrashes.length >= 2) requestSafeNextBoot();
+    });
+}
 
 /** An update that never started was undone. The starts it failed were its doing, not the plugins' */
 export function forgetFailedStarts() {

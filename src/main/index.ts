@@ -11,6 +11,7 @@ import { app, type BrowserWindow, net, protocol } from "electron";
 import { join } from "path";
 import { pathToFileURL } from "url";
 
+import { watchRendererCrash } from "./bootGuard";
 import { initCsp } from "./csp";
 import { initMemoryTrim } from "./memoryTrim";
 import { preOpenRenderer } from "./preOpenRenderer";
@@ -91,5 +92,6 @@ if (IS_DISCORD_DESKTOP) {
  * Discord's own window that doesn't depend on the window's options
  */
 export function setupMainWindow(win: BrowserWindow) {
+    watchRendererCrash(win);
     if (!RendererSettings.store.disableBackgroundMemoryTrim) initMemoryTrim(win, { lowEnd: isLowEndMode() });
 }

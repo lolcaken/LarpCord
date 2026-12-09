@@ -6,7 +6,7 @@
 
 import * as DataStore from "@api/DataStore";
 import { showNotification } from "@api/Notifications";
-import { isPluginEnabled } from "@api/PluginManager";
+import { failedPlugins, isPluginEnabled } from "@api/PluginManager";
 import { t } from "@utils/i18n";
 import { SettingsRouter } from "@webpack/common";
 import { patchProblems } from "@webpack/patcher";
@@ -23,9 +23,25 @@ export function getBrokenPlugins() {
     return [...patchProblems.keys()].filter(name => isPluginEnabled(name)).sort();
 }
 
+let notifiedStartFailures = false;
+
 /** Notifies once per new set of broken plugins (usually right after a Discord update), so it doesn't nag */
 export function watchPluginHealth() {
     setTimeout(async () => {
+        // Plugins that failed to start are still marked on, so the switch alone never says why they do nothing
+        const failed = [...failedPlugins];
+        if (failed.length && !notifiedStartFailures) {
+            notifiedStartFailures = true;
+            showNotification({
+                title: failed.length === 1
+                    ? t("{name} failed to start", { name: failed[0] })
+                    : t("{count} plugins failed to start", { count: failed.length }),
+                body: t("{list}. They stay on, so nothing is turned off for you. Open the Plugins tab to see which and turn them off there.", { list: failed.join(", ") }),
+                color: "#eed202",
+                onClick: () => SettingsRouter.openUserSettings("larpcord_plugins_panel")
+            });
+        }
+
         const broken = getBrokenPlugins();
         if (!broken.length) return;
 

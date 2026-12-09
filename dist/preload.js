@@ -1,5 +1,5 @@
-// LarpCord b0ed22a
-// Version: 4.1.4
+// LarpCord bc9e9a0
+// Version: 4.1.5
 // Standalone: true
 // Platform: Universal
 // Updater Disabled: false

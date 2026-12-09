@@ -7,7 +7,7 @@
 import { showNotice } from "@api/Notices";
 import { getEnabledConflicts } from "@api/PluginConflicts";
 import { getPatchProblemCount } from "@api/PluginHealth";
-import { isPluginEnabled, pluginRequiresRestart, plugins, startDependenciesRecursive, startPlugin, stopPlugin } from "@api/PluginManager";
+import { failedPlugins, isPluginEnabled, pluginRequiresRestart, plugins, startDependenciesRecursive, startPlugin, stopPlugin } from "@api/PluginManager";
 import { IS_SAFE_MODE } from "@api/SafeMode";
 import { Settings, useSettings } from "@api/Settings";
 import { CogWheel, InfoIcon } from "@components/Icons";
@@ -202,6 +202,7 @@ function Card({ plugin, disabled, onRestartNeeded, onMouseEnter, onMouseLeave, i
             isNew={isNew}
             isPopular={isPopular}
             banRisk={BAN_RISK[plugin.name]}
+            failed={!IS_SAFE_MODE && failedPlugins.has(plugin.name)}
             needsFix={!IS_SAFE_MODE && isEnabled() && getPatchProblemCount(plugin.name) > 0}
             enabled={sliding ?? isEnabled()}
             setEnabled={onSwitch}
@@ -209,15 +210,27 @@ function Card({ plugin, disabled, onRestartNeeded, onMouseEnter, onMouseLeave, i
             cardRef={cardRef}
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
-            footer={!!matchedSettings?.length && (
-                <div className={cl("setting-hits")}>
-                    {matchedSettings.slice(0, 3).map(({ key, title }) => (
-                        <button key={key} className={cl("setting-hit")} onClick={() => openSettings(key)}>
-                            {title}
-                        </button>
-                    ))}
-                    {matchedSettings.length > 3 && <span className={cl("setting-more")}>+{matchedSettings.length - 3}</span>}
-                </div>
+            footer={(
+                <>
+                    {!IS_SAFE_MODE && failedPlugins.has(plugin.name) && (
+                        <div className={cl("setting-hits")}>
+                            <span>{t("Failed to start")}</span>
+                            <button className={cl("setting-hit")} onClick={() => turnOff(plugin.name)}>
+                                {t("Disable")}
+                            </button>
+                        </div>
+                    )}
+                    {!!matchedSettings?.length && (
+                        <div className={cl("setting-hits")}>
+                            {matchedSettings.slice(0, 3).map(({ key, title }) => (
+                                <button key={key} className={cl("setting-hit")} onClick={() => openSettings(key)}>
+                                    {title}
+                                </button>
+                            ))}
+                            {matchedSettings.length > 3 && <span className={cl("setting-more")}>+{matchedSettings.length - 3}</span>}
+                        </div>
+                    )}
+                </>
             )}
             infoButton={
                 <button

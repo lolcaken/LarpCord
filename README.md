@@ -5,7 +5,7 @@
 <h1 align="center">LarpCord</h1>
 
 <p align="center">
-  <strong>An ultra-lightweight, Obsidian Black &amp; Crimson Discord client engineered for &lt;950 MB RAM, instant responsiveness, and zero gaming FPS loss.</strong>
+  <strong>A lightweight, performance-first Discord client built for under 950 MB RAM, instant responsiveness, stability, and zero gaming FPS loss.</strong>
 </p>
 
 <p align="center">
@@ -29,12 +29,21 @@ LarpCord is a hardened, performance-first fork of [Endcord](https://github.com/E
 | **Desktop shell interop** | Frozen compatibility with Endcord Desktop (`endcordDesktop*` artefacts, `EndcordDesktop.exe`, `EndcordDesktopTrim.exe`) |
 | **Source & license** | TypeScript, Node 22+, pnpm 11, **GPL-3.0-or-later** |
 
+## What's new in 4.1.5
+
+- **Portable profile backups.** The new Profile Backup plugin exports a single `.larpcord` file — enabled plugins, themes, QuickCSS and the Theme Studio design — and imports it back on another machine. The archive only ever carries that allowlist, never settings secrets, tokens, webhook URLs or API keys.
+- **Theme share cards.** Paste an `ECS1:` Theme Studio code in chat and anyone with Theme Share Cards sees a preview card (accent, background, font, radius) with an **Apply Theme** button. Codes are decoded through the same validated pipeline Theme Studio uses, so a card can never smuggle CSS in.
+- **Server Friends.** See which of your friends in a server are friends with a member — a **Friends in This Server** section in their profile and a **Server Friends** popout in the user menu. Lookups happen only when you click **Check**/Refresh (cached 15 minutes, one request at a time), never in bulk on join.
+- **Crash-loop protection.** If the renderer dies abnormally twice within five minutes — even long after a healthy start — the next launch comes up in Safe Mode automatically. Launch with `--safe-mode` any time for a one-shot safe start without touching your settings.
+- **Plugin failure badges.** A plugin whose `start()` throws or rejects now shows a **FAILED** badge (with a Disable button) in the Plugins tab, plus one startup notice. Nothing is turned off for you automatically.
+- **New plugins.** BetterSearch (extra message-search filters), JumpToTop, MutedServersActivityBadge, ClickableRoles, DraftNavigator (Ctrl+Shift+D cycles draft channels), RecentDMSwitcher (Ctrl+Tab through recent DMs), plus the three features above.
+
 ## Why LarpCord?
 
 - **Sub-950 MB multi-process RAM caps.** Chromium caches and the V8 heap are capped, renderer retention and spare processes are trimmed, and idle memory goes back to the OS without touching voice or video.
 - **Zero game FPS loss.** A minimized or covered window stops drawing; an unfocused window is held to **4 FPS** while Game Mode can cap it at 15 or 30. The moment you click back, the interface is at full rate again.
 - **Instant input wake-up.** Pointer, mouse and keyboard input flush the queued frame immediately, so a capped page never adds a quarter-second to a click.
-- **Obsidian Black & Crimson UI.** A deliberate `#09090c` / `#dc2626` design language across the client, settings, installers and shell, with matching pixel and smooth icon sets.
+- **Crimson-accented UI.** A deliberate dark design language across the client, settings, installers and shell, with matching pixel and smooth icon sets.
 - **Theme Studio.** Build a full Discord look from accent, background, radius, glass, font and scrollbar controls, or start from ten curated presets.
 - **Live performance HUD pill.** The Control Center shows live memory use, freed memory and trim counts while it is open.
 - **~500 lazy-loaded plugins.** Required APIs and patched plugins start first; the rest start in small idle batches after the first frame. Plugin code lives in separate chunks, outside the startup script.

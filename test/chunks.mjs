@@ -110,10 +110,10 @@ function checkRendererFile(name) {
     for (const name of onByDefault) visit(plugins[name][0]);
     const startupBytes = [...needed].reduce((total, n) => total + ranges[n][1], 0);
     console.log(`\n${names.length} lazy plugins in ${ranges.length} chunks, ${Math.round(bytes / 1024)} KB. Script ${Math.round(chunksAt / 1024)} KB; a fresh install also runs ${needed.size} chunks, ${Math.round(startupBytes / 1024)} KB`);
-    return { file, chunksAt };
+    return { file, chunksAt, deps };
 }
 checkRendererFile("endcordDesktopRenderer.js");
-const { file, chunksAt } = checkRendererFile("renderer.js");
+const { file, chunksAt, deps } = checkRendererFile("renderer.js");
 
 // The first asynchronous file call in a window process starts Node's thread pool there, and Windows commits the 8 MB
 // stack of each of its four threads up front: 32 MB for the whole session. The preload sticks to synchronous calls
@@ -193,8 +193,28 @@ globalThis.__unused = [];
 const after = startupChunkIds();
 check("a chunk the start didn't run is left out of the startup file", !after.includes(before[0]) && after.length === before.length - 1, { before, after });
 
-// Which ids a chunk gets moves as plugins change, so take ids the start didn't run rather than assuming c0
-const lazyIds = Array.from({ length: 600 }, (_, i) => i).filter(i => !before.includes(i));
+// Which ids a chunk gets moves as plugins change, so take ids the start didn't run rather than assuming c0. Each
+// pick also has to bring a chunk nothing before it defined: the checks below count definitions to measure the
+// file handling, and a pick whose whole closure already ran would return before ever reaching it. The third and
+// fourth picks define nothing in the scenario (the file is gone, then cached as gone), so they count for later
+// picks as still undefined
+const lazyIds = [];
+{
+    const defined = new Set(before);
+    for (let n = 0; n < deps.length && lazyIds.length < 5; n++) {
+        const closure = new Set();
+        const stack = [n];
+        while (stack.length) {
+            const c = stack.pop();
+            if (closure.has(c)) continue;
+            closure.add(c);
+            for (const d of deps[c] ?? []) stack.push(d);
+        }
+        if (![...closure].some(c => !defined.has(c))) continue;
+        if (lazyIds.length < 2) for (const c of closure) defined.add(c);
+        lazyIds.push(n);
+    }
+}
 
 L = loader();
 check("a plugin turned on since goes back to renderer.js", L.loadRenderer(rendererPath, { plugins: { Translate: { enabled: true }, FakeNitro: { enabled: true } } }) === firstScript && ran().length === 1);
