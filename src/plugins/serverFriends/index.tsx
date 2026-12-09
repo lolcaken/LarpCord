@@ -353,17 +353,20 @@ interface ScanOutcome extends ScanProgress {
     rateLimitedAfter: number | null;
 }
 
-const SCAN_CONCURRENCY = 4;
-const SCAN_DISPATCH_MIN_MS = 220;
-const SCAN_DISPATCH_JITTER_MS = 80;
+// Two workers, dispatches staggered 650–850 ms: roughly 1.5–2 uncached requests a second, just under the
+// profile endpoint's burst limit (the cached pre-pass above is exempt and stays instant). Four workers at
+// ~250 ms drew a ~40s 429 around member 55 in practice; this pacing does not
+const SCAN_CONCURRENCY = 2;
+const SCAN_DISPATCH_MIN_MS = 650;
+const SCAN_DISPATCH_JITTER_MS = 200;
 
 /**
  * Checks candidates for the target friend in their mutual-friends set, in three passes of trust:
  *
  * 1. An instant pre-pass over both caches (this plugin's 15-minute cache, then profiles Discord has already
  *    loaded) — no requests, so known matches are on screen before anything goes out.
- * 2. The rest through a 3-worker pool whose dispatches are staggered 300–400 ms apart, so 80 uncached members
- *    take seconds rather than minutes while the account still only ever sees a trickle of deliberate requests.
+ * 2. The rest through a 2-worker pool whose dispatches are staggered 650–850 ms apart (~1.5–2 requests a
+ *    second, under the profile endpoint's burst limit), so uncached members stream in steadily and safely.
  * 3. A 429 from any worker pauses every worker for Discord's cooldown plus a small margin (requeueing that
  *    member), then the scan resumes itself with progress intact. Leaving the guild stops it too
  */
@@ -658,35 +661,39 @@ function ScanModal({ guildId, targetId, onClose, transitionState }: RenderModalP
                 <p className="ec-server-friends-scan-status" role="status">{status}</p>
                 <div className="ec-server-friends-scan-controls">
                     {phase === "scanning"
-                        ? <Button size="small" variant="dangerPrimary" onClick={() => cancelActiveScan()}>{t("Cancel")}</Button>
+                        ? <Button size="small" variant="dangerPrimary" className="ec-server-friends-cancel" onClick={() => cancelActiveScan()}>{t("Cancel")}</Button>
                         : <Button size="small" onClick={start}>{phase === "idle" ? t("Start Scan") : t("Scan Again")}</Button>}
+                    {progress.found.length > 0 && (
+                        <>
+                            <div className="ec-server-friends-scan-sort" aria-label={t("Sort results")}>
+                                <span>{t("Sort")}</span>
+                                <button
+                                    type="button"
+                                    className={sortMode === "active" ? "ec-server-friends-chip ec-server-friends-chip-on" : "ec-server-friends-chip"}
+                                    onClick={() => setSortMode("active")}
+                                >
+                                    {t("Active")}
+                                </button>
+                                <button
+                                    type="button"
+                                    className={sortMode === "az" ? "ec-server-friends-chip ec-server-friends-chip-on" : "ec-server-friends-chip"}
+                                    onClick={() => setSortMode("az")}
+                                >
+                                    {t("A → Z")}
+                                </button>
+                            </div>
+                            {sortMode === "az" && jumpLetters.length > 1 && (
+                                <div className="ec-server-friends-jumpbar" aria-label={t("Jump to letter")}>
+                                    {jumpLetters.map(letter => (
+                                        <button key={letter} type="button" onClick={() => jumpToLetter(letter)}>{letter}</button>
+                                    ))}
+                                </div>
+                            )}
+                        </>
+                    )}
                 </div>
                 {progress.found.length > 0 && (
                     <>
-                        <div className="ec-server-friends-scan-sort" aria-label={t("Sort results")}>
-                            <span>{t("Sort")}</span>
-                            <button
-                                type="button"
-                                className={sortMode === "active" ? "ec-server-friends-chip ec-server-friends-chip-on" : "ec-server-friends-chip"}
-                                onClick={() => setSortMode("active")}
-                            >
-                                {t("Active")}
-                            </button>
-                            <button
-                                type="button"
-                                className={sortMode === "az" ? "ec-server-friends-chip ec-server-friends-chip-on" : "ec-server-friends-chip"}
-                                onClick={() => setSortMode("az")}
-                            >
-                                {t("A → Z")}
-                            </button>
-                        </div>
-                        {sortMode === "az" && jumpLetters.length > 1 && (
-                            <div className="ec-server-friends-jumpbar" aria-label={t("Jump to letter")}>
-                                {jumpLetters.map(letter => (
-                                    <button key={letter} type="button" onClick={() => jumpToLetter(letter)}>{letter}</button>
-                                ))}
-                            </div>
-                        )}
                         <div className="ec-server-friends-scan-results" ref={resultsRef}>
                             <FriendRows
                                 ids={sortedFound}

@@ -151,6 +151,20 @@
 
 .ec-server-friends-scan-controls {
     display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.ec-server-friends-cancel {
+    background: rgb(220 38 38 / 14%) !important;
+    border: 1px solid rgb(239 68 68 / 45%) !important;
+    color: #fca5a5 !important;
+}
+
+.ec-server-friends-cancel:hover {
+    background: rgb(220 38 38 / 22%) !important;
 }
 
 .ec-server-friends-scan-results {
@@ -161,7 +175,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    margin-top: 12px;
+    margin-top: 0;
     color: var(--text-muted);
     font-size: 12px;
     font-weight: 600;
@@ -192,7 +206,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 2px;
-    margin-top: 8px;
+    margin-top: 0;
 }
 
 .ec-server-friends-jumpbar button {
@@ -212,37 +226,45 @@
 }
 
 /*
- * The Find modal in LarpCord's own palette instead of Discord's slate-blue modal surface: the dialog, its
- * content and its footer all take the obsidian tones, Close button included. Scoped by the scan container
- * inside it, so no other modal changes
+ * The Find modal in LarpCord's own palette instead of Discord's slate-blue modal surface. The tint goes on
+ * the outermost dialog regions only: the scan container itself stays transparent, so there is no second box
+ * inside Discord's padded content area. Scoped by the scan container, so no other modal changes
  */
 .ec-server-friends-scan {
-    --modal-background: #0c0c0f;
-    --background-floating: #0c0c0f;
-    --background-primary: #0c0c0f;
-
-    background: #0c0c0f;
+    background: transparent;
 }
 
-div[role="dialog"]:has(.ec-server-friends-scan) {
-    --modal-background: #0c0c0f;
-    --background-floating: #0c0c0f;
-    --background-primary: #0c0c0f;
+div[role="dialog"]:has(.ec-server-friends-scan),
+[class*="root-"]:has(.ec-server-friends-scan) {
+    --modal-background: #0c0c0f !important;
+    --modal-footer-background: #0c0c0f !important;
+    --background-floating: #0c0c0f !important;
+    --background-primary: #0c0c0f !important;
+    --background-secondary: #131318 !important;
 
-    background: #0c0c0f;
-    border: 1px solid #23232b;
+    background: #0c0c0f !important;
+    border: 1px solid #24242e !important;
+    border-radius: 12px !important;
+    box-shadow: 0 18px 48px rgb(0 0 0 / 85%) !important;
 }
 
-div[role="dialog"]:has(.ec-server-friends-scan) [class*="footer"] {
-    background: #111116;
+div[role="dialog"]:has(.ec-server-friends-scan) [class*="header-"],
+div[role="dialog"]:has(.ec-server-friends-scan) [class*="footer-"] {
+    background: #0c0c0f !important;
+    box-shadow: none !important;
+    border-color: #1e1e26 !important;
 }
 
-div[role="dialog"]:has(.ec-server-friends-scan) [class*="footer"] button {
-    background: #1a1a22;
-    border: 1px solid #2a2a35;
-    color: var(--text-normal);
+div[role="dialog"]:has(.ec-server-friends-scan) [class*="content-"] {
+    background: transparent !important;
 }
 
-div[role="dialog"]:has(.ec-server-friends-scan) [class*="footer"] button:hover {
-    background: #22222c;
+div[role="dialog"]:has(.ec-server-friends-scan) [class*="footer-"] button {
+    background: #1a1a22 !important;
+    border: 1px solid #2c2c38 !important;
+    color: #f2f2f5 !important;
+}
+
+div[role="dialog"]:has(.ec-server-friends-scan) [class*="footer-"] button:hover {
+    background: #24242f !important;
 }
