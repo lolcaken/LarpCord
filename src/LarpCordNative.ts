@@ -17,6 +17,7 @@ import type { IpcRes } from "@utils/types";
 import { ipcRenderer } from "electron/renderer";
 import { join } from "path";
 
+import gitHash from "~git-hash";
 import PluginNativeMethods from "~pluginNativeMethods";
 
 import { loadPluginChunks, readLocaleTable } from "./pluginChunkLoader";
@@ -97,7 +98,7 @@ export default {
         getUpdates: () => invoke<IpcRes<Record<"hash" | "author" | "message", string>[]>>(IpcEvents.GET_UPDATES),
         update: () => invoke<IpcRes<boolean>>(IpcEvents.UPDATE),
         rebuild: () => invoke<IpcRes<boolean>>(IpcEvents.BUILD),
-        confirmUpdate: () => invoke<boolean>(IpcEvents.CONFIRM_UPDATE),
+        confirmUpdate: async (rendererHash: string) => rendererHash === gitHash && invoke<boolean>(IpcEvents.CONFIRM_UPDATE, gitHash),
         getTrust: () => invoke<UpdateTrust>(IpcEvents.GET_UPDATE_TRUST),
         takeRollbackNotice: () => invoke<{ hash: string; } | null>(IpcEvents.TAKE_ROLLBACK_NOTICE),
         getRepo: () => invoke<IpcRes<string>>(IpcEvents.GET_REPO),

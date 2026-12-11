@@ -87,11 +87,15 @@ function $chunkRequire(id) {
     const factory = $chunkFactories[id];
     // needsRestart lets the plugin list ask for a restart instead of failing silently
     if (!factory) throw Object.assign(new Error(`Plugin code ${id} isn't in this build: restart Discord`), { needsRestart: true });
-    delete $chunkFactories[id];
-
     // Registered first so an import cycle gets the exports object, as it would between ES modules
     const module = $chunkModules[id] = { exports: {} };
-    factory($chunkRequire, module, module.exports, ...$helpers);
+    try {
+        factory($chunkRequire, module, module.exports, ...$helpers);
+    } catch (error) {
+        delete $chunkModules[id];
+        throw error;
+    }
+    delete $chunkFactories[id];
     return module.exports;
 }
 

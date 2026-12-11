@@ -9,6 +9,7 @@ import "./styles.css?screen";
 import * as DataStore from "@api/DataStore";
 import { getIsLarpCordHidden } from "@api/LarpCordVisibility";
 import { Settings } from "@api/Settings";
+import { enableScreenStyles } from "@api/Styles";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { LarpCordMark } from "@components/LarpCordIcons";
 import { LarpCordModal } from "@components/LarpCordModal";
@@ -101,6 +102,7 @@ function WhatsNewPill({ release, onClosed }: { release: Release; onClosed(): voi
 }
 
 function showPill(release: Release) {
+    enableScreenStyles();
     const container = document.createElement("div");
     document.body.append(container);
 

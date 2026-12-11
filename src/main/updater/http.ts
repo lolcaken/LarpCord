@@ -8,7 +8,7 @@ import { RendererSettings } from "@main/settings";
 import { openExternally } from "@main/utils/externalLinks";
 import { fetchBuffer, fetchJson } from "@main/utils/http";
 import { handleIpc } from "@main/utils/ipc";
-import { SIGNED_OUT_PAGE } from "@shared/bootGuard";
+import { isMainPage, SIGNED_OUT_PAGE } from "@shared/bootGuard";
 import { IpcEvents } from "@shared/IpcEvents";
 import { LARPCORD_USER_AGENT } from "@shared/larpcordUserAgent";
 import { isDiscordOrigin } from "@shared/trustedOrigins";
@@ -21,7 +21,7 @@ import { join } from "path";
 import gitHash from "~git-hash";
 
 import { LARPCORD_FILES, MANIFEST_URL, serializeErrors, UpdateTrust } from "./common";
-import { confirmUpdate, finishSwap, getRollbackStatus, initUpdateRollback, isRejectedUpdate, keepPreviousVersion, takeRollbackNotice } from "./rollback";
+import { confirmUpdate, finishSwap, getRollbackStatus, initUpdateRollback, isRejectedUpdate, keepPreviousVersion, recoverInterruptedUpdates, restartAfterUpdate, takeRollbackNotice, takeUpdateLock } from "./rollback";
 
 const API_BASE = "https://api.github.com/repos/lolcaken/LarpCord";
 const ASSET_HOSTS = ["raw.githubusercontent.com"];
@@ -151,7 +151,8 @@ async function fetchUpdates() {
     try {
         const cacheBust = `?t=${Date.now()}`;
         const apiData = await fetchJson<any>(`${MANIFEST_URL}${cacheBust}`);
-        if (apiData && apiData.assets && Array.isArray(apiData.assets) && apiData.assets.length > 0) {
+        const assets = apiData?.assets;
+        if (Array.isArray(assets) && assets.length) {
             await recordTrust(apiData);
 
             const remoteTs = Number(apiData.updatedAt || 0);
@@ -159,14 +160,11 @@ async function fetchUpdates() {
 
             // Only consider it an update if the remote release timestamp is strictly greater than our build timestamp!
             if (remoteTs > localTs && apiData.hash !== gitHash) {
-                // Only the four LarpCord files, each with a checksum; anything else means the manifest is bad.
-                const assets = (apiData.assets as any[]).filter(a =>
-                    LARPCORD_FILES.includes(a?.name) && isAllowedAssetUrl(a.url) && /^[a-f0-9]{64}$/i.test(a.sha256 ?? ""));
-                if (assets.length !== apiData.assets.length) return false;
                 if (!isSignedManifest(apiData)) {
                     console.error("[LarpCord] Ignoring update: bad signature");
                     return false;
                 }
+                if (!assets.every(a => isAllowedAssetUrl(a.url))) return false;
                 // Already tried this release and it never came up on this machine
                 if (isRejectedUpdate(apiData.hash)) return false;
                 if (!IS_DISCORD_DESKTOP && needsNewApp(apiData.version, apiData.hash)) return false;
@@ -204,12 +202,7 @@ function applyUpdates() {
 async function swapInUpdates() {
     // A check while this downloads may replace the pending release
     const assets = PendingUpdates, hash = pendingHash;
-    // Stable and Canary share these files, so the other one may have installed this release already.
-    // Swapping again would replace the version kept for going back with this one
-    if (await installedFilesMatch(PendingUpdates)) {
-        PendingUpdates = [];
-        return true;
-    }
+    if (!assets.length) return false;
 
     // Download and verify everything before touching the installed files.
     const files = await Promise.all(assets.map(async ({ name, url, sha256 }) => {
@@ -224,12 +217,21 @@ async function swapInUpdates() {
     // The process id keeps Stable's and Canary's staged files apart
     const staged = (f: typeof files[number]) => `${f.target}.${process.pid}.update`;
     try {
-        await Promise.all(files.map(f => writeFile(staged(f), f.contents)));
-
-        keepPreviousVersion(hash, Object.fromEntries(assets.map(a => [a.name, a.sha256])));
-        for (const f of files)
-            await renameRetrying(staged(f), f.target);
-        finishSwap(hash);
+        const release = takeUpdateLock();
+        if (!release) return false;
+        try {
+            recoverInterruptedUpdates();
+            // Another channel may have installed it while we downloaded. Keep its last good copy.
+            if (!await installedFilesMatch(assets)) {
+                await Promise.all(files.map(f => writeFile(staged(f), f.contents)));
+                keepPreviousVersion(hash, Object.fromEntries(assets.map(a => [a.name, a.sha256])));
+                for (const f of files)
+                    await renameRetrying(staged(f), f.target);
+                finishSwap(hash);
+            }
+        } finally {
+            release();
+        }
     } finally {
         await Promise.all(files.map(f => rm(staged(f), { force: true }).catch(() => { })));
     }
@@ -242,9 +244,10 @@ handleIpc(IpcEvents.GET_REPO, serializeErrors(() => "https://github.com/lolcaken
 handleIpc(IpcEvents.GET_UPDATES, serializeErrors(calculateGitChanges));
 handleIpc(IpcEvents.UPDATE, serializeErrors(fetchUpdates));
 handleIpc(IpcEvents.BUILD, serializeErrors(applyUpdates));
-handleIpc(IpcEvents.CONFIRM_UPDATE, () => {
+handleIpc(IpcEvents.CONFIRM_UPDATE, ({ sender, senderFrame }, hash: unknown) => {
+    if (hash !== gitHash || senderFrame !== sender.mainFrame || !isMainPage(senderFrame.url)) return false;
     cameUp = true;
-    return confirmUpdate();
+    return confirmUpdate(gitHash);
 });
 handleIpc(IpcEvents.TAKE_ROLLBACK_NOTICE, takeRollbackNotice);
 handleIpc(IpcEvents.GET_UPDATE_TRUST, async (): Promise<UpdateTrust> => {
@@ -307,10 +310,10 @@ async function healStuckStart(win: BrowserWindow) {
             return;
         }
 
-        await applyUpdates();
+        if (!await applyUpdates()) return;
         healed = true;
         notify(words(HEALED_WORDS));
-        if (!win.isDestroyed()) win.webContents.reload();
+        restartAfterUpdate();
     } catch (err) {
         console.error("[LarpCord] Couldn't update a Discord that didn't start", err);
     } finally {

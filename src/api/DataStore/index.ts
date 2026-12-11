@@ -32,12 +32,19 @@ export function promisifyRequest<T = undefined>(
 }
 
 export function createStore(dbName: string, storeName: string): UseStore {
-    const request = indexedDB.open(dbName);
-    request.onupgradeneeded = () => request.result.createObjectStore(storeName);
-    const dbp = promisifyRequest(request);
+    let dbp: Promise<IDBDatabase> | undefined;
+    const open = () => dbp ??= Promise.resolve().then(() => {
+        const request = indexedDB.open(dbName);
+        request.onupgradeneeded = () => request.result.createObjectStore(storeName);
+        return promisifyRequest(request);
+    }).catch(error => {
+        dbp = undefined;
+        throw error;
+    });
+    void open().catch(() => { });
 
     return (txMode, callback) =>
-        dbp.then(db =>
+        open().then(db =>
             callback(db.transaction(storeName, txMode).objectStore(storeName)),
         );
 }
@@ -54,7 +61,6 @@ const LEGACY_DB_NAME = !IS_REPORTER ? "EndcordData" : "EndcordDataReporter";
 const LEGACY_STORE_NAME = "EndcordStore";
 
 let defaultGetStoreFunc: UseStore | undefined;
-let legacyCopy: Promise<void> | undefined;
 
 async function databaseExists(name: string) {
     try {
@@ -69,8 +75,8 @@ async function databaseExists(name: string) {
 
 /** A one-time copy of everything the Endcord build saved: notification log, plugin caches, profile data */
 async function copyLegacyStore(store: UseStore) {
+    if ((await entries(store)).length) return;
     try {
-        if ((await entries(store)).length) return;
         if (!await databaseExists(LEGACY_DB_NAME)) return;
 
         const old = await entries(createStore(LEGACY_DB_NAME, LEGACY_STORE_NAME)).catch(() => [] as [IDBValidKey, any][]);
@@ -81,10 +87,13 @@ async function copyLegacyStore(store: UseStore) {
 function defaultGetStore() {
     if (!defaultGetStoreFunc) {
         const store = createStore(DB_NAME, STORE_NAME);
-        legacyCopy = copyLegacyStore(store);
+        let legacyCopy: Promise<void> | undefined;
         // Reads wait for the copy, so the first read after the rename sees the data instead of an empty database
         defaultGetStoreFunc = async (txMode, callback) => {
-            await legacyCopy;
+            await (legacyCopy ??= copyLegacyStore(store).catch(error => {
+                legacyCopy = undefined;
+                throw error;
+            }));
             return store(txMode, callback);
         };
     }
@@ -140,7 +149,12 @@ export function setMany(
     customStore = defaultGetStore(),
 ): Promise<void> {
     return customStore("readwrite", store => {
-        entries.forEach(entry => store.put(entry[1], entry[0]));
+        try {
+            entries.forEach(([key, value]) => store.put(value, key));
+        } catch (error) {
+            store.transaction.abort();
+            throw error;
+        }
         return promisifyRequest(store.transaction);
     });
 }
@@ -179,10 +193,13 @@ export function update<T = any>(
             // If I try to chain promises, the transaction closes in browsers
             // that use a promise polyfill (IE10/11).
             new Promise((resolve, reject) => {
-                store.get(key).onsuccess = function () {
+                // The read can fail or be aborted before its success callback runs.
+                promisifyRequest(store.transaction).then(() => resolve(), reject);
+                const request = store.get(key);
+                request.onerror = () => reject(request.error);
+                request.onsuccess = function () {
                     try {
                         store.put(updater(this.result), key);
-                        resolve(promisifyRequest(store.transaction));
                     } catch (err) {
                         reject(err);
                     }

@@ -4,13 +4,14 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-// DO NOT REMOVE UNLESS YOU WISH TO FACE THE WRATH OF THE CIRCULAR DEPENDENCY DEMON!!!!!!!
-import "~plugins";
 import "./discordTokens.css";
 import "./larpcordTheme.css";
 import "./larpcordUi.css";
 import "./fixWeirdAppRegionBug.css";
 import "./perf.css";
+
+// DO NOT REMOVE UNLESS YOU WISH TO FACE THE WRATH OF THE CIRCULAR DEPENDENCY DEMON!!!!!!!
+import { maybeShowWelcome } from "~plugins";
 
 export * as Api from "./api";
 export * as Plugins from "./api/PluginManager";
@@ -38,6 +39,8 @@ import { installFrameLimiter, isWindowFocused, setBackgroundFrameRate, setWindow
 import { recordLarpError } from "@utils/LarpErrorHandling";
 import { StartAt } from "@utils/types";
 import { SettingsRouter } from "@webpack/common";
+
+import gitHash from "~git-hash";
 
 import { get as dsGet } from "./api/DataStore";
 import { NotificationData, showNotification } from "./api/Notifications";
@@ -159,13 +162,13 @@ async function init() {
     if (IS_SAFE_MODE) setTimeout(showSafeModeScreen, 2_000);
     else if (!IS_REPORTER) {
         watchPluginHealth();
-        // Required late: it reaches into Theme Studio, a plugin, which this file mustn't load while plugins load
-        if (Settings.welcomePending) setTimeout(() => (require("@components/welcome") as typeof import("@components/welcome")).maybeShowWelcome(), 2_000);
+        // Wait for startup, then load first-run setup only when it is needed.
+        if (Settings.welcomePending) setTimeout(() => maybeShowWelcome().catch(error => PMLogger.error("Welcome setup failed", error)), 2_000);
     }
 
     // Tells the updater this release works, otherwise it goes back to the last one after a few tries
     if (!IS_UPDATER_DISABLED && IS_STANDALONE) {
-        LarpCordNative.updater.confirmUpdate().then(justUpdated => {
+        LarpCordNative.updater.confirmUpdate(gitHash).then(justUpdated => {
             if (!IS_SAFE_MODE) return maybeShowWhatsNew(justUpdated);
         }).catch(() => { });
 

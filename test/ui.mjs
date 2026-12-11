@@ -25,14 +25,15 @@ await esbuild.build({
             export { createKeySequence } from "./src/utils/keySequence";
             export { isHostOf, isSafeMediaUrl, isSnowflake, isUrlOn } from "./src/shared/hosts";
             export { addSuspects, beginBoot, confirmBoot, readBootRecord, withGpuDisabled } from "./src/shared/bootGuard";
-            export { clearPluginFault, configureLarpErrorHandling, faultedPlugins, larpErrorRecords, recordLarpError, scrubLarpText } from "./src/utils/LarpErrorHandling";
+            export { clearLarpErrors, clearPluginFault, configureLarpErrorHandling, faultedPlugins, getLarpErrorVersion, larpErrorRecords, recordLarpError, scrubLarpText, subscribeLarpErrors } from "./src/utils/LarpErrorHandling";
+            export * as DataStore from "./src/api/DataStore";
             export { findLocaleTable, stripLocales } from "./src/shared/externalLocales";
             export { ICON_BASE, parseSupporters } from "./src/plugins/_api/badges/supporterBadges";
         `,
         resolveDir: ROOT,
         loader: "ts"
     },
-    bundle: true, platform: "node", format: "cjs", outfile: join(OUT, "bundle.cjs"), tsconfig: join(ROOT, "tsconfig.json"), logLevel: "error"
+    bundle: true, platform: "node", format: "cjs", outfile: join(OUT, "bundle.cjs"), tsconfig: join(ROOT, "tsconfig.json"), logLevel: "error", define: { IS_REPORTER: "false" }
 });
 const m = require(join(OUT, "bundle.cjs"));
 
@@ -172,14 +173,15 @@ check("the GPU-off record survives a round trip and a good start", m.readBootRec
 
 // ---- LarpErrorHandling ----------------------------------------------------------------------------------------
 const secretToken = `${"A".repeat(24)}.${"B".repeat(6)}.${"C".repeat(27)}`;
-const scrubbed = m.scrubLarpText(`tok ${secretToken} hook https://discord.com/api/webhooks/123/abc key sk-abcdefgh12345678 path C:\\Users\\alice\\x.ts and /home/alice/y.ts`);
-check("tokens, webhooks, keys and home paths are scrubbed", !scrubbed.includes(secretToken) && !scrubbed.includes("webhooks/123") && !scrubbed.includes("sk-abcdefgh") && !scrubbed.includes("alice"));
+const scrubbed = m.scrubLarpText(`tok ${secretToken} hook https://discord.com/api/webhooks/123/abc key sk-abcdefgh12345678 path C:\\Users\\alice example\\x.ts and /home/alice/y.ts`);
+check("tokens, webhooks, keys and home paths are scrubbed", !scrubbed.includes(secretToken) && !scrubbed.includes("webhooks/123")
+    && !scrubbed.includes("sk-abcdefgh") && !scrubbed.includes("alice") && !scrubbed.includes("example"));
 
-m.larpErrorRecords.length = 0;
+m.clearLarpErrors();
 for (let i = 0; i < 150; i++) m.recordLarpError({ source: "renderer", code: "ERR_TEST", message: `boom ${i}` });
 check("the error log is capped at 100 entries, oldest first out", m.larpErrorRecords.length === 100 && m.larpErrorRecords[0].sanitizedMessage === "boom 50");
 
-m.larpErrorRecords.length = 0;
+m.clearLarpErrors();
 for (let i = 0; i < 3; i++) m.recordLarpError({ source: "plugin", code: "ERR_PLUGIN_RUNTIME", pluginName: "LoopPlugin", message: "same failure" });
 const deduped = m.larpErrorRecords;
 check("identical errors within ten seconds deduplicate into a count", deduped.length === 1 && deduped[0].count === 3);
@@ -196,8 +198,95 @@ check("restarting clears the fault", !m.faultedPlugins.has("LoopPlugin"));
 
 m.recordLarpError({ source: "renderer", code: "ERR_UNCAUGHT", message: `leaked ${secretToken}` });
 const scrubbedRecord = m.larpErrorRecords.at(-1);
-check("recorded messages are scrubbed before storing", !scrubbedRecord.sanitizedMessage.includes(secretToken) && scrubbedRecord.sanitizedMessage.includes("[REDACTED]"));
-m.larpErrorRecords.length = 0;
+check("recorded messages are scrubbed before storing", !scrubbedRecord.sanitizedMessage.includes(secretToken) && scrubbedRecord.sanitizedMessage.includes("[redacted]"));
+m.clearLarpErrors();
+
+const originalNow = Date.now;
+let now = originalNow();
+Date.now = () => now;
+const errorChanges = [];
+const unsubscribeErrors = m.subscribeLarpErrors(() => errorChanges.push(m.getLarpErrorVersion()));
+const noteTestError = message => m.recordLarpError({ source: "renderer", code: "ERR_TEST", message });
+try {
+    noteTestError("first");
+    noteTestError("interleaving");
+    now += 9_999;
+    noteTestError("first");
+    check("interleaved repeats deduplicate and become newest", m.larpErrorRecords.length === 2 && m.larpErrorRecords.at(-1).count === 2);
+    now += 10_000;
+    noteTestError("first");
+    check("repeats at the 10-second boundary create a new record", m.larpErrorRecords.length === 3);
+    m.clearLarpErrors();
+    check("inserts, deduplication and clearing each notify listeners", new Set(errorChanges).size === 5 && m.larpErrorRecords.length === 0);
+} finally {
+    unsubscribeErrors();
+    Date.now = originalNow;
+}
+const faultStates = [];
+const unsubscribeFaults = m.subscribeLarpErrors(() => faultStates.push(m.faultedPlugins.has("LoopPlugin")));
+for (let i = 0; i < 5; i++) m.recordLarpError({ source: "plugin", code: "ERR_PLUGIN_RUNTIME", pluginName: "LoopPlugin", message: "same failure" });
+m.clearPluginFault("LoopPlugin");
+unsubscribeFaults();
+check("the fault change is observable even when errors deduplicate", faultStates.join() === "false,false,false,false,true,false");
+check("diagnostic fields stay bounded and share the logger scrubber", m.scrubLarpText(`api_key=placeholdervalue ${"x".repeat(8_000)}`).startsWith("api_key=[redacted] ")
+    && m.scrubLarpText("x".repeat(8_001)).length === 8_000 && m.scrubLarpText("x".repeat(200_001)) === "[redacted: oversized field]");
+
+// ---- DataStore ------------------------------------------------------------------------------------------------
+const storageError = new Error("storage unavailable");
+function readRequest(result) {
+    const request = { result };
+    queueMicrotask(() => request.onsuccess());
+    return request;
+}
+const mockDatabase = {
+    transaction: () => ({
+        objectStore: () => ({ getAll: () => readRequest([]), getAllKeys: () => readRequest([]), get: () => readRequest("saved") })
+    })
+};
+const realIndexedDB = globalThis.indexedDB;
+let opens = 0;
+globalThis.indexedDB = {
+    databases: async () => [],
+    open() {
+        const request = { result: mockDatabase, error: storageError };
+        const attempt = ++opens;
+        queueMicrotask(() => attempt === 1 ? request.onerror() : request.onsuccess());
+        return request;
+    }
+};
+try {
+    check("DataStore.get defaults and retries after a failed database open", await m.DataStore.get("test") === undefined && await m.DataStore.get("test") === "saved" && opens === 2);
+} finally {
+    if (realIndexedDB) globalThis.indexedDB = realIndexedDB;
+    else delete globalThis.indexedDB;
+}
+
+const batch = [];
+const writeStore = async (_mode, run) => run({
+    transaction: { abort: () => { batch.length = 0; } },
+    put(value) { if (value === null) throw storageError; batch.push(value); }
+});
+check("DataStore.setMany aborts queued writes after a synchronous failure",
+    await m.DataStore.setMany([["one", 1], ["two", null]], writeStore).catch(error => error) === storageError && batch.length === 0);
+
+const failingReadStore = async (_mode, run) => run({
+    transaction: {},
+    get() {
+        const request = { error: storageError };
+        queueMicrotask(() => request.onerror?.());
+        return request;
+    }
+});
+let readFailureTimer;
+try {
+    const result = await Promise.race([
+        m.DataStore.update("unavailable", value => value, failingReadStore).catch(error => error),
+        new Promise(resolve => { readFailureTimer = setTimeout(resolve, 250); })
+    ]);
+    check("DataStore.update rejects the read failure without hanging", result === storageError);
+} finally {
+    clearTimeout(readFailureTimer);
+}
 
 // ---- Frame limiter --------------------------------------------------------------------------------------------
 const makeHost = () => {

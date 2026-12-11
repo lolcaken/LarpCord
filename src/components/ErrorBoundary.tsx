@@ -4,10 +4,11 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { disableAttributedPlugin, recordLarpError } from "@utils/LarpErrorHandling";
+import { getAttributedPluginDisabler, recordLarpError } from "@utils/LarpErrorHandling";
 import { LazyComponent, LazyComponentWrapper } from "@utils/lazyReact";
 import { Logger } from "@utils/Logger";
 import { Margins } from "@utils/margins";
+import { relaunch } from "@utils/native";
 import { translateHook } from "@utils/translateHook";
 import type { React } from "@webpack/common";
 import { ComponentType } from "react";
@@ -45,7 +46,8 @@ const ErrorBoundary = LazyComponent(() => {
             stack: "",
             message: "",
             pluginName: "",
-            code: ""
+            code: "",
+            restartNeeded: false
         };
 
         retryRender = () => this.setState({ error: NO_ERROR, stack: "", message: "", pluginName: "", code: "" });
@@ -55,19 +57,8 @@ const ErrorBoundary = LazyComponent(() => {
             navigator.clipboard?.writeText(`${this.state.pluginName}\n${this.state.message}\n${this.state.stack}`)?.catch(() => { });
         };
 
-        static getDerivedStateFromError(error: any) {
-            let stack = error?.stack ?? "";
-            let message = error?.message || String(error);
-
-            if (error instanceof Error && stack) {
-                const eolIdx = stack.indexOf("\n");
-                if (eolIdx !== -1) {
-                    message = stack.slice(0, eolIdx);
-                    stack = stack.slice(eolIdx + 1).replace(/https:\/\/\S+\/assets\//g, "");
-                }
-            }
-
-            return { error, stack, message };
+        static getDerivedStateFromError(error: unknown) {
+            return { error };
         }
 
         override componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
@@ -99,15 +90,22 @@ const ErrorBoundary = LazyComponent(() => {
 
             const { translate } = translateHook;
             const msg = this.props.message || translate("This little part of LarpCord tripped over itself. Everything else still works, and the details below help us fix it.");
+            const { code, pluginName, restartNeeded } = this.state;
+            const label = [code, pluginName].filter(Boolean).join(" · ");
+            const disable = pluginName && getAttributedPluginDisabler(pluginName);
 
             return (
                 <ErrorCard style={{ overflow: "hidden" }}>
                     <h1>{translate("Oopsie! (｡•́︿•̀｡)")}</h1>
-                    <p>{msg}{[this.state.code, this.state.pluginName].filter(Boolean).length ? ` (${[this.state.code, this.state.pluginName].filter(Boolean).join(" · ")})` : ""}</p>
+                    <p>{msg}{label && ` (${label})`}</p>
                     <div className="ec-error-boundary-actions">
                         <button onClick={this.retryRender}>{translate("Retry Render")}</button>
-                        {!!this.state.pluginName && (
-                            <button onClick={() => disableAttributedPlugin(this.state.pluginName)}>{translate("Disable Offending Plugin")}</button>
+                        {restartNeeded ? <button onClick={relaunch}>{translate("Restart now")}</button> : !!disable && (
+                            <button onClick={() => {
+                                const restart = disable();
+                                if (restart) this.setState({ restartNeeded: true });
+                                else if (restart === false) this.retryRender();
+                            }}>{translate("Disable Offending Plugin")}</button>
                         )}
                         <button onClick={this.copyReport}>{translate("Copy Sanitized Report")}</button>
                     </div>

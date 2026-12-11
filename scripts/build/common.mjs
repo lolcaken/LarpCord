@@ -151,6 +151,7 @@ export const isExcludedTarget = (target, kind) =>
  *   lazy: { name: string, entry: string, folderName: string, required: boolean, enabledByDefault: boolean, loadsWith: string[], info: import("./lazyPlugins.mjs").PluginListInfo }[],
  *   manifestChunk?: string,
  *   screenChunk?: string,
+ *   welcomeChunk?: string,
  *   screenCss?: Record<string, string>,
  *   entryIds?: Record<string, string>,
  *   exposes?: { key: string, spec: string, resolveDir: string, names: string[] | "*" }[]
@@ -297,6 +298,9 @@ export const globPlugins = (kind, chunks) => ({
             if (process.env.LARPCORD_LAZY_REPORT) console.log(`[${kind}] lazy plugins: ${pluginsCode.split("$lazy(").length - 1}, eager: ${pluginsCode.split("$eager(").length - 1}`);
             code += readFileSync("./scripts/build/module/lazyPluginRegistry.js", "utf-8");
             code += chunks ? pluginChunkRuntime(chunks) : "export function preloadPluginCode() {}\nexport function getPluginListInfo() {}\nexport function getScreenStyle() { return \"\"; }\n";
+            code += chunks
+                ? `export async function maybeShowWelcome() { return $chunkRequire(${JSON.stringify(chunks.welcomeChunk ?? "")}).maybeShowWelcome(); }\n`
+                : "export async function maybeShowWelcome() { return require(\"./components/welcome\").maybeShowWelcome(); }\n";
             code += pluginsCode;
             code += chunks
                 ? `export default plugins;export const PluginMeta=$meta;export const ExcludedPlugins={${excludedCode}};`

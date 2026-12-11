@@ -25,7 +25,7 @@ import { isLowEndMode } from "./utils/lowEnd";
 // ./bootGuard) drops acceleration instead, so a broken driver starts a usable window rather than a black one.
 // The disk cache is bounded either way: Chromium's default grows until the drive complains
 if (isGpuDisabledRequested()) app.commandLine.appendSwitch("disable-gpu");
-else if (!app.commandLine.hasSwitch("disable-gpu")) {
+else if (RendererSettings.store.gpuRasterization === true && !app.commandLine.hasSwitch("disable-gpu")) {
     app.commandLine.appendSwitch("enable-gpu-rasterization");
     app.commandLine.appendSwitch("enable-zero-copy");
 }

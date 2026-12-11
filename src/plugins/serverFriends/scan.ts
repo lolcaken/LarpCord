@@ -51,7 +51,7 @@ export interface CacheEntry {
 const rawCache = new Map<string, CacheEntry>();
 
 export function cacheKey(guildId: string, userId: string) {
-    return `${guildId}:${userId}`;
+    return `${UserStore.getCurrentUser()?.id}:${guildId}:${userId}`;
 }
 
 export function readEntry(map: Map<string, CacheEntry>, guildId: string, userId: string): CacheEntry | null {
@@ -85,45 +85,52 @@ let persistMirror: Map<string, PersistEntry> | undefined;
 let persistLoading: Promise<void> | undefined;
 let persistTimer: ReturnType<typeof setTimeout> | undefined;
 
-function loadPersistentCache(): Promise<void> {
+let persistAccount: string | undefined;
+let cacheGeneration = 0;
+
+function loadPersistentCache(account: string | undefined) {
+    if (persistAccount !== account) {
+        void flushPersistentCache();
+        cacheGeneration++;
+        persistAccount = account;
+        persistMirror = undefined;
+        persistLoading = undefined;
+    }
+    if (!account) return;
+    const generation = cacheGeneration;
     persistLoading ??= (async () => {
-        persistMirror = new Map();
-        try {
-            const raw = await DataStore.get<Record<string, PersistEntry>>(PERSIST_KEY);
-            if (raw && typeof raw === "object") {
-                for (const [userId, entry] of Object.entries(raw)) {
-                    if (entry && Array.isArray(entry.ids) && typeof entry.at === "number" && Date.now() - entry.at < PERSIST_TTL)
-                        persistMirror.set(userId, entry);
-                }
-            }
-        } catch { }
-    })();
+        const mirror = new Map<string, PersistEntry>();
+        const raw = await DataStore.get<Record<string, PersistEntry>>(`${PERSIST_KEY}:${account}`);
+        for (const [id, entry] of Object.entries(raw ?? {}).slice(-PERSIST_MAX)) {
+            if (entry && Array.isArray(entry.ids) && Date.now() - entry.at < PERSIST_TTL) mirror.set(id, entry);
+        }
+        if (generation === cacheGeneration) persistMirror = mirror;
+    })().catch(error => {
+        if (generation === cacheGeneration) persistLoading = undefined;
+        logger.warn("Could not load the ServerFriends cache", error);
+    });
     return persistLoading;
 }
 
-function readPersistent(memberId: string): string[] | undefined {
+function cacheChanged() {
+    persistTimer ??= setTimeout(() => { void flushPersistentCache(); }, 300);
+}
+
+function readPersistent(memberId: string) {
     const entry = persistMirror?.get(memberId);
-    return entry && Date.now() - entry.at < PERSIST_TTL ? entry.ids : undefined;
+    if (!entry || Date.now() - entry.at >= PERSIST_TTL) return;
+    persistMirror!.delete(memberId);
+    persistMirror!.set(memberId, entry);
+    cacheChanged();
+    return entry.ids;
 }
 
 function writePersistent(memberId: string, ids: string[]) {
     if (!persistMirror) return;
     persistMirror.delete(memberId);
     persistMirror.set(memberId, { ids, at: Date.now() });
-    while (persistMirror.size > PERSIST_MAX) {
-        let oldestKey: string | undefined;
-        let oldestAt = Infinity;
-        for (const [key, entry] of persistMirror) {
-            if (entry.at < oldestAt) {
-                oldestAt = entry.at;
-                oldestKey = key;
-            }
-        }
-        if (!oldestKey) break;
-        persistMirror.delete(oldestKey);
-    }
-    if (persistTimer) return;
-    persistTimer = setTimeout(() => { void flushPersistentCache(); }, 300);
+    if (persistMirror.size > PERSIST_MAX) persistMirror.delete(persistMirror.keys().next().value!);
+    cacheChanged();
 }
 
 export async function flushPersistentCache() {
@@ -133,7 +140,7 @@ export async function flushPersistentCache() {
     }
     if (!persistMirror) return;
     try {
-        await DataStore.set(PERSIST_KEY, Object.fromEntries(persistMirror));
+        await DataStore.set(`${PERSIST_KEY}:${persistAccount}`, Object.fromEntries(persistMirror));
     } catch { }
 }
 
@@ -178,6 +185,7 @@ function fetchRawMutualFriends(memberId: string, guildId: string, pooled = false
     const cached = readRawCache(guildId, memberId);
     if (cached) return Promise.resolve(cached.ids);
 
+    const account = UserStore.getCurrentUser()?.id;
     const run = async () => {
         // Cached meanwhile by an earlier queued request for the same member
         const again = readRawCache(guildId, memberId);
@@ -192,6 +200,7 @@ function fetchRawMutualFriends(memberId: string, guildId: string, pooled = false
             .map(mutualFriendId)
             .filter((id): id is string => id !== null && id !== memberId);
 
+        if (!account || account !== UserStore.getCurrentUser()?.id) return [];
         writeRawCache(guildId, memberId, ids);
         writePersistent(memberId, ids);
         return ids;
@@ -269,31 +278,29 @@ export function collectCandidates(guildId: string, targetId: string): CandidateL
 
 interface ScanToken {
     cancelled: boolean;
-    wake?: () => void;
-    timer?: ReturnType<typeof setTimeout>;
+    wakes: Set<() => void>;
 }
 
 let activeScan: ScanToken | null = null;
+let dispatchAt = 0;
+let pausedUntil = 0;
 
 export function cancelActiveScan() {
     if (!activeScan) return;
     activeScan.cancelled = true;
-    activeScan.wake?.();
+    for (const wake of activeScan.wakes) wake();
 }
 
-/** The one pause a Find scan takes between uncached requests; cancelling wakes it at once so stop() never waits */
 function pacedSleep(ms: number, token: ScanToken) {
+    if (token.cancelled) return Promise.resolve();
     return new Promise<void>(resolve => {
         const wake = () => {
-            clearTimeout(token.timer);
-            if (token.wake === wake) token.wake = undefined;
+            clearTimeout(timer);
+            token.wakes.delete(wake);
             resolve();
         };
-        token.timer = setTimeout(() => {
-            if (token.wake === wake) token.wake = undefined;
-            resolve();
-        }, ms);
-        token.wake = wake;
+        const timer = setTimeout(wake, ms);
+        token.wakes.add(wake);
     });
 }
 
@@ -307,6 +314,8 @@ function rateLimitRetryAfter(e: unknown): number | null {
 }
 
 export interface ScanProgress {
+    coverage?: { loaded: number; total: number; };
+    failures?: number;
     scanned: number;
     total: number;
     found: string[];
@@ -318,7 +327,6 @@ export interface ScanProgress {
 
 interface ScanOutcome extends ScanProgress {
     cancelled: boolean;
-    rateLimitedAfter: number | null;
 }
 
 // Two workers, dispatches staggered 650–850 ms: roughly 1.5–2 uncached requests a second, just under the
@@ -344,7 +352,7 @@ export async function scanForFriendConnections(
     targetId: string,
     onProgress: (progress: ScanProgress) => void
 ): Promise<ScanOutcome> {
-    const token: ScanToken = { cancelled: false };
+    const token: ScanToken = { cancelled: false, wakes: new Set() };
     cancelActiveScan();
     activeScan = token;
 
@@ -354,7 +362,7 @@ export async function scanForFriendConnections(
     let totalCount = candidates.length;
     const emit = (pausedFor: number | null = null, fetching: ScanProgress["fetching"] = null) =>
         onProgress({ scanned, total: totalCount, found: [...found], pausedFor, fetching });
-    const stillHere = () => !token.cancelled && SelectedGuildStore?.getGuildId() === guildId;
+    const stillHere = () => !!selfId && selfId === UserStore.getCurrentUser()?.id && !token.cancelled && SelectedGuildStore?.getGuildId() === guildId;
 
     // Everything already known about a member, from the cheapest source that has it: session cache, the
     // persisted day-long graph, then profiles Discord itself has loaded. Hits seed the other caches on the way
@@ -377,18 +385,21 @@ export async function scanForFriendConnections(
     // The full roster is not in the store until Discord streams it: ask for every member, and if the sidebar
     // cache is still well short of the server size after a moment, sweep common name prefixes to pull the
     // offline remainder in. Gateway chunk requests only — no HTTP profile calls involved
-    let hydrationDone = false;
+    let rosterDone = false;
+    let coverage: ScanProgress["coverage"];
+    let failures = 0;
+    const rosterDeadline = Date.now() + 15_000;
     const hydrate = async () => {
         try {
             GuildMemberActions?.requestMembers?.(guildId, "", 0, false);
         } catch { }
         await pacedSleep(1200, token);
-        if (!stillHere()) return;
+        if (!stillHere() || rosterDone) return;
         const memberCount = GuildMemberCountStore?.getMemberCount?.(guildId) ?? 0;
         const loadedCount = GuildMemberStore?.getMemberIds?.(guildId)?.length ?? 0;
         if (!memberCount || loadedCount >= memberCount * 0.9) return;
         for (const prefix of ["a", "e", "i", "o", "u", "s", "m", "t", "c", "r", "b", "d", "k", "l", "n", "p"]) {
-            if (!stillHere()) return;
+            if (!stillHere() || rosterDone) return;
             try {
                 GuildMemberActions?.requestMembers?.(guildId, prefix, 100, false);
             } catch { }
@@ -397,11 +408,9 @@ export async function scanForFriendConnections(
     };
 
     try {
-        await loadPersistentCache();
-        const hydration = hydrate().then(
-            () => { hydrationDone = true; },
-            () => { hydrationDone = true; }
-        );
+        await loadPersistentCache(selfId);
+        if (!stillHere()) return { scanned, total: totalCount, found: [], cancelled: true };
+        const hydration = hydrate();
 
         // Hydrate in batches of 100 so bots can be left out and names resolve while the slow part runs; gateway
         // chunk requests, not one HTTP call per member, and their absence only costs the bot filter
@@ -448,34 +457,26 @@ export async function scanForFriendConnections(
                     added++;
                     totalCount++;
                 }
-                const memberCount = GuildMemberCountStore?.getMemberCount?.(guildId) ?? totalCount;
+                const memberCount = GuildMemberCountStore?.getMemberCount?.(guildId) ?? 0;
                 if (added || ids.length !== lastLoaded)
                     emit(null, ids.length < memberCount ? { loaded: ids.length, total: memberCount } : null);
                 lastLoaded = ids.length;
-                if (hydrationDone && !added) break;
+                if ((memberCount > 0 && ids.length >= memberCount) || Date.now() >= rosterDeadline) {
+                    if (!memberCount || ids.length < memberCount) coverage = { loaded: ids.length, total: memberCount };
+                    break;
+                }
             }
+            rosterDone = true;
         };
 
         if (stillHere()) {
-            let dispatchAt = 0;
-            let pausedUntil = 0;
-
-            const waitTurn = async () => {
-                const pauseLeft = pausedUntil - Date.now();
-                if (pauseLeft > 0) await pacedSleep(pauseLeft, token);
-                const reserved = Math.max(Date.now(), dispatchAt);
-                dispatchAt = reserved + SCAN_DISPATCH_MIN_MS + Math.random() * SCAN_DISPATCH_JITTER_MS;
-                const wait = reserved - Date.now();
-                if (wait > 0) await pacedSleep(wait, token);
-            };
-
             const worker = async () => {
                 while (stillHere()) {
                     const candidateId = remaining.shift();
                     if (!candidateId) {
                         // The queue drains faster than the roster arrives: wait for the next chunk landing
                         // instead of finishing on whoever happened to be cached at the start
-                        if (hydrationDone) return;
+                        if (rosterDone) return;
                         await pacedSleep(250, token);
                         continue;
                     }
@@ -496,9 +497,15 @@ export async function scanForFriendConnections(
                         continue;
                     }
 
-                    await waitTurn();
+                    // Check both deadlines in the same turn as dispatch, including after every wake.
+                    while (stillHere()) {
+                        const wait = Math.max(dispatchAt, pausedUntil) - Date.now();
+                        if (wait <= 0) break;
+                        await pacedSleep(wait, token);
+                    }
                     if (!stillHere()) return;
 
+                    dispatchAt = Date.now() + SCAN_DISPATCH_MIN_MS + Math.random() * SCAN_DISPATCH_JITTER_MS;
                     let mutualIds: string[];
                     try {
                         mutualIds = await fetchRawMutualFriends(candidateId, guildId, true);
@@ -509,7 +516,7 @@ export async function scanForFriendConnections(
                             // same member: progress is never lost and the account never gets hammered past a 429
                             logger.warn(`Find scan rate limited after ${scanned} of ${totalCount} members`, e);
                             const pauseS = retryAfter + 0.5;
-                            pausedUntil = Date.now() + pauseS * 1000;
+                            pausedUntil = Math.max(pausedUntil, Date.now() + pauseS * 1000);
                             emit(pauseS);
                             await pacedSleep(pauseS * 1000, token);
                             emit();
@@ -517,11 +524,12 @@ export async function scanForFriendConnections(
                             continue;
                         }
                         logger.error(`Couldn't check member ${candidateId} in Find scan`, e);
-                        scanned++;
+                        failures++;
                         emit();
                         continue;
                     }
 
+                    if (!stillHere()) return;
                     scanned++;
                     if (mutualIds.includes(targetId)) found.push(candidateId);
                     emit();
@@ -539,5 +547,5 @@ export async function scanForFriendConnections(
     }
 
     // Rate limits now pause and resume inside the scan, so a finished scan never ends on one
-    return { scanned, total: totalCount, found, cancelled: token.cancelled, rateLimitedAfter: null };
+    return { scanned, total: totalCount, found: selfId === UserStore.getCurrentUser()?.id ? found : [], coverage, failures, cancelled: !stillHere() };
 }

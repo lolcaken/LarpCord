@@ -31,7 +31,7 @@ import { DefinedSettings, Patch, Plugin, PluginDef, PluginSettingDef, ReporterTe
 import { FluxDispatcher } from "@webpack/common";
 import { patches } from "@webpack/patcher";
 
-import Plugins, { getPluginFlag, isPluginLoaded, PluginMeta, preloadPluginCode, setPluginLoadHook } from "~plugins";
+import Plugins, { getPluginFlag, getPluginListInfo, isPluginLoaded, PluginMeta, preloadPluginCode, setPluginLoadHook } from "~plugins";
 
 import { applyNewPluginDefaults } from "./pluginDefaults";
 export { Plugins as plugins };
@@ -120,6 +120,24 @@ function isReporterTestable(p: Plugin, part: ReporterTestable) {
 
 export function pluginRequiresRestart(p: Plugin) {
     return p.requiresRestart !== false && (p.requiresRestart || !!p.patches?.length);
+}
+
+function canDisablePlugin(p: Plugin) {
+    return !p.required && !p.isDependency && !Object.keys(Plugins).some(name => isPluginEnabled(name)
+        && (isPluginLoaded(name) ? Plugins[name].dependencies : getPluginListInfo(name)?.p)?.includes(p.name));
+}
+
+/** Disable from Settings or crash recovery. Returns whether a restart is needed, if allowed. */
+export function disablePlugin(p: Plugin): boolean | undefined {
+    if (!canDisablePlugin(p)) return;
+    Settings.plugins[p.name].enabled = false;
+    dequeuePending(p);
+    // Plugins with patches need a restart, the rest can stop right away.
+    if (pluginRequiresRestart(p)) return true;
+    if (p.started) return !stopPlugin(p);
+    unsubscribePluginFluxEvents(p, FluxDispatcher);
+    clearPluginFault(p.name);
+    return false;
 }
 
 /**
@@ -334,8 +352,16 @@ function noteStartFailure(name: string, e: unknown) {
 // suspect mapping the boot guard uses, and disables a plugin for the ErrorBoundary fallback without the
 // boundary having to import this module
 configureLarpErrorHandling({
-    attribute: stack => findSuspects(stack)[0],
-    disable: name => setPluginEnabled(name, false)
+    attribute: stack => {
+        const suspects = findSuspects(stack);
+        if (suspects.length === 1) return suspects[0];
+    },
+    disable: name => {
+        const id = isPluginLoaded(name) ? name : Object.keys(PluginMeta).find(key => PluginMeta[key].folderName === name);
+        if (!id || !isPluginLoaded(id) || !isPluginEnabled(id)) return;
+        const p = Plugins[id];
+        if (canDisablePlugin(p)) return () => disablePlugin(p);
+    }
 });
 
 /** For plugins with no patches, which can start and stop without a restart */
@@ -468,6 +494,7 @@ export const stopPlugin = traceFunction("stopPlugin", function stopPlugin(p: Plu
     dequeuePending(p);
     failedPlugins.delete(name);
     slowPlugins.delete(name);
+    clearPluginFault(name);
 
     if (commands?.length) {
         logger.debug("Unregistering commands of plugin", name);

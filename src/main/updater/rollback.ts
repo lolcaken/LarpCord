@@ -10,17 +10,66 @@ import { isMainPage, isSignedOutPage } from "@shared/bootGuard";
 import { isDiscordOrigin } from "@shared/trustedOrigins";
 import { createHash } from "crypto";
 import { app } from "electron";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from "fs";
-import { join } from "path";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "fs";
+import { basename, join } from "path";
+
+import gitHash from "~git-hash";
 
 import { LARPCORD_FILES } from "./common";
 
 // A release that starts but never reaches a working Discord must not stay installed: every client would be stuck
 // with it, unable to fetch the fix. So an update counts as unproven until the renderer says it came up.
 
-const STATE_FILE = join(__dirname, "update-state.json");
-const REJECTED_FILE = join(__dirname, "update-rejected.json");
+// The injected loader starts before Discord sets its profile path.
+const channel = /(canary|ptb)(?:\.exe)?$/i.exec(process.execPath)?.[1].toLowerCase() ?? "stable";
+const STATE_FILE = join(__dirname, `update-state-${channel}.json`);
+const LEGACY_STATE = join(__dirname, "update-state.json");
+const rejectionFile = (path: string) => join(__dirname, basename(path).replace("state", "rejected"));
+const REJECTED_FILE = rejectionFile(STATE_FILE);
 const PREVIOUS_DIR = join(__dirname, "previous");
+
+// All channels share the files on disk. Publish our claim before looking for another live owner.
+// Simultaneous claimants may both defer. A dead owner's claim can't keep updates locked.
+export function takeUpdateLock() {
+    const name = `update-${process.pid}-${Date.now()}.lock`;
+    const path = join(__dirname, name);
+    const release = () => rmSync(path, { force: true });
+    try {
+        writeFileSync(path, "", { flag: "wx" });
+    } catch {
+        return;
+    }
+    try {
+        for (const file of readdirSync(__dirname)) {
+            if (file === name) continue;
+            const pid = /^update-(\d+)-\d+\.lock$/.exec(file)?.[1];
+            if (!pid) continue;
+            try {
+                process.kill(Number(pid), 0);
+            } catch (err) {
+                if ((err as NodeJS.ErrnoException).code === "ESRCH") {
+                    rmSync(join(__dirname, file), { force: true });
+                    continue;
+                }
+            }
+            release();
+            return;
+        }
+        return release;
+    } catch {
+        release();
+    }
+}
+
+function withUpdateLock<T>(run: () => T) {
+    const release = takeUpdateLock();
+    if (!release) return;
+    try {
+        return run();
+    } finally {
+        release();
+    }
+}
 
 // Discord reloads itself now and then, so one failed load proves nothing
 const MAX_UNCONFIRMED_LOADS = 3;
@@ -44,8 +93,8 @@ interface Rejection {
     notified?: boolean;
 }
 
-const readState = () => readJsonDurably<UpdateState>(STATE_FILE);
-const writeState = (state: UpdateState) => writeFileDurably(STATE_FILE, JSON.stringify(state));
+const readState = (path = STATE_FILE) => readJsonDurably<UpdateState>(path);
+const writeState = (state: UpdateState, path = STATE_FILE) => writeFileDurably(path, JSON.stringify(state));
 const readRejection = () => readJsonDurably<Rejection>(REJECTED_FILE);
 const sha256 = (path: string) => createHash("sha256").update(readFileSync(path)).digest("hex");
 const installedHash = (name: string) => existsSync(join(__dirname, name)) ? sha256(join(__dirname, name)) : undefined;
@@ -61,10 +110,10 @@ function installedByUpdate({ previous, next }: UpdateState) {
 }
 
 /** Returns whether the kept files were put back. A kept copy that changed on disk since it was saved stays out */
-function restorePreviousVersion(state: UpdateState) {
+function restorePreviousVersion(state: UpdateState, path = STATE_FILE) {
     if (!installedByUpdate(state)) {
-        console.error(`[LarpCord] Update ${state.hash} was replaced by another install, so nothing was put back`);
-        rmSync(STATE_FILE, { force: true });
+        console.error(`[LarpCord] Rollback ${state.hash} skipped: files changed`);
+        rmSync(path, { force: true });
         return false;
     }
 
@@ -72,16 +121,16 @@ function restorePreviousVersion(state: UpdateState) {
     const changed = state.previous ? kept.filter(name => sha256(join(PREVIOUS_DIR, name)) !== state.previous![name]) : [];
 
     if (changed.length) {
-        console.error(`[LarpCord] Update ${state.hash} never started properly, but ${changed.join(", ")} changed since it was kept, so nothing was put back`);
+        console.error(`[LarpCord] Rollback ${state.hash} skipped: changed backup (${changed.join(", ")})`);
     } else {
         for (const name of kept) copyFileSync(join(PREVIOUS_DIR, name), join(__dirname, name));
-        console.error(`[LarpCord] Update ${state.hash} never started properly, went back to the previous version`);
+        console.error(`[LarpCord] Rolled back ${state.hash} after failed starts`);
     }
 
-    writeFileDurably(REJECTED_FILE, JSON.stringify({ hash: state.hash, at: Date.now(), notified: false }));
-    rmSync(STATE_FILE, { force: true });
+    writeFileDurably(rejectionFile(path), JSON.stringify({ hash: state.hash, at: Date.now(), notified: false }));
+    rmSync(path, { force: true });
     // Or the next start would be a safe one, blaming the plugins for what the release did
-    forgetFailedStarts();
+    if (path === STATE_FILE) forgetFailedStarts();
     return !changed.length;
 }
 
@@ -116,28 +165,32 @@ export function keepPreviousVersion(hash: string, next?: Record<string, string>)
 }
 
 /** Call once every file is in place */
-export function finishSwap(hash: string) {
-    writeState({ ...readState(), hash, swapping: false, loads: 0 });
+export function finishSwap(hash: string, path = STATE_FILE) {
+    writeState({ ...readState(path), hash, swapping: false, loads: 0 }, path);
 }
 
 /** Called by the renderer once LarpCord is running. Returns whether this is the first start of an update */
-export function confirmUpdate() {
-    const justUpdated = existsSync(STATE_FILE);
-    const state = readState();
+export function confirmUpdate(hash: string) {
+    return withUpdateLock(() => {
+        const state = readState();
+        if (!state || state.hash !== hash || state.swapping) return false;
 
-    // A later release that starts makes the rejection of an earlier one old news
-    if (state && readRejection()?.hash !== state.hash) rmSync(REJECTED_FILE, { force: true });
-    rmSync(STATE_FILE, { force: true });
-    return justUpdated;
+        // A later release that starts makes the rejection of an earlier one old news
+        if (readRejection()?.hash !== state.hash) rmSync(REJECTED_FILE, { force: true });
+        rmSync(STATE_FILE, { force: true });
+        return true;
+    }) ?? false;
 }
 
 /** The release that was undone, handed out once so the renderer can say so */
 export function takeRollbackNotice() {
-    const rejection = readRejection();
-    if (!rejection || rejection.notified) return null;
+    return withUpdateLock(() => {
+        const rejection = readRejection();
+        if (!rejection || rejection.notified) return null;
 
-    writeFileDurably(REJECTED_FILE, JSON.stringify({ ...rejection, notified: true }));
-    return { hash: rejection.hash };
+        writeFileDurably(REJECTED_FILE, JSON.stringify({ ...rejection, notified: true }));
+        return { hash: rejection.hash };
+    }) ?? null;
 }
 
 export function getRollbackStatus() {
@@ -149,23 +202,33 @@ export function getRollbackStatus() {
 }
 
 /** Returns whether the previous version was put back */
-export function recoverInterruptedUpdate() {
-    const state = readState();
+export function recoverInterruptedUpdate(path = STATE_FILE) {
+    const state = readState(path);
     if (!state?.swapping) return false;
 
     // Every file made it, only the note saying so didn't, or an installer put the same release in place since
     if (state.next && LARPCORD_FILES.every(name => installedHash(name) === state.next![name])) {
-        finishSwap(state.hash);
+        finishSwap(state.hash, path);
         return false;
     }
 
-    return restorePreviousVersion(state);
+    return restorePreviousVersion(state, path);
+}
+
+/** An interrupted swap can have left shared files mixed even if this process belongs to another channel. */
+export function recoverInterruptedUpdates() {
+    const legacy = readState(LEGACY_STATE);
+    if (legacy?.hash === gitHash && !existsSync(STATE_FILE))
+        renameSync(LEGACY_STATE, STATE_FILE);
+    for (const name of readdirSync(__dirname))
+        if (/^update-state(?:-(?:stable|ptb|canary))?\.json$/.test(name))
+            recoverInterruptedUpdate(join(__dirname, name));
 }
 
 /** Returns whether the previous version was put back, in which case the page needs loading again */
-export function recordUnconfirmedLoad() {
+export function recordUnconfirmedLoad(hash: string) {
     const state = readState();
-    if (!state) return false;
+    if (!state || state.hash !== hash || state.swapping) return false;
 
     if (++state.loads < MAX_UNCONFIRMED_LOADS) {
         writeState(state);
@@ -176,16 +239,21 @@ export function recordUnconfirmedLoad() {
 }
 
 /** Takes a load back out of the count: its page turned out to be the login screen, where no update can be confirmed */
-export function forgiveUnconfirmedLoad() {
+export function forgiveUnconfirmedLoad(hash: string) {
     const state = readState();
-    if (!state?.loads) return;
+    if (!state?.loads || state.hash !== hash || state.swapping) return;
 
     state.loads--;
     writeState(state);
 }
 
+export function restartAfterUpdate() {
+    app.relaunch();
+    app.quit();
+}
+
 export function initUpdateRollback() {
-    recoverInterruptedUpdate();
+    withUpdateLock(recoverInterruptedUpdates);
 
     // Counting page loads rather than process starts ignores second instances and starting up offline
     app.on("browser-window-created", (_, win) => {
@@ -208,8 +276,10 @@ export function initUpdateRollback() {
             }
 
             if (!isDiscordOrigin(origin) || !isMainPage(url) || isSignedOutPage(url)) return;
-            counted = true;
-            if (recordUnconfirmedLoad()) win.webContents.reload();
+            if (withUpdateLock(() => {
+                counted = true;
+                return recordUnconfirmedLoad(gitHash);
+            })) restartAfterUpdate();
         });
 
         // Signed out, Discord opens /app and only then moves to /login. Three starts like that would otherwise undo a
@@ -217,7 +287,7 @@ export function initUpdateRollback() {
         win.webContents.on("did-navigate-in-page", (_, url) => {
             if (!counted || !isSignedOutPage(url)) return;
             counted = false;
-            forgiveUnconfirmedLoad();
+            withUpdateLock(() => forgiveUnconfirmedLoad(gitHash));
         });
     });
 }

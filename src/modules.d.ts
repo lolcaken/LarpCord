@@ -30,6 +30,8 @@ declare module "~plugins" {
      * them afterwards doesn't fetch each one by itself. Does nothing elsewhere
      */
     export function preloadPluginCode(names: string[]): void;
+    /** Loads and shows first-run setup on demand. */
+    export function maybeShowWelcome(): Promise<void>;
     /** One of the core's own screen styles that the desktop build keeps outside the script, by its file. "" elsewhere */
     export function getScreenStyle(key: string): string;
     /**

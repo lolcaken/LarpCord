@@ -1,0 +1,21 @@
+[role="dialog"]:has(.ec-bookmark-list) {
+    --modal-background: #0c0c0f;
+    --modal-footer-background: #131318;
+
+    background: #0c0c0f;
+    border: 1px solid #24242e;
+    color: #f2f2f5;
+}
+
+.ec-bookmark-jump {
+    border-radius: 4px;
+    padding: 4px 8px;
+    background: #dc2626;
+    color: white;
+    cursor: pointer;
+}
+
+.ec-bookmark-jump:focus-visible {
+    outline: 2px solid #fca5a5;
+    outline-offset: 2px;
+}

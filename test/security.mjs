@@ -28,13 +28,14 @@ mkdirSync(process.env.LARPCORD_USER_DATA_DIR, { recursive: true });
 const { privateKey: key, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
 
 const DISCORD_FRAME = { senderFrame: { url: "https://discord.com/app", origin: "https://discord.com" } };
+DISCORD_FRAME.sender = { mainFrame: DISCORD_FRAME.senderFrame };
 globalThis.__discordFrame = DISCORD_FRAME;
 
 const stubs = {
     electron: `
-        globalThis.__handlers = {}; globalThis.__rawHandlers = {}; globalThis.__opened = []; globalThis.__appListeners = {};
-        export const ipcMain = { handle: (k, f) => { __rawHandlers[k] = f; __handlers[k] = (e, ...a) => f(e ?? __discordFrame, ...a); }, on() {} };
-        export const app = { getPath: () => ${JSON.stringify(OUT)}, on: (e, f) => { (__appListeners[e] ??= []).push(f); }, getLocale: () => "en" };
+        globalThis.__handlers = {}; globalThis.__rawHandlers = {}; globalThis.__syncHandlers = {}; globalThis.__opened = []; globalThis.__appListeners = {};
+        export const ipcMain = { handle: (k, f) => { __rawHandlers[k] = f; __handlers[k] = (e, ...a) => f(e ?? __discordFrame, ...a); }, on: (k, f) => { __syncHandlers[k] = f; } };
+        export const app = { getPath: () => ${JSON.stringify(OUT)}, on: (e, f) => { (__appListeners[e] ??= []).push(f); }, getLocale: () => "en", relaunch: () => { globalThis.__restarts = (globalThis.__restarts ?? 0) + 1; }, quit() {} };
         export class Notification { static isSupported() { return true; } constructor(o) { (globalThis.__notices ??= []).push(o); } on() {} show() {} }
         export const shell = { openExternal: u => __opened.push(u) };
         export const session = { defaultSession: { loadExtension() {} } };
@@ -148,7 +149,7 @@ export { canSendCredentials } from "./src/plugins/richPresence/services/serverUr
 export { readBody } from "./src/main/utils/http";
 export { isSecureCloudUrl } from "./src/api/SettingsSync/cloudUrl";
 export { registerCspIpcHandlers } from "./src/main/csp/manager";
-export { isTrustedSender } from "./src/main/utils/ipc";
+export { handleSyncIpc, isTrustedSender, quickCssEditors } from "./src/main/utils/ipc";
 export { canonicalizeMatch } from "./src/utils/patches";
 export { DISCORD_CDN_HOSTS, parseAllowedUrl } from "./src/main/utils/http";
 export { ensureSafePath, isSafeFileName } from "./src/main/utils/ensureSafePath";
@@ -230,6 +231,8 @@ check("download not matching its hash aborts", !badFile.ok && readFileSync(join(
 writeFileSync(join(OUT, "renderer.js"), "r");
 // ---- Updates that undo themselves -----------------------------------------------------------------------
 const inOut = name => join(OUT, name);
+const stateFile = inOut("update-state-stable.json");
+const rejectedFile = inOut("update-rejected-stable.json");
 const installBad = async hash => {
     bodies = FILES;
     writeFileSync(inOut("renderer.js"), "good");
@@ -239,19 +242,20 @@ const installBad = async hash => {
 };
 
 await installBad("broken-release");
-check("an update installs before it's proven", readFileSync(inOut("renderer.js"), "utf8") === "r" && existsSync(inOut("update-state.json")));
-check("one failed load proves nothing", m.rollback.recordUnconfirmedLoad() === false);
-check("two failed loads prove nothing", m.rollback.recordUnconfirmedLoad() === false);
-m.rollback.forgiveUnconfirmedLoad();
-check("a load that ended on the login page isn't held against the update", m.rollback.recordUnconfirmedLoad() === false);
-check("the third puts the old version back", m.rollback.recordUnconfirmedLoad() === true && readFileSync(inOut("renderer.js"), "utf8") === "good");
-check("nothing is left pending after that", !existsSync(inOut("update-state.json")) && m.rollback.recordUnconfirmedLoad() === false);
+check("an update installs before it's proven", readFileSync(inOut("renderer.js"), "utf8") === "r" && existsSync(stateFile));
+check("an older main process doesn't count a failed load", m.rollback.recordUnconfirmedLoad("abc1234") === false && JSON.parse(readFileSync(stateFile, "utf8")).loads === 0);
+check("one failed load proves nothing", m.rollback.recordUnconfirmedLoad("broken-release") === false);
+check("two failed loads prove nothing", m.rollback.recordUnconfirmedLoad("broken-release") === false);
+m.rollback.forgiveUnconfirmedLoad("broken-release");
+check("a load that ended on the login page isn't held against the update", m.rollback.recordUnconfirmedLoad("broken-release") === false);
+check("the third puts the old version back", m.rollback.recordUnconfirmedLoad("broken-release") === true && readFileSync(inOut("renderer.js"), "utf8") === "good");
+check("nothing is left pending after that", !existsSync(stateFile) && m.rollback.recordUnconfirmedLoad("broken-release") === false);
 check("the release that failed isn't offered again", await offers(manifest({ hash: "broken-release" })) === false);
 check("the next release is", await offers(manifest({ hash: "fixed-release" })) === true);
 
 await installBad("working-release");
-m.rollback.confirmUpdate();
-check("a confirmed update stays", m.rollback.recordUnconfirmedLoad() === false && m.rollback.recordUnconfirmedLoad() === false && m.rollback.recordUnconfirmedLoad() === false && readFileSync(inOut("renderer.js"), "utf8") === "r");
+m.rollback.confirmUpdate("working-release");
+check("a confirmed update stays", m.rollback.recordUnconfirmedLoad("working-release") === false && m.rollback.recordUnconfirmedLoad("working-release") === false && m.rollback.recordUnconfirmedLoad("working-release") === false && readFileSync(inOut("renderer.js"), "utf8") === "r");
 
 // Stable and Canary share one install: the second client must not replace the version kept for going back
 await installBad("shared-release");
@@ -259,22 +263,30 @@ served = manifest({ hash: "shared-release" });
 await h[UPDATE]();
 const secondInstall = await h[BUILD]();
 check("a second client installing the same release keeps the version to go back to", secondInstall.ok && readFileSync(join(inOut("previous"), "renderer.js"), "utf8") === "good", secondInstall);
-check("the first start after an update is reported once", m.rollback.confirmUpdate() === true && m.rollback.confirmUpdate() === false);
+check("the first start after an update is reported once", m.rollback.confirmUpdate("shared-release") === true && m.rollback.confirmUpdate("shared-release") === false);
+
+const lock = m.rollback.takeUpdateLock();
+const lockStatus = await promisify(execFile)(process.execPath, ["-e", "const lock = require(process.argv[1]).rollback.takeUpdateLock(); if (lock) { lock(); process.exitCode = 99; }", inOut("bundle.cjs")]).then(() => 0, err => err.code);
+check("another process can't take the lock during a swap", !!lock && lockStatus === 0);
+lock?.();
+const released = m.rollback.takeUpdateLock();
+check("the lock can be taken after the swap finishes", !!released);
+released?.();
 
 // A kept copy that someone changed on disk must not be put back, and an undone release is reported once
 await installBad("tampered-release");
 writeFileSync(join(inOut("previous"), "renderer.js"), "planted");
-for (let i = 0; i < 3; i++) m.rollback.recordUnconfirmedLoad();
-check("a kept copy that changed on disk isn't put back", readFileSync(inOut("renderer.js"), "utf8") === "r" && !existsSync(inOut("update-state.json")), readFileSync(inOut("renderer.js"), "utf8"));
+for (let i = 0; i < 3; i++) m.rollback.recordUnconfirmedLoad("tampered-release");
+check("a kept copy that changed on disk isn't put back", readFileSync(inOut("renderer.js"), "utf8") === "r" && !existsSync(stateFile), readFileSync(inOut("renderer.js"), "utf8"));
 check("the undone release isn't offered again", await offers(manifest({ hash: "tampered-release" })) === false);
 check("the undone release is reported once", m.rollback.takeRollbackNotice()?.hash === "tampered-release" && m.rollback.takeRollbackNotice() === null);
 check("the security card names the undone release", (await h[m.IpcEvents.GET_UPDATE_TRUST]()).rejected === "tampered-release");
-writeFileSync(inOut("update-rejected.json"), JSON.stringify({ hash: "tampered-release", at: Date.now() - 25 * 60 * 60_000, notified: true }));
+writeFileSync(rejectedFile, JSON.stringify({ hash: "tampered-release", at: Date.now() - 25 * 60 * 60_000, notified: true }));
 check("a rejection expires after a day", await offers(manifest({ hash: "tampered-release" })) === true);
 m.rollback.keepPreviousVersion("next-release");
 m.rollback.finishSwap("next-release");
-m.rollback.confirmUpdate();
-check("a later release that starts clears the rejection", !existsSync(inOut("update-rejected.json")));
+m.rollback.confirmUpdate("next-release");
+check("a later release that starts clears the rejection", !existsSync(rejectedFile));
 
 // What the security card reports
 const { GET_UPDATE_TRUST } = m.IpcEvents;
@@ -299,7 +311,7 @@ m.rollback.keepPreviousVersion("half-installed");
 writeFileSync(inOut("renderer.js"), "half");
 check("a crash in the middle of the swap is undone at the next start", m.rollback.recoverInterruptedUpdate() === true && readFileSync(inOut("renderer.js"), "utf8") === "good");
 check("a normal start finds nothing to recover", m.rollback.recoverInterruptedUpdate() === false);
-rmSync(inOut("update-rejected.json"), { force: true });
+rmSync(rejectedFile, { force: true });
 writeFileSync(inOut("renderer.js"), "r");
 
 // ---- A Discord that never comes up updates itself -------------------------------------------------------
@@ -307,8 +319,8 @@ writeFileSync(inOut("renderer.js"), "r");
 const realSetTimeout = globalThis.setTimeout;
 const stuckStart = async url => {
     const handlers = {};
-    let reloads = 0;
-    const win = { isDestroyed: () => false, webContents: { on: (event, f) => { (handlers[event] ??= []).push(f); }, getURL: () => url, reload: () => { reloads++; } } };
+    const before = globalThis.__restarts ?? 0;
+    const win = { isDestroyed: () => false, webContents: { on: (event, f) => { (handlers[event] ??= []).push(f); }, getURL: () => url } };
     for (const listener of globalThis.__appListeners["browser-window-created"]) listener(null, win);
     const timers = [];
     globalThis.setTimeout = (f, ms) => { timers.push([f, ms]); return 0; };
@@ -320,7 +332,7 @@ const stuckStart = async url => {
     const waits = timers.filter(([, ms]) => ms >= 60_000);
     for (const [f] of waits) await f();
     await new Promise(resolve => realSetTimeout(resolve, 50));
-    return { reloads, waits: waits.length };
+    return { restarts: (globalThis.__restarts ?? 0) - before, waits: waits.length };
 };
 let manifestFetches = 0;
 const countingFetch = globalThis.fetch;
@@ -333,17 +345,27 @@ writeFileSync(inOut("renderer.js"), "stuck");
 served = manifest({ hash: "healing-release" });
 globalThis.__notices = [];
 const signedOut = await stuckStart("https://discord.com/login");
-check("a signed-out Discord isn't treated as stuck", signedOut.reloads === 0 && manifestFetches === 0 && readFileSync(inOut("renderer.js"), "utf8") === "stuck", { signedOut, manifestFetches });
+check("a signed-out Discord isn't treated as stuck", signedOut.restarts === 0 && manifestFetches === 0 && readFileSync(inOut("renderer.js"), "utf8") === "stuck", { signedOut, manifestFetches });
 const stuck = await stuckStart("https://discord.com/app");
-check("a Discord that doesn't come up installs the newest release and loads again", stuck.waits > 0 && stuck.reloads === 1 && readFileSync(inOut("renderer.js"), "utf8") === "r", stuck);
+check("a Discord that doesn't come up installs the newest release and restarts", stuck.waits > 0 && stuck.restarts === 1 && readFileSync(inOut("renderer.js"), "utf8") === "r", stuck);
 check("and says so", __notices.some(n => n.title === "LarpCord fixed itself"), __notices);
 const again = await stuckStart("https://discord.com/app");
-check("it only does that once a run", again.reloads === 0, again);
+check("it only does that once a run", again.restarts === 0, again);
 globalThis.fetch = countingFetch;
-m.rollback.confirmUpdate();
+m.rollback.confirmUpdate("healing-release");
 writeFileSync(inOut("renderer.js"), "r");
 
 globalThis.fetch = realFetch;
+
+const { CONFIRM_UPDATE } = m.IpcEvents;
+const canaryStateFile = inOut("update-state-canary.json");
+writeFileSync(canaryStateFile, JSON.stringify({ hash: "abc1234", swapping: false, loads: 1 }));
+m.rollback.keepPreviousVersion("abc1234");
+check("confirmation waits for a completed swap", !h[CONFIRM_UPDATE](DISCORD_FRAME, "abc1234") && existsSync(stateFile));
+m.rollback.finishSwap("abc1234");
+check("older renderer and older IPC calls can't confirm the new build", !h[CONFIRM_UPDATE](DISCORD_FRAME, "stale") && !h[CONFIRM_UPDATE]() && existsSync(stateFile));
+check("the stable renderer can confirm its own build without clearing Canary's journal", h[CONFIRM_UPDATE](DISCORD_FRAME, "abc1234") && !existsSync(stateFile) && existsSync(canaryStateFile));
+rmSync(canaryStateFile);
 
 // ---- Files that survive a power cut -----------------------------------------------------------------------
 const durable = join(OUT, "durable.json");
@@ -791,10 +813,19 @@ check("a Discord popout inherits its opener's origin", m.isTrustedSender(frame("
 check("the splash screen gets nothing", m.isTrustedSender(frame("file:///C:/splash/index.html", "file://"), SET_SETTINGS) === false);
 
 const editor = frame("data:text/html;base64,AAAA", "null");
+check("an unrelated data page can't read QuickCSS", !m.isTrustedSender(editor, GET_QUICK_CSS));
+editor.sender = { mainFrame: editor.senderFrame };
+m.quickCssEditors.add(editor.sender);
 check("the editor can read QuickCSS", m.isTrustedSender(editor, GET_QUICK_CSS) === true);
 check("the editor can write QuickCSS", m.isTrustedSender(editor, SET_QUICK_CSS) === true);
 check("the editor can't change settings", m.isTrustedSender(editor, SET_SETTINGS) === false);
 check("the editor can't open links", m.isTrustedSender(editor, OPEN_EXTERNAL) === false);
+check("the editor's subframes can't read QuickCSS", !m.isTrustedSender({ ...editor, senderFrame: { ...editor.senderFrame } }, GET_QUICK_CSS));
+m.handleSyncIpc(m.IpcEvents.GET_MONACO_THEME, () => "vs-dark");
+const foreignTheme = frame("https://evil.example/", "https://evil.example");
+globalThis.__syncHandlers[m.IpcEvents.GET_MONACO_THEME](foreignTheme);
+globalThis.__syncHandlers[m.IpcEvents.GET_MONACO_THEME](editor);
+check("sync IPC refuses a foreign frame and replies to the QuickCSS editor", foreignTheme.returnValue === null && editor.returnValue === "vs-dark");
 
 served = manifest();
 globalThis.fetch = async () => { throw new Error("handler ran"); };

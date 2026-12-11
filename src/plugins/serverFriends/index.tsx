@@ -72,7 +72,9 @@ function fetchServerFriends(userId: string, guildId: string, force = false): Pro
         if (cached) return Promise.resolve(cached.ids);
     }
 
+    const account = UserStore.getCurrentUser()?.id;
     return enqueue(async () => {
+        if (!account || account !== UserStore.getCurrentUser()?.id) return [];
         const { body } = await RestAPI.get({
             url: Constants.Endpoints.USER_PROFILE(userId),
             query: { with_mutual_friends: true, guild_id: guildId }
@@ -83,6 +85,7 @@ function fetchServerFriends(userId: string, guildId: string, force = false): Pro
             .map(mutualFriendId)
             .filter((id): id is string => id !== null && id !== userId && memberIds.has(id));
 
+        if (account !== UserStore.getCurrentUser()?.id) return [];
         writeCache(guildId, userId, ids);
         return ids;
     });
@@ -163,7 +166,7 @@ function cacheAge(at: number) {
     return minutes < 1 ? t("Cached just now") : t("Cached {minutes}m ago", { minutes });
 }
 
-type ScanPhase = "idle" | "scanning" | "done" | "cancelled" | "rateLimited";
+type ScanPhase = "idle" | "scanning" | "done" | "cancelled" | "failed";
 
 function ScanModal({ guildId, targetId, onClose, transitionState }: RenderModalProps & { guildId: string; targetId: string; }) {
     const targetUser = useStateFromStores([UserStore], () => UserStore.getUser(targetId), [targetId]);
@@ -174,7 +177,6 @@ function ScanModal({ guildId, targetId, onClose, transitionState }: RenderModalP
     const [plan] = useState(() => collectCandidates(guildId, targetId));
     const [phase, setPhase] = useState<ScanPhase>("idle");
     const [progress, setProgress] = useState<ScanProgress>({ scanned: 0, total: plan.candidates.length, found: [] });
-    const [retryAfter, setRetryAfter] = useState<number | null>(null);
     const [sortMode, setSortMode] = useState<"active" | "az">("active");
     const resultsRef = useRef<HTMLDivElement>(null);
     const [elapsedS, setElapsedS] = useState("0.0");
@@ -202,7 +204,6 @@ function ScanModal({ guildId, targetId, onClose, transitionState }: RenderModalP
         startedAt.current = Date.now();
         setElapsedS("0.0");
         setPhase("scanning");
-        setRetryAfter(null);
         setProgress({ scanned: 0, total: plan.candidates.length, found: [] });
         scanForFriendConnections(plan.candidates, guildId, targetId, p => {
             if (mounted.current) setProgress(p);
@@ -210,11 +211,10 @@ function ScanModal({ guildId, targetId, onClose, transitionState }: RenderModalP
             if (!mounted.current) return;
             setElapsedS(((Date.now() - startedAt.current) / 1000).toFixed(1));
             setProgress(outcome);
-            setRetryAfter(outcome.rateLimitedAfter);
-            setPhase(outcome.rateLimitedAfter !== null ? "rateLimited" : outcome.cancelled ? "cancelled" : "done");
+            setPhase(outcome.cancelled ? "cancelled" : "done");
         }).catch(e => {
             logger.error("Find scan failed", e);
-            if (mounted.current) setPhase("done");
+            if (mounted.current) setPhase("failed");
         });
     };
 
@@ -232,10 +232,10 @@ function ScanModal({ guildId, targetId, onClose, transitionState }: RenderModalP
             : progress.fetching
                 ? t("Fetching full member list ({loaded} / {total})…", { loaded: progress.fetching.loaded, total: progress.fetching.total })
                 : t("Scanning {scanned} / {total} members ({elapsed}s) • Found {found}", { scanned: progress.scanned, total: progress.total, elapsed: elapsedS, found: progress.found.length })
-        : phase === "rateLimited"
-            ? retryAfter
-                ? t("Discord rate limited the scan. Wait {seconds}s, then try again — what was found so far is kept below.", { seconds: Math.ceil(retryAfter) })
-                : t("Discord rate limited the scan. Try again shortly — what was found so far is kept below.")
+        : phase === "failed"
+            ? t("Scan interrupted. Try again.")
+            : phase === "done" && (progress.coverage || progress.failures)
+                ? t("Partial coverage • Checked {scanned} profiles • Roster {loaded} / {total} • Found {found}", { scanned: progress.scanned, loaded: progress.coverage?.loaded ?? progress.total, total: (progress.coverage?.total ?? progress.total) || "?", found: progress.found.length })
             : phase === "cancelled"
                 ? t("Scan stopped after {scanned} of {total} members. Found {found} so far.", { scanned: progress.scanned, total: progress.total, found: progress.found.length })
                 : phase === "done"

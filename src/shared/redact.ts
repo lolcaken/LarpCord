@@ -13,16 +13,18 @@ const SECRETS: [RegExp, string][] = [
     [/\b[\w-]{20,}\.[\w-]{6}\.[\w-]{27,}\b/g, REDACTED],
     [/\bmfa\.[\w-]{80,}\b/g, REDACTED],
     // Keys with a recognisable prefix
-    [/\b(?:sk|pk|rk)-[\w-]{20,}\b/g, REDACTED],
+    [/\bsk-[\w-]{8,}|\b(?:pk|rk)-[\w-]{20,}/gi, REDACTED],
     [/\b(?:ghp|gho|ghu|ghs|ghr)_\w{20,}\b|\bgithub_pat_\w{20,}\b/g, REDACTED],
     [/\bAKIA[0-9A-Z]{16}\b/g, REDACTED],
+    [/https?:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks\/\S+/gi, REDACTED],
+    [/(?:[A-Z]:[\\/]Users[\\/]|\/(?:home|Users)\/)(?:[^\\/\r\n"'<>]{1,255}(?=[\\/])|[^\\/\s]+)/gi, "<home>"],
     // Whatever follows a header or field that holds one, keeping the name so the log stays readable
     [/\bBearer\s+[\w.~+/-]{8,}=*/gi, `Bearer ${REDACTED}`],
     [/\b(authorization|x-auth-token|api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password)(["']?\s*[:=]\s*["']?)[^\s"',;}&]{6,}/gi, `$1$2${REDACTED}`]
 ];
 
 export function redactSecrets(text: string) {
-    if (text.length > MAX_SCANNED_LENGTH) return text;
+    if (text.length > MAX_SCANNED_LENGTH) return "[redacted: oversized field]";
 
     return SECRETS.reduce((result, [pattern, replacement]) => result.replace(pattern, replacement), text);
 }

@@ -6,10 +6,11 @@
 
 import { IpcEvents } from "@shared/IpcEvents";
 import { isDiscordOrigin } from "@shared/trustedOrigins";
-import { ipcMain, type IpcMainEvent, type IpcMainInvokeEvent } from "electron";
+import { ipcMain, type IpcMainEvent, type IpcMainInvokeEvent, type WebContents } from "electron";
 
 // The QuickCSS editor is a data: page running code from a CDN, so it gets only what it needs to edit the file
-const EDITOR_CHANNELS = new Set<string>([IpcEvents.GET_QUICK_CSS, IpcEvents.SET_QUICK_CSS]);
+const EDITOR_CHANNELS = new Set<string>([IpcEvents.GET_QUICK_CSS, IpcEvents.SET_QUICK_CSS, IpcEvents.GET_MONACO_THEME]);
+export const quickCssEditors = new WeakSet<WebContents>();
 
 function getOrigin(url: string, origin?: string) {
     if (origin) return origin;
@@ -21,11 +22,24 @@ function getOrigin(url: string, origin?: string) {
     }
 }
 
-export function isTrustedSender({ senderFrame }: IpcMainEvent | IpcMainInvokeEvent, channel: string) {
+export function isTrustedSender({ sender, senderFrame }: IpcMainEvent | IpcMainInvokeEvent, channel: string) {
     if (!senderFrame) return false;
-    if (senderFrame.url.startsWith("data:")) return EDITOR_CHANNELS.has(channel);
+    if (senderFrame.url.startsWith("data:")) {
+        if (!quickCssEditors.has(sender) || senderFrame !== sender.mainFrame) return false;
+        return EDITOR_CHANNELS.has(channel);
+    }
 
     return isDiscordOrigin(getOrigin(senderFrame.url, senderFrame.origin));
+}
+
+export function handleSyncIpc(channel: string, listener: (event: IpcMainEvent) => unknown) {
+    ipcMain.on(channel, event => {
+        try {
+            event.returnValue = isTrustedSender(event, channel) ? listener(event) : null;
+        } catch {
+            event.returnValue = null;
+        }
+    });
 }
 
 /** Every invoke channel goes through here, so a page that reached the preload still can't use what's behind it */

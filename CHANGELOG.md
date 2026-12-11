@@ -2,6 +2,20 @@
 
 What changed in each LarpCord release. Every release is signed, and the updater checks the signature before it installs anything; [SECURITY.md](SECURITY.md) explains how to check a release yourself.
 
+## 4.2.0 (2026-12-11)
+
+### Added
+
+- **Message Bookmarks.** Open Bookmarks with Ctrl+Shift+B or from the Toolbox. Search saved messages and jump across channels. Each account keeps its 500 most recently saved or opened bookmarks. Earlier bookmarks used a shared key with no owner information and remain in local storage without being imported into an account.
+- **SnowflakeAge.** Enable the plugin to see an account's creation date and age on profiles. Dates come from the Discord ID and are calculated locally.
+
+### Fixed
+
+- ServerFriends waits for late roster chunks, reports partial coverage and respects a shared rate-limit cooldown. Its day-long cache is bounded and private to each account.
+- Diagnostics refreshes as errors arrive, groups repeated errors across intervening entries and shares secret redaction with the logger. Plugin recovery respects dependencies and restart requirements. IndexedDB retries transient open failures and aborts failed batch writes.
+- Welcome loads on first use. The What's New pill waits for its styles and failed lazy modules can be retried.
+- Desktop applies the saved GPU preference at startup and checks senders of synchronous IPC calls. Updates coordinate file swaps across channels and confirm a boot against the running release. The release script checks bundle limits before signing.
+
 ## 4.1.9 (2026-12-10)
 
 ### Added

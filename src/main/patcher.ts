@@ -184,13 +184,8 @@ if (!IS_VANILLA) {
     // drawing every frame, which Discord itself doesn't do.
     app.commandLine.appendSwitch("disable-renderer-backgrounding");
     app.commandLine.appendSwitch("disable-background-timer-throttling");
-    // Opt-in: GPU rasterization moves painting into the GPU process. It can be smoother on some GPUs, but costs
-    // 50-80 MB more memory there, so by default LarpCord leaves Chromium's own choice alone like Discord does.
-    // Chromium's GPU blocklist still applies; forcing zero-copy or native GPU memory buffers is never done.
-    if (settings.gpuRasterization) {
-        app.commandLine.appendSwitch("enable-gpu-rasterization");
+    if (settings.gpuRasterization && !app.commandLine.hasSwitch("disable-gpu"))
         app.commandLine.appendSwitch("enable-features", "CanvasOopRasterization");
-    }
 
     // Memory, on every machine: a V8 heap ceiling that keeps Chromium out of the pagefile while leaving the JIT at full
     // speed (no --optimize-for-size, which trades click latency for size), small caches, and one renderer instead of a

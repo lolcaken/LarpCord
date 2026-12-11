@@ -25,6 +25,32 @@ const CHUNKS_MARKER = "\n/*larpcord-chunks ";
 const LOCALES_MARKER = "\n/*larpcord-locales\n";
 const unescapeChunk = text => text.replace(/\x7f(\x7f?)/g, "$1");
 
+const initFailure = new Error("Fixture chunk failed to initialize");
+let evaluations = 0;
+const runtime = readFileSync(join(ROOT, "scripts/build/module/pluginChunkRuntime.js"), "utf-8").replace(/^export /gm, "");
+const requireChunk = new Script(`${runtime}\n$chunkRequire`).runInNewContext({
+    window: {
+        LarpCordChunks: {
+            c0(require, module, exports) {
+                exports.partial = true;
+                if (++evaluations === 1) throw initFailure;
+                module.exports = { hasCycle: require("c1").fromC0 === exports };
+            },
+            c1(require, module) {
+                module.exports = { fromC0: require("c0") };
+            }
+        }
+    }
+});
+let firstFailure;
+try {
+    requireChunk("c0");
+} catch (error) {
+    firstFailure = error;
+}
+const retried = requireChunk("c0");
+check("a failed chunk retries with clean exports and supports cyclic imports", firstFailure === initFailure && retried.hasCycle && !retried.partial && requireChunk("c0") === retried && evaluations === 2);
+
 // Both desktop builds keep their plugin code and translations this way: Discord's app (renderer.js) and LarpCord
 // Desktop (endcordDesktopRenderer.js). Returns what the loader tests below need
 function checkRendererFile(name) {
@@ -60,11 +86,13 @@ function checkRendererFile(name) {
     const context = { LarpCordChunks: {} };
     const broken = [];
     const badDeps = [];
+    const welcomeChunks = [];
     let bytes = 0;
     for (let n = 0; n < ranges.length; n++) {
         const [offset, length] = ranges[n];
         bytes += length;
         const code = unescapeChunk(file.toString("utf-8", dataAt + offset, dataAt + offset + length));
+        if (code.includes("ec-welcome-primary")) welcomeChunks.push(n);
         try {
             new Script(code, { filename: `chunk-${n}` }).runInNewContext(context);
             if (typeof context.LarpCordChunks[`c${n}`] !== "function") broken.push(`c${n} defines nothing`);
@@ -108,6 +136,9 @@ function checkRendererFile(name) {
         for (const dep of deps[n]) visit(dep);
     };
     for (const name of onByDefault) visit(plugins[name][0]);
+    check("first-run setup is kept outside the startup script and default plugin chunks",
+        !script.includes("ec-welcome-primary") && welcomeChunks.length === 1 && !needed.has(welcomeChunks[0]),
+        welcomeChunks);
     const startupBytes = [...needed].reduce((total, n) => total + ranges[n][1], 0);
     console.log(`\n${names.length} lazy plugins in ${ranges.length} chunks, ${Math.round(bytes / 1024)} KB. Script ${Math.round(chunksAt / 1024)} KB; a fresh install also runs ${needed.size} chunks, ${Math.round(startupBytes / 1024)} KB`);
     return { file, chunksAt, deps };

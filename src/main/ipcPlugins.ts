@@ -5,11 +5,10 @@
  */
 
 import { IpcEvents } from "@shared/IpcEvents";
-import { ipcMain } from "electron";
 
 import PluginNatives from "~pluginNatives";
 
-import { handleIpc } from "./utils/ipc";
+import { handleIpc, handleSyncIpc } from "./utils/ipc";
 
 const PluginIpcMappings = {} as Record<string, Record<string, string>>;
 export type PluginIpcMappings = typeof PluginIpcMappings;
@@ -27,6 +26,4 @@ for (const [plugin, methods] of Object.entries(PluginNatives)) {
     }
 }
 
-ipcMain.on(IpcEvents.GET_PLUGIN_IPC_METHOD_MAP, e => {
-    e.returnValue = PluginIpcMappings;
-});
+handleSyncIpc(IpcEvents.GET_PLUGIN_IPC_METHOD_MAP, () => PluginIpcMappings);

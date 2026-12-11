@@ -215,6 +215,7 @@ export async function buildChunkedRenderer(cfg, pluginsFor, chunkPlugins) {
     const exposes = new Map();
     const lazy = [...state.lazy].sort((a, b) => compareNames(a.name, b.name));
     const outdir = resolve(outfile, "..", ".plugin-chunks");
+    const welcome = "src/components/welcome/index.tsx";
     const split = await esbuild.build({
         bundle: true,
         minify: cfg.minify,
@@ -226,7 +227,7 @@ export async function buildChunkedRenderer(cfg, pluginsFor, chunkPlugins) {
         target: cfg.target,
         external: cfg.external,
         logLevel: "warning",
-        entryPoints: Object.fromEntries(lazy.map((p, i) => [`p${i}`, p.entry])),
+        entryPoints: { ...Object.fromEntries(lazy.map((p, i) => [`p${i}`, p.entry])), welcome },
         outdir,
         splitting: true,
         format: "esm",
@@ -240,6 +241,9 @@ export async function buildChunkedRenderer(cfg, pluginsFor, chunkPlugins) {
     const outputs = Object.entries(split.metafile.outputs).filter(([path]) => path.endsWith(".js")).sort(([a], [b]) => compareNames(a, b));
     const idOf = new Map(outputs.map(([path], n) => [resolve(path), n]));
     const entryOf = new Map(outputs.filter(([, out]) => out.entryPoint).map(([path, out]) => [resolve(/** @type {string} */ (out.entryPoint)), /** @type {number} */ (idOf.get(resolve(path)))]));
+    const welcomeId = entryOf.get(resolve(welcome));
+    if (welcomeId == null) throw new Error("No chunk for first-run setup");
+    state.welcomeChunk = `c${welcomeId}`;
 
     // A module in both the core and a chunk would run twice, with two copies of its state. Injected files don't go
     // through resolving, so each chunk gets its own copy: they only hold the JSX helpers, which keep no state

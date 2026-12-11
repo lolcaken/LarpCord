@@ -172,6 +172,9 @@ if (desktop) {
 
 // ---- 3. version.json -------------------------------------------------------------------------------
 
+step("Checking the release bundles against the quality limits");
+run(process.execPath, ["scripts/qualityRatchet.mjs", "--bundle"]);
+
 // Git's GNU tar can come first on PATH and reads "C:\..." as a remote host, so use Windows' own tar there
 const windowsTar = join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe");
 const tar = process.platform === "win32" && existsSync(windowsTar) ? windowsTar : "tar";

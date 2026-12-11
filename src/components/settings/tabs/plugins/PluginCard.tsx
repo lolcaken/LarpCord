@@ -7,7 +7,7 @@
 import { showNotice } from "@api/Notices";
 import { getEnabledConflicts } from "@api/PluginConflicts";
 import { getPatchProblemCount } from "@api/PluginHealth";
-import { failedPlugins, isPluginEnabled, pluginRequiresRestart, plugins, slowPlugins, startDependenciesRecursive, startPlugin, stopPlugin } from "@api/PluginManager";
+import { disablePlugin, failedPlugins, isPluginEnabled, pluginRequiresRestart, plugins, slowPlugins, startDependenciesRecursive, startPlugin } from "@api/PluginManager";
 import { IS_SAFE_MODE } from "@api/SafeMode";
 import { Settings, useSettings } from "@api/Settings";
 import { CogWheel, InfoIcon } from "@components/Icons";
@@ -15,7 +15,7 @@ import { LarpCordModal } from "@components/LarpCordModal";
 import { AddonCard } from "@components/settings/AddonCard";
 import { BAN_RISK } from "@utils/banRisk";
 import { useI18n } from "@utils/i18n";
-import { faultedPlugins } from "@utils/LarpErrorHandling";
+import { faultedPlugins, subscribeLarpErrors } from "@utils/LarpErrorHandling";
 import { relaunch } from "@utils/native";
 import { Plugin } from "@utils/types";
 import { openModal, React, showToast, Toasts, useCallback, useRef, useState } from "@webpack/common";
@@ -52,6 +52,7 @@ export function PluginCard(props: PluginCardProps) {
 function Card({ plugin, disabled, onRestartNeeded, onMouseEnter, onMouseLeave, isNew, isPopular, matchedSettings }: PluginCardProps) {
     const { t, tPluginDesc } = useI18n();
     useSettings([`plugins.${plugin.name}.enabled` as any]);
+    const faulted = React.useSyncExternalStore(subscribeLarpErrors, () => !IS_SAFE_MODE && faultedPlugins.has(plugin.name));
     const settings = Settings.plugins[plugin.name];
     // Optimistic switch state while it animates, before the plugin is actually toggled
     const [sliding, setSliding] = useState<boolean | null>(null);
@@ -68,11 +69,7 @@ function Card({ plugin, disabled, onRestartNeeded, onMouseEnter, onMouseLeave, i
     const isEnabled = () => IS_SAFE_MODE ? !!settings.enabled : isPluginEnabled(plugin.name);
 
     function turnOff(name: string) {
-        const other = plugins[name];
-        // Plugins with patches need a restart, the rest can stop right away
-        const needsRestart = pluginRequiresRestart(other) || (other.started && !stopPlugin(other));
-        Settings.plugins[name].enabled = false;
-        if (needsRestart) onRestartNeeded(name, "enabled");
+        if (disablePlugin(plugins[name])) onRestartNeeded(name, "enabled");
     }
 
     function toggleEnabled() {
@@ -152,46 +149,29 @@ function Card({ plugin, disabled, onRestartNeeded, onMouseEnter, onMouseLeave, i
     function applyToggle() {
         // The list item may only be metadata (see ./listItems), so load the plugin first
         const target = realPlugin(plugin);
-        const wasEnabled = isEnabled();
+        if (isEnabled()) {
+            if (disablePlugin(target)) onRestartNeeded(plugin.name, "enabled");
+            return;
+        }
 
         // If we're enabling a plugin, make sure all deps are enabled recursively.
-        if (!wasEnabled) {
-            const { restartNeeded, failures } = startDependenciesRecursive(target);
-
-            if (failures.length) {
-                logger.error(`Failed to start dependencies for ${plugin.name}: ${failures.join(", ")}`);
-                showNotice(t("Some helpers this plugin needs couldn't start :( {list}", { list: failures.join(", ") }), t("Close"), () => null);
-                return;
-            }
-
-            if (restartNeeded) {
-                // If any dependencies have patches, don't start the plugin yet.
-                settings.enabled = true;
-                onRestartNeeded(plugin.name, "enabled");
-                return;
-            }
+        const { restartNeeded, failures } = startDependenciesRecursive(target);
+        if (failures.length) {
+            logger.error(`Failed to start dependencies for ${plugin.name}: ${failures.join(", ")}`);
+            showNotice(t("Some helpers this plugin needs couldn't start :( {list}", { list: failures.join(", ") }), t("Close"), () => null);
+            return;
         }
 
         // if the plugin requires a restart, don't use stopPlugin/startPlugin. Wait for restart to apply changes.
-        if (pluginRequiresRestart(target)) {
-            settings.enabled = !wasEnabled;
+        if (restartNeeded || pluginRequiresRestart(target)) {
+            settings.enabled = true;
             onRestartNeeded(plugin.name, "enabled");
             return;
         }
 
-        // If the plugin is enabled, but hasn't been started, then we can just toggle it off.
-        if (wasEnabled && !target.started) {
-            settings.enabled = !wasEnabled;
-            onRestartNeeded(plugin.name, "enabled");
-            return;
-        }
-
-        const result = wasEnabled ? stopPlugin(target) : startPlugin(target);
-
-        if (!result) {
+        if (!startPlugin(target)) {
             settings.enabled = false;
-
-            const msg = t(wasEnabled ? "{name} didn't want to stop :( Restart Discord and it'll be off." : "{name} couldn't start this time :( Try turning it on again, or restart Discord.", { name: plugin.name });
+            const msg = t("{name} couldn't start this time :( Try turning it on again, or restart Discord.", { name: plugin.name });
             showToast(msg, Toasts.Type.FAILURE, {
                 position: Toasts.Position.BOTTOM,
             });
@@ -200,7 +180,7 @@ function Card({ plugin, disabled, onRestartNeeded, onMouseEnter, onMouseLeave, i
         }
 
         // Already started or stopped, no restart needed
-        settings.enabled = !wasEnabled;
+        settings.enabled = true;
     }
 
     return (
@@ -212,7 +192,7 @@ function Card({ plugin, disabled, onRestartNeeded, onMouseEnter, onMouseLeave, i
             banRisk={BAN_RISK[plugin.name]}
             failed={!IS_SAFE_MODE && failedPlugins.has(plugin.name)}
             slow={!IS_SAFE_MODE && slowPlugins.has(plugin.name)}
-            faulted={!IS_SAFE_MODE && faultedPlugins.has(plugin.name)}
+            faulted={faulted}
             needsFix={!IS_SAFE_MODE && isEnabled() && getPatchProblemCount(plugin.name) > 0}
             enabled={sliding ?? isEnabled()}
             setEnabled={onSwitch}

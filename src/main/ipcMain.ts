@@ -13,7 +13,7 @@ import { debounce } from "@shared/debounce";
 import { isSafeExternalUrl } from "@shared/externalLinks";
 import { IpcEvents } from "@shared/IpcEvents";
 import { RENDERER_FILE } from "@shared/pluginChunks";
-import { BrowserWindow, ipcMain, nativeTheme, shell, systemPreferences } from "electron";
+import { BrowserWindow, nativeTheme, shell, systemPreferences } from "electron";
 import monacoHtml from "file://monacoWin.html?minify";
 import { FSWatcher, mkdirSync, readFileSync, watch, writeFileSync } from "fs";
 import { open, readdir, readFile } from "fs/promises";
@@ -26,7 +26,7 @@ import { getThemeInfo, stripBOM, UserThemeHeader } from "./themes";
 import { QUICK_CSS_PATH, SETTINGS_DIR, THEMES_DIR } from "./utils/constants";
 import { ensureSafePath } from "./utils/ensureSafePath";
 import { makeLinksOpenExternally } from "./utils/externalLinks";
-import { handleIpc } from "./utils/ipc";
+import { handleIpc, handleSyncIpc, quickCssEditors } from "./utils/ipc";
 
 const RENDERER_CSS_PATH = join(__dirname, IS_LARPCORD_DESKTOP ? "endcordDesktopRenderer.css" : "renderer.css");
 
@@ -70,9 +70,9 @@ handleIpc(IpcEvents.TRIM_MEMORY, ({ sender }) => {
     return win ? trimAndMeasure(win) : 0;
 });
 
-ipcMain.on(IpcEvents.IS_WINDOW_FOCUSED, e => {
+handleSyncIpc(IpcEvents.IS_WINDOW_FOCUSED, e => {
     const win = BrowserWindow.fromWebContents(e.sender);
-    e.returnValue = !!win && win.isFocused();
+    return !!win && win.isFocused();
 });
 
 handleIpc(IpcEvents.OPEN_EXTERNAL, (_, url) => {
@@ -135,9 +135,7 @@ handleIpc(IpcEvents.INIT_FILE_WATCHERS, ({ sender }) => {
     });
 });
 
-ipcMain.on(IpcEvents.GET_MONACO_THEME, e => {
-    e.returnValue = nativeTheme.shouldUseDarkColors ? "vs-dark" : "vs-light";
-});
+handleSyncIpc(IpcEvents.GET_MONACO_THEME, () => nativeTheme.shouldUseDarkColors ? "vs-dark" : "vs-light");
 
 handleIpc(IpcEvents.OPEN_MONACO_EDITOR, async () => {
     const title = "LarpCord QuickCSS Editor";
@@ -163,6 +161,7 @@ handleIpc(IpcEvents.OPEN_MONACO_EDITOR, async () => {
         }
     });
 
+    quickCssEditors.add(win.webContents);
     makeLinksOpenExternally(win);
 
     // Let go of the editor's heap the moment it closes, so reopening starts from zero instead of adding a second copy
@@ -181,10 +180,5 @@ handleIpc(IpcEvents.OPEN_MONACO_EDITOR, async () => {
 handleIpc(IpcEvents.GET_RENDERER_CSS, () => readFile(RENDERER_CSS_PATH, "utf-8"));
 
 
-ipcMain.on(IpcEvents.PRELOAD_GET_RENDERER_JS, e => {
-    e.returnValue = readFileSync(join(__dirname, RENDERER_FILE), "utf-8");
-});
-
-ipcMain.on(IpcEvents.SUPPORTS_WINDOWS_MATERIAL, e => {
-    e.returnValue = process.platform === "win32" && Number(release().split(".")[2]) >= 22621;
-});
+handleSyncIpc(IpcEvents.PRELOAD_GET_RENDERER_JS, () => readFileSync(join(__dirname, RENDERER_FILE), "utf-8"));
+handleSyncIpc(IpcEvents.SUPPORTS_WINDOWS_MATERIAL, () => process.platform === "win32" && Number(release().split(".")[2]) >= 22621);

@@ -29,8 +29,7 @@ function $lazy(name, load) {
         configurable: true,
         get() {
             const plugin = load();
-            // Read before $define: a module that threw while loading gives undefined on the next read, which then
-            // throws here and keeps the getter instead of leaving undefined in the registry
+            // Check the result before replacing the getter so a failed load leaves the registry entry retryable
             if (plugin.name !== name) console.error(`[LarpCord] Lazy plugin ${name} resolved to a plugin named ${plugin.name}`);
             $define(name, plugin);
             $onLoaded(plugin);

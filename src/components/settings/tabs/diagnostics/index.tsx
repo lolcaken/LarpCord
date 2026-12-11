@@ -19,10 +19,10 @@ import { openPluginModal } from "@components/settings/tabs/plugins/PluginModal";
 import type { MemoryStats } from "@main/memoryTrim";
 import { classNameFactory } from "@utils/css";
 import { useI18n } from "@utils/i18n";
-import { larpErrorRecords } from "@utils/LarpErrorHandling";
+import { clearLarpErrors, getLarpErrorVersion, larpErrorRecords, subscribeLarpErrors } from "@utils/LarpErrorHandling";
 import { Margins } from "@utils/margins";
 import { relaunch } from "@utils/native";
-import { useEffect, useMemo, useState } from "@webpack/common";
+import { React, useEffect, useMemo, useState } from "@webpack/common";
 import { patchTimeByPlugin } from "@webpack/patcher";
 
 import gitHash from "~git-hash";
@@ -165,6 +165,7 @@ function PluginHealth() {
 
 function ErrorLogSection() {
     const { t } = useI18n();
+    React.useSyncExternalStore(subscribeLarpErrors, getLarpErrorVersion);
 
     const copyBundle = () => {
         const rows = larpErrorRecords.map(r => `${r.code} ×${r.count} ${r.sanitizedMessage}`);
@@ -175,7 +176,7 @@ function ErrorLogSection() {
     return (
         <section className={Margins.bottom20}>
             <div className={cl("error-filters")}>
-                <Button variant="secondary" onClick={() => { larpErrorRecords.length = 0; }}>{t("Clear Log")}</Button>
+                <Button variant="secondary" onClick={clearLarpErrors}>{t("Clear Log")}</Button>
                 <Button variant="secondary" onClick={copyBundle}>{t("Copy Sanitized Diagnostic Bundle")}</Button>
             </div>
             {larpErrorRecords.length ? (
