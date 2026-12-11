@@ -5,7 +5,7 @@
  */
 
 import { Button } from "@components/Button";
-import { Microphone } from "@components/Icons";
+import { Microphone } from "@components/pluginIcons";
 import { classNameFactory } from "@utils/css";
 import { t } from "@utils/i18n";
 import { useFixedTimer } from "@utils/react";

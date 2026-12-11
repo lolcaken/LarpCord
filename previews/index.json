@@ -315,10 +315,6 @@
         "file": "BoldText.webm",
         "alt": "The /bold command sends your message in bold Unicode letters that work anywhere"
     },
-    "Bookmarks": {
-        "file": "Bookmarks.webm",
-        "alt": "A bookmark button on a message saves it, and the bookmarks list lets you jump back to it"
-    },
     "BypassPinPrompt": {
         "file": "BypassPinPrompt.webm",
         "alt": "Pinning a message happens at once, without the confirmation window"
@@ -475,10 +471,6 @@
         "file": "CtrlEnterSave.webm",
         "alt": "A keyboard shortcut saves changed settings without clicking the Save button"
     },
-    "CursorBuddy": {
-        "file": "CursorBuddy.webm",
-        "alt": "A little sprite follows the mouse pointer around Discord"
-    },
     "CustomAppIcons": {
         "file": "CustomAppIcons.webm",
         "alt": "The app icon settings include icons you upload yourself"
@@ -634,10 +626,6 @@
     "ExpressionCloner": {
         "file": "ExpressionCloner.webm",
         "alt": "Right-clicking an emoji from another server offers Clone, which adds it to your own server"
-    },
-    "F8Break": {
-        "file": "F8Break.webm",
-        "alt": "With the developer tools open, pressing F8 freezes Discord in the debugger"
     },
     "FakeConnections": {
         "file": "FakeConnections.webm",
@@ -851,10 +839,6 @@
         "file": "HopOn.webm",
         "alt": "A message matching your pattern, like 'hop on', opens the link you set, such as a game"
     },
-    "Husk": {
-        "file": "Husk.webm",
-        "alt": "A Husk button on messages reacts with the husk emoji in one click"
-    },
     "HypeSquadSwitcher": {
         "file": "HypeSquadSwitcher.webm",
         "alt": "A command switches your HypeSquad house badge or removes it"
@@ -891,10 +875,6 @@
         "file": "ImplicitRelationships.webm",
         "alt": "The Friends page gets a tab listing people you talk to a lot but haven't added"
     },
-    "InRole": {
-        "file": "InRole.webm",
-        "alt": "The /inrole command lists everyone who has a role"
-    },
     "InstantScreenshare": {
         "file": "InstantScreenshare.webm",
         "alt": "Joining a voice channel starts sharing your screen straight away"
@@ -907,10 +887,6 @@
         "file": "InviteDefaults.webm",
         "alt": "The invite window opens with your own default expiry and use limit"
     },
-    "IrcColors": {
-        "file": "IrcColors.webm",
-        "alt": "Every person's name in the chat gets its own colour, like in IRC clients"
-    },
     "IRememberYou": {
         "file": "IRememberYou.webm",
         "alt": "A list remembers everyone you've talked with and every server you've been in, in case you lose them"
@@ -918,10 +894,6 @@
     "iLoveSpam": {
         "file": "iLoveSpam.webm",
         "alt": "Messages from people Discord marks as likely spammers are shown instead of hidden"
-    },
-    "Jumpscare": {
-        "file": "Jumpscare.webm",
-        "alt": "Opening a channel sometimes shows a sudden scary picture, at a chance you set"
     },
     "JumpTo": {
         "file": "JumpTo.webm",
@@ -1011,14 +983,6 @@
         "file": "MessageLinkEmbeds.webm",
         "alt": "A link to another message shows a preview of that message"
     },
-    "MessageLinkTooltip": {
-        "file": "MessageLinkTooltip.webm",
-        "alt": "Hovering a message link or a reply shows a preview of the message it points to"
-    },
-    "MessageLoggerEnhanced": {
-        "file": "MessageLoggerEnhanced.webm",
-        "alt": "A log keeps every edit of a message and catches ghost pings from deleted mentions"
-    },
     "MessageNotifier": {
         "file": "MessageNotifier.webm",
         "alt": "When a chosen person sends a message anywhere, a notification pops up"
@@ -1066,10 +1030,6 @@
     "MotionBlur": {
         "file": "MotionBlur.webm",
         "alt": "Scrolling and switching channels get a soft motion blur"
-    },
-    "Moyai": {
-        "file": "Moyai.webm",
-        "alt": "Whenever someone sends or reacts with the moai emoji, a booming sound plays"
     },
     "MusicControls": {
         "file": "MusicControls.webm",
@@ -1211,10 +1171,6 @@
         "file": "OverrideForumDefaults.webm",
         "alt": "Forum channels open in the layout and sort order you prefer"
     },
-    "PartyMode": {
-        "file": "PartyMode.webm",
-        "alt": "Party mode fills Discord with confetti and makes it shake with every keystroke"
-    },
     "PauseInvitesForever": {
         "file": "PauseInvitesForever.webm",
         "alt": "The server invite settings get back the option to pause invites with no end date"
@@ -1315,10 +1271,6 @@
         "file": "ReadableSpoilers.webm",
         "alt": "Hidden spoilers get a soft neon outline so they're easy to spot"
     },
-    "RealtimeTimestamps": {
-        "file": "RealtimeTimestamps.webm",
-        "alt": "Message times show seconds and keep ticking live"
-    },
     "RecentChannelSwitcher": {
         "file": "RecentChannelSwitcher.webm",
         "alt": "Ctrl+Tab shows previews of recently opened channels and DMs to switch between"
@@ -1374,10 +1326,6 @@
     "RichPresence": {
         "file": "RichPresence.webm",
         "alt": "Your profile shows what you're doing in apps like osu!, Jellyfin or AudioBookShelf"
-    },
-    "RoleColorEverywhere": {
-        "file": "RoleColorEverywhere.webm",
-        "alt": "Role colours show on mentions, the typing indicator and the voice list too"
     },
     "RPCEditor": {
         "file": "RPCEditor.webm",
@@ -1506,10 +1454,6 @@
     "SmoothUI": {
         "file": "SmoothUI.webm",
         "alt": "Menus, messages and panels open with soft animations"
-    },
-    "Snowfall": {
-        "file": "Snowfall.webm",
-        "alt": "Snow gently falls across the Discord window"
     },
     "SongLink": {
         "file": "SongLink.webm",

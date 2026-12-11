@@ -98,6 +98,7 @@ export default {
         getUpdates: () => invoke<IpcRes<Record<"hash" | "author" | "message", string>[]>>(IpcEvents.GET_UPDATES),
         update: () => invoke<IpcRes<boolean>>(IpcEvents.UPDATE),
         rebuild: () => invoke<IpcRes<boolean>>(IpcEvents.BUILD),
+        restartUpdate: () => invoke<IpcRes<boolean>>(IpcEvents.RESTART_UPDATE),
         confirmUpdate: async (rendererHash: string) => rendererHash === gitHash && invoke<boolean>(IpcEvents.CONFIRM_UPDATE, gitHash),
         getTrust: () => invoke<UpdateTrust>(IpcEvents.GET_UPDATE_TRUST),
         takeRollbackNotice: () => invoke<{ hash: string; } | null>(IpcEvents.TAKE_ROLLBACK_NOTICE),

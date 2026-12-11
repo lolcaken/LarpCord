@@ -8,10 +8,10 @@ import "./styles.css";
 
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { Card } from "@components/Card";
-import { Microphone } from "@components/Icons";
 import { LarpCordModal } from "@components/LarpCordModal";
 import { Link } from "@components/Link";
 import { Paragraph } from "@components/Paragraph";
+import { Microphone } from "@components/pluginIcons";
 import { CloudUpload as TCloudUpload, RenderModalProps } from "@larpcord/discord-types";
 import { CloudUploadPlatform } from "@larpcord/discord-types/enums";
 import { Devs } from "@utils/constants";

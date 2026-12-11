@@ -332,19 +332,6 @@ export function migrateRemovedPlugin(newName: string, oldName: string, options: 
     SettingsStore.markAsChanged();
 }
 
-export function migrateSettingToPlugin(newName: string, oldName: string, settingName: string) {
-    const { plugins } = SettingsStore.plain;
-    const newPlugin = plugins[newName];
-    const oldPlugin = plugins[oldName];
-
-    if (newPlugin && oldPlugin?.enabled && oldPlugin?.[settingName]) {
-        logger.info(`Migrating setting ${settingName} from ${oldName} to seperate plugin ${newName}`);
-        delete oldPlugin[settingName];
-        newPlugin.enabled = true;
-        SettingsStore.markAsChanged();
-    }
-}
-
 export function definePluginSettings<
     Def extends SettingsDefinition,
     Checks extends SettingsChecks<Def>,

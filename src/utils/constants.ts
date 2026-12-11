@@ -19,13 +19,13 @@ export interface Dev {
     badge?: boolean;
 }
 
-export const Devs: Record<string, Dev> & {
+const devList: Record<string, Dev> & {
     ewlle: Dev;
     rootpoi: Dev;
     kraethis: Dev;
     Ven: Dev;
     Vendicated: Dev;
-} = new Proxy({
+} = {
     ewlle: { name: "ewlle", id: 1097880625513496586n },
     rootpoi: { name: "rootpoi", id: 1390609041897554050n },
     kraethis: { name: "kraethis", id: 904384828143706164n },
@@ -33,7 +33,9 @@ export const Devs: Record<string, Dev> & {
     vpg: { name: "vpg", id: 1374807824479162369n },
     Ven: { name: "rootpoi", id: 1390609041897554050n },
     Vendicated: { name: "rootpoi", id: 1390609041897554050n }
-} as any, {
+};
+
+export const Devs = new Proxy(devList, {
     get: (target, prop) => {
         if (typeof prop === "string" && prop in target) {
             return target[prop];
@@ -45,18 +47,10 @@ export const Devs: Record<string, Dev> & {
     }
 });
 
-export const DevsById = /* #__PURE__*/ (() =>
-    Object.freeze(Object.fromEntries(
-        Object.entries({
-            rootpoi: { name: "rootpoi", id: 1390609041897554050n },
-            ewlle: { name: "ewlle", id: 1097880625513496586n },
-            kraethis: { name: "kraethis", id: 904384828143706164n },
-            vpg: { name: "vpg", id: 1374807824479162369n }
-        })
-            .filter(d => d[1].id !== 0n)
-            .map(([_, v]) => [v.id, v] as const)
-    ))
-)() as Record<string, Dev>;
+// Aliases above repeat an existing id with the same name, so keying by id needs no second literal
+export const DevsById = /* #__PURE__*/ Object.freeze(Object.fromEntries(
+    Object.values(devList).map(v => [v.id, v] as const)
+)) as Record<string, Dev>;
 
 export const LarpCordDevs = Devs;
 

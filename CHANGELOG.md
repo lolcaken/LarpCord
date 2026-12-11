@@ -16,6 +16,18 @@ What changed in each LarpCord release. Every release is signed, and the updater 
 - Welcome loads on first use. The What's New pill waits for its styles and failed lazy modules can be retried.
 - Desktop applies the saved GPU preference at startup and checks senders of synchronous IPC calls. Updates coordinate file swaps across channels and confirm a boot against the running release. The release script checks bundle limits before signing.
 
+## 4.2.1 (2026-12-11)
+
+### Fixed
+
+- **Updater tab crash.** A failed mid-swap update now restores the previous files in the same attempt instead of leaving a mixed set behind, a busy update lock surfaces as a retryable error instead of a generic failure, startup rollback recovery can no longer throw the main process into a crash loop, and restarting after an installed update goes through the main process — it exits only once the relaunch took, and failures show in the tab instead of taking Discord down. Covered by a new `testDesktop` regression suite (lock contention, partial-swap recovery, retry, relaunch safety on win32/darwin/linux).
+- **MessageLogger on the current Discord build.** The deleted-attachment patch now captures the attachment item the way Discord's current renderer builds it (and blocks removing attachments from deleted messages), matching the maintained upstream patch; deletion/edit interception, history modal, and context menus otherwise verified current.
+
+### Removed
+
+- **Debloat.** Removed Bookmarks (account-scoped), SnowflakeAge, MessageLoggerEnhanced (its native code was most of the main-process weight; settings migrate to MessageLogger), AntiSoap, RecentDMSwitcher, InRole, F8Break, RealtimeTimestamps, IrcColors, RoleColorEverywhere, MessageLinkTooltip, Snowfall, CursorBuddy, Moyai, Jumpscare, Husk, and PartyMode, with their conflict pairs, pack entries, previews, and translations cleaned up.
+- Startup renderer: dead icons removed and six plugin-only icons moved out of the startup barrel into a plugin-only module imported by their plugins. Main process slimmer by the removed native logger. Measured: startup 404,587 B → 396,135 B, plugin chunks 3,384,202 B → 3,225,605 B, main 101,219 B → 95,617 B. Quality baselines lowered to lock the new footprint in.
+
 ## 4.1.9 (2026-12-10)
 
 ### Added

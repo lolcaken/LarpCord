@@ -6,7 +6,8 @@
 
 import { BaseText } from "@components/BaseText";
 import { Flex } from "@components/Flex";
-import { AtIcon, DiscordIconSizes, RightArrow, TextIcon } from "@components/Icons";
+import { DiscordIconSizes, RightArrow, TextIcon } from "@components/Icons";
+import { AtIcon } from "@components/pluginIcons";
 import { BasicGuild, Channel, Guild, GuildProfile, Message, MessageAttachment } from "@larpcord/discord-types";
 import { iconsModule } from "@plugins/_core/concatenatedModules";
 import { getGuildAcronym, getIntlMessage } from "@utils/discord";

@@ -12,9 +12,7 @@ import type { ComponentPropsWithoutRef, ComponentType, CSSProperties, ReactNode,
 
 const cl = classNameFactory("vc-badge-");
 
-export const BadgeVariants = ["default", "expressive", "danger", "positive", "warning", "premium"] as const;
-
-export type BadgeVariant = typeof BadgeVariants[number];
+export type BadgeVariant = "default" | "expressive" | "danger" | "positive" | "warning" | "premium";
 
 export type BadgeProps = Omit<ComponentPropsWithoutRef<"div">, "children"> & {
     text: ReactNode;

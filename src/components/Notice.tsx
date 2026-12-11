@@ -12,9 +12,7 @@ import type { ComponentPropsWithoutRef, ComponentType, ReactNode, SVGProps } fro
 
 const cl = classNameFactory("vc-notice-");
 
-export const NoticeVariants = ["info", "warning", "danger", "positive"] as const;
-
-export type NoticeVariant = typeof NoticeVariants[number];
+export type NoticeVariant = "info" | "warning" | "danger" | "positive";
 
 export type NoticeProps = Omit<ComponentPropsWithoutRef<"div">, "children"> & {
     children: ReactNode;

@@ -8,6 +8,7 @@
 
 import "./style.css";
 
+import { migrateRemovedPlugin } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
 import type { Role } from "@larpcord/discord-types";
 import { Devs } from "@utils/constants";
@@ -20,6 +21,9 @@ import { findByPropsLazy } from "@webpack";
 import { Constants, GuildRoleStore, IconUtils, Popout, RestAPI, ScrollerThin, useEffect, useRef, UserStore, useState, useStateFromStores } from "@webpack/common";
 
 const logger = new Logger("ClickableRoles");
+
+// InRole was removed in the v4.2.1 debloat (same job, less complete); its settings carry over to here
+migrateRemovedPlugin("ClickableRoles", "InRole");
 
 const cl = classNameFactory("vc-clickableroles-");
 

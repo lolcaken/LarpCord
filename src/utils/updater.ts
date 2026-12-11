@@ -57,6 +57,12 @@ export async function update() {
 
 export const getRepo = () => Unwrap(LarpCordNative.updater.getRepo());
 
+/** Relaunch through the main process, which exits only once the relaunch took; throws when it could not */
+export async function restartUpdated() {
+    const res = await LarpCordNative.updater.restartUpdate();
+    if (!res.ok) throw res.error;
+}
+
 export async function maybePromptToUpdate(confirmMessage: string, checkForDev = false) {
     if (IS_WEB || IS_UPDATER_DISABLED) return;
     if (checkForDev && IS_DEV) return;

@@ -12,18 +12,12 @@ import { isPluginEnabled } from "./PluginManager";
  * plugin's patches still match, plus pairs that do the same job. Turning one on offers to turn the other off.
  */
 const ConflictPairs: ReadonlyArray<readonly [string, string]> = [
-    ["CustomTimestamps", "RealtimeTimestamps"],
-    ["MessageLogger", "MessageLoggerEnhanced"],
     ["AnonymiseFileNames", "ClipUpload"],
     ["BetterActivities", "ReviewDB"],
-    ["BetterRoleContext", "RoleColorEverywhere"],
     ["BetterScreenShare", "FakeNitro"],
     ["CleanerChannelGroups", "ShowHiddenChannels"],
     ["ContentWarning", "PinIcon"],
-    ["CustomUserColors", "IrcColors"],
-    ["F8Break", "HideLarpCord"],
     ["ChannelTabs", "RecentChannelSwitcher"],
-    ["RoleColorEverywhere", "VoiceFakeDetector"],
 ];
 
 /** Every plugin that conflicts with `pluginName`. */

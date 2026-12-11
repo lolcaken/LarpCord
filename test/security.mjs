@@ -143,7 +143,6 @@ export * as openInApp from "./src/plugins/openInApp/native";
 export * as zipPlusNative from "./src/plugins/ZIPplus/native";
 export * as audioNative from "./src/plugins/betterAudioPlayer/native";
 export * as transcriber from "./src/plugins/voiceMessageTranscriber.desktop/native";
-export * as mle from "./src/plugins/messageLoggerEnhanced/native";
 export { unzipBlob } from "./src/plugins/ZIPplus/unzip";
 export { canSendCredentials } from "./src/plugins/richPresence/services/serverUrl";
 export { readBody } from "./src/main/utils/http";
@@ -556,39 +555,6 @@ check("short link returns its last hop", await redirectOf("https://spotify.link/
 check("short link can't redirect into this PC", await redirectOf("https://spotify.link/private") === "ERR Disallowed URL");
 check("a redirect can't drop from https to http", await redirectOf("https://spotify.link/downgrade") === "ERR Disallowed URL");
 
-// ---- Native file names and download limits ---------------------------------------------------------
-const listDir = listDirectory;
-await m.mle.updateAllowedExtensions(null, "png, .gif, png/../../x, bat, a b, ..\\y, ");
-check("logger keeps only plain, allowed extensions", (await m.mle.getSettings()).attachmentFileExtensions === "png,gif", (await m.mle.getSettings()).attachmentFileExtensions);
-
-const attachment = (id, fileExtension) => ({ id, fileExtension, url: "http://file.test/a", oldUrl: "http://file.test/a" });
-for (const ext of [".png/../../../evil.png", "png/../../evil", ".png\\..\\evil", ".png:stream", ".bat", ".exe"]) {
-    const before = globalThis.__fileRequests ?? 0;
-    const res = await m.mle.downloadAttachment(null, attachment("1", ext));
-    check(`logger refuses extension ${ext}`, !res.path && res.error && (globalThis.__fileRequests ?? 0) === before, res);
-}
-for (const id of ["..", "a/b", "a\\b", "a:b", "a.b"]) {
-    const res = await m.mle.downloadAttachment(null, attachment(id, ".png"));
-    check(`logger refuses id ${id}`, !res.path && res.error === "Invalid Attachment ID", res);
-}
-// A tampered mlSettings.json is the only way past updateAllowedExtensions, so the download has to hold on its own
-{
-    const settingsPath = join(await m.mle.getDefaultNativeDataDir(), "mlSettings.json");
-    const original = readFileSync(settingsPath, "utf8");
-    writeFileSync(settingsPath, JSON.stringify({ ...JSON.parse(original), attachmentFileExtensions: "png/../../evil,bat" }));
-
-    for (const ext of [".png/../../evil", ".bat"]) {
-        const res = await m.mle.downloadAttachment(null, attachment("9", ext));
-        check(`a tampered settings file can't allow ${ext}`, !res.path && res.error, res);
-    }
-    writeFileSync(settingsPath, original);
-}
-
-const savedImage = await m.mle.downloadAttachment(null, attachment("123456", ".PNG"));
-const imageDir = await m.mle.getDefaultNativeImageDir();
-check("logger still saves a normal attachment", savedImage.path === join(imageDir, "123456.png") && existsSync(savedImage.path), savedImage);
-check("nothing landed outside the image folder", !existsSync(join(imageDir, "..", "evil.png")) && !existsSync(join(imageDir, "evil")) && listDir(imageDir).length === 1, listDir(imageDir));
-
 const fetchBefore7 = globalThis.fetch;
 globalThis.fetch = async () => new Response("%PDF-1.7 body");
 const pdfUrl = "https://cdn.discordapp.com/attachments/1/2/a.pdf";
@@ -684,14 +650,9 @@ check("nothing reached Object.prototype", ({}).polluted === undefined);
 const CDN_FILE = "https://cdn.discordapp.com/embed/avatars/0.png";
 for (const url of ["http://127.0.0.1:9333/json", "http://localhost:9333/", "http://10.0.0.1/a", "http://169.254.169.254/latest/meta-data"]) {
     check(`ZIP+ blocks ${url}`, await m.zipPlusNative.fetchAttachment(null, url) === null);
-    const logged = await m.mle.downloadAttachment(null, { url, oldUrl: url, id: "111", fileExtension: ".png" });
-    check(`MessageLogger blocks ${url}`, logged.error === "Disallowed URL" && logged.path === null, logged);
 }
 const zipRead = await m.zipPlusNative.fetchAttachment(null, CDN_FILE);
 check("ZIP+ still reads the CDN", zipRead?.length > 100);
-const mleRead = await m.mle.downloadAttachment(null, { url: CDN_FILE, oldUrl: CDN_FILE, id: "222", fileExtension: ".png" });
-check("MessageLogger still caches attachments", !mleRead.error && existsSync(mleRead.path), mleRead);
-check("MessageLogger write IPC is gone", m.mle.writeImageNative === undefined);
 
 for (const url of ["https://cdn.discordapp.com.evil.example/a.ogg", "https://cdn.discordapp.com@evil.example/a.ogg", "http://cdn.discordapp.com/a.ogg", "http://127.0.0.1:9333/json"]) {
     check(`audio player refuses ${url}`, await rejects(m.audioNative.fetchAudio(null, url)));

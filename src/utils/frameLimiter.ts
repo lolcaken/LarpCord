@@ -158,9 +158,6 @@ export function createFrameLimiter(host: FrameHost): SetFrameRate {
 
 export let setFrameRate: SetFrameRate = () => { };
 
-/** The limit currently in force, in frames per second; 0 when nothing limits frames */
-export const getFrameRate = () => setFrameRate.current?.() ?? 0;
-
 /** Caps the page while its window is unfocused; 0 lifts it, and the focused page is always uncapped */
 export const setBackgroundFrameRate = (framesPerSecond: number) => setFrameRate.setBackground?.(framesPerSecond);
 

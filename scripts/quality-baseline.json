@@ -1,12 +1,12 @@
 {
-    "asAny": 227,
-    "typeSuppressions": 50,
-    "lintSuppressions": 19,
+    "asAny": 196,
+    "typeSuppressions": 45,
+    "lintSuppressions": 17,
     "consoleLog": 2,
-    "todos": 37,
-    "filesOverLimit": 6,
-    "longestFile": 1949,
-    "rendererKilobytes": 397,
-    "pluginChunkKilobytes": 3193,
+    "todos": 35,
+    "filesOverLimit": 5,
+    "longestFile": 1947,
+    "rendererKilobytes": 387,
+    "pluginChunkKilobytes": 3151,
     "mainProcessKilobytes": 94
 }

@@ -11,6 +11,7 @@ import { join } from "path";
 import { promisify } from "util";
 
 import { serializeErrors } from "./common";
+import { restartAfterUpdate } from "./rollback";
 
 const LARPCORD_SRC_DIR = join(__dirname, "..");
 
@@ -76,3 +77,7 @@ handleIpc(IpcEvents.GET_REPO, serializeErrors(getRepo));
 handleIpc(IpcEvents.GET_UPDATES, serializeErrors(calculateGitChanges));
 handleIpc(IpcEvents.UPDATE, serializeErrors(pull));
 handleIpc(IpcEvents.BUILD, serializeErrors(build));
+handleIpc(IpcEvents.RESTART_UPDATE, serializeErrors(() => {
+    restartAfterUpdate();
+    return true;
+}));

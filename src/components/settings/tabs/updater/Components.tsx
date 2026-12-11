@@ -11,9 +11,8 @@ import { Link } from "@components/Link";
 import { useI18n } from "@utils/i18n";
 import { Margins } from "@utils/margins";
 import { classes } from "@utils/misc";
-import { relaunch } from "@utils/native";
-import { changes, checkForUpdates, update, updateError } from "@utils/updater";
-import { Button, ConfirmModal, Forms, openModal, React, Toasts, useState } from "@webpack/common";
+import { changes, checkForUpdates, restartUpdated, update, updateError } from "@utils/updater";
+import { Button, ConfirmModal, Forms, openModal, React, showToast, Toasts, useState } from "@webpack/common";
 import type { PropsWithChildren } from "react";
 
 import { runWithDispatch } from "./runWithDispatch";
@@ -112,9 +111,16 @@ export function Updatable({ children, ...props }: PropsWithChildren<CommonProps>
                                             confirmText={t("Restart")}
                                             cancelText={t("Not now")}
                                             variant="primary"
-                                            onConfirm={() => {
-                                                relaunch();
-                                                r();
+                                            onConfirm={async () => {
+                                                try {
+                                                    await restartUpdated();
+                                                } catch {
+                                                    try {
+                                                        showToast(t("The update is installed, but Discord couldn't restart itself. Quit Discord from the tray and reopen it to finish."), Toasts.Type.FAILURE);
+                                                    } catch { }
+                                                } finally {
+                                                    r();
+                                                }
                                             }}
                                             onCancel={r}
                                         />

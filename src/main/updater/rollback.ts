@@ -247,13 +247,45 @@ export function forgiveUnconfirmedLoad(hash: string) {
     writeState(state);
 }
 
+/**
+ * Undoes a swap that failed partway: puts the kept copies back and drops the pending state, without marking
+ * the release rejected — a lock or disk hiccup mid-swap says nothing about the release itself, and the same
+ * signed release stays retryable
+ */
+export function abortSwap(path = STATE_FILE) {
+    const state = readState(path);
+    let failed = false;
+    for (const name of LARPCORD_FILES) {
+        const kept = join(PREVIOUS_DIR, name);
+        try {
+            if (existsSync(kept)) {
+                copyFileSync(kept, join(__dirname, name));
+                const expected = state?.previous?.[name];
+                if (expected && sha256(join(__dirname, name)) !== expected) failed = true;
+            } else rmSync(join(__dirname, name), { force: true });
+        } catch {
+            failed = true;
+        }
+    }
+    // Only drop the journal when every file is verifiably back; otherwise the next start retries the restore
+    if (!failed) rmSync(path, { force: true });
+    else console.error("[LarpCord] Failed swap rollback incomplete; keeping update state for the next start");
+}
+
 export function restartAfterUpdate() {
+    // Relaunch first, exit only once it took: exiting after a failed relaunch would strand the user outside Discord
     app.relaunch();
-    app.quit();
+    app.exit(0);
 }
 
 export function initUpdateRollback() {
-    withUpdateLock(recoverInterruptedUpdates);
+    // A locked or half-written file here must never take the main process down every start: log it and let
+    // the journal stay for the next attempt (or the installer's repair) instead of crash-looping
+    try {
+        withUpdateLock(recoverInterruptedUpdates);
+    } catch (e) {
+        console.error("[LarpCord] Couldn't recover an interrupted update", e);
+    }
 
     // Counting page loads rather than process starts ignores second instances and starting up offline
     app.on("browser-window-created", (_, win) => {
@@ -276,10 +308,22 @@ export function initUpdateRollback() {
             }
 
             if (!isDiscordOrigin(origin) || !isMainPage(url) || isSignedOutPage(url)) return;
-            if (withUpdateLock(() => {
-                counted = true;
-                return recordUnconfirmedLoad(gitHash);
-            })) restartAfterUpdate();
+            let rolledBack = false;
+            try {
+                rolledBack = !!withUpdateLock(() => {
+                    counted = true;
+                    return recordUnconfirmedLoad(gitHash);
+                });
+            } catch (e) {
+                console.error("[LarpCord] Couldn't count this load for update rollback", e);
+            }
+            if (rolledBack) {
+                try {
+                    restartAfterUpdate();
+                } catch (e) {
+                    console.error("[LarpCord] Couldn't restart after rollback", e);
+                }
+            }
         });
 
         // Signed out, Discord opens /app and only then moves to /login. Three starts like that would otherwise undo a
@@ -287,7 +331,11 @@ export function initUpdateRollback() {
         win.webContents.on("did-navigate-in-page", (_, url) => {
             if (!counted || !isSignedOutPage(url)) return;
             counted = false;
-            withUpdateLock(() => forgiveUnconfirmedLoad(gitHash));
+            try {
+                withUpdateLock(() => forgiveUnconfirmedLoad(gitHash));
+            } catch (e) {
+                console.error("[LarpCord] Couldn't forgive this load for update rollback", e);
+            }
         });
     });
 }

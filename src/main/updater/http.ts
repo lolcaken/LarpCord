@@ -21,7 +21,7 @@ import { join } from "path";
 import gitHash from "~git-hash";
 
 import { LARPCORD_FILES, MANIFEST_URL, serializeErrors, UpdateTrust } from "./common";
-import { confirmUpdate, finishSwap, getRollbackStatus, initUpdateRollback, isRejectedUpdate, keepPreviousVersion, recoverInterruptedUpdates, restartAfterUpdate, takeRollbackNotice, takeUpdateLock } from "./rollback";
+import { abortSwap, confirmUpdate, finishSwap, getRollbackStatus, initUpdateRollback, isRejectedUpdate, keepPreviousVersion, recoverInterruptedUpdates, restartAfterUpdate, takeRollbackNotice, takeUpdateLock } from "./rollback";
 
 const API_BASE = "https://api.github.com/repos/lolcaken/LarpCord";
 const ASSET_HOSTS = ["raw.githubusercontent.com"];
@@ -218,15 +218,22 @@ async function swapInUpdates() {
     const staged = (f: typeof files[number]) => `${f.target}.${process.pid}.update`;
     try {
         const release = takeUpdateLock();
-        if (!release) return false;
+        if (!release) throw Object.assign(new Error("Another update is already in progress"), { code: "EBUSY" });
         try {
             recoverInterruptedUpdates();
             // Another channel may have installed it while we downloaded. Keep its last good copy.
             if (!await installedFilesMatch(assets)) {
                 await Promise.all(files.map(f => writeFile(staged(f), f.contents)));
                 keepPreviousVersion(hash, Object.fromEntries(assets.map(a => [a.name, a.sha256])));
-                for (const f of files)
-                    await renameRetrying(staged(f), f.target);
+                try {
+                    for (const f of files)
+                        await renameRetrying(staged(f), f.target);
+                } catch (e) {
+                    // A swap that dies halfway leaves mixed files behind; put the kept release back before
+                    // surfacing the failure, so the next start (or retry) sees one whole version, not two
+                    try { abortSwap(); } catch { }
+                    throw e;
+                }
                 finishSwap(hash);
             }
         } finally {
@@ -244,16 +251,34 @@ handleIpc(IpcEvents.GET_REPO, serializeErrors(() => "https://github.com/lolcaken
 handleIpc(IpcEvents.GET_UPDATES, serializeErrors(calculateGitChanges));
 handleIpc(IpcEvents.UPDATE, serializeErrors(fetchUpdates));
 handleIpc(IpcEvents.BUILD, serializeErrors(applyUpdates));
+handleIpc(IpcEvents.RESTART_UPDATE, serializeErrors(() => {
+    restartAfterUpdate();
+    return true;
+}));
 handleIpc(IpcEvents.CONFIRM_UPDATE, ({ sender, senderFrame }, hash: unknown) => {
     if (hash !== gitHash || senderFrame !== sender.mainFrame || !isMainPage(senderFrame.url)) return false;
     cameUp = true;
-    return confirmUpdate(gitHash);
+    try {
+        return confirmUpdate(gitHash);
+    } catch {
+        return false;
+    }
 });
-handleIpc(IpcEvents.TAKE_ROLLBACK_NOTICE, takeRollbackNotice);
+handleIpc(IpcEvents.TAKE_ROLLBACK_NOTICE, () => {
+    try {
+        return takeRollbackNotice();
+    } catch {
+        return null;
+    }
+});
 handleIpc(IpcEvents.GET_UPDATE_TRUST, async (): Promise<UpdateTrust> => {
     if (!trust.checkedAt) await fetchUpdates();
 
-    return { ...trust, ...getRollbackStatus() };
+    try {
+        return { ...trust, ...getRollbackStatus() };
+    } catch {
+        return { ...trust, pending: false, hasPrevious: false, rejected: null };
+    }
 });
 
 initUpdateRollback();

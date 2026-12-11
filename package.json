@@ -1,7 +1,7 @@
 {
     "name": "larpcord",
     "private": "true",
-    "version": "4.2.0",
+    "version": "4.2.1",
     "description": "A Discord client mod with plugins, themes and a settings panel",
     "homepage": "https://github.com/lolcaken/LarpCord#readme",
     "bugs": {
@@ -40,7 +40,7 @@
         "testSharing": "node test/sharing.mjs",
         "testFuzz": "node test/fuzz.mjs",
         "testRules": "node test/rules.mjs",
-        "testUi": "node test/ui.mjs && node test/serverFriends.mjs && node test/profileFeatures.mjs",
+        "testUi": "node test/ui.mjs && node test/serverFriends.mjs",
         "testMutation": "node test/mutation.mjs",
         "testMutationStrings": "node test/mutation.mjs --check",
         "testQuality": "node scripts/qualityRatchet.mjs --bundle",

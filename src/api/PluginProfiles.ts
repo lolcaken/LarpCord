@@ -93,7 +93,7 @@ const PACKS: StarterPack[] = [
         Icon: SlidersIcon,
         plugins: [
             "CommandPalette", "ChannelTabs", "MessageLogger", "ShowHiddenChannels", "PermissionsViewer", "ViewRaw", "QuickReply",
-            "DraftList", "Bookmarks", "FullSearchContext", "BetterRoleContext", "ServerInfo", "PinDMs"
+            "DraftList", "FullSearchContext", "BetterRoleContext", "ServerInfo", "PinDMs"
         ]
     },
     {

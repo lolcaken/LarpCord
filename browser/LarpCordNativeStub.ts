@@ -111,6 +111,7 @@ window.LarpCordNative = {
         getUpdates: async () => ({ ok: true, value: [] }),
         update: async () => ({ ok: true, value: false }),
         rebuild: async () => ({ ok: true, value: true }),
+        restartUpdate: async () => ({ ok: false, error: { message: "Updates are not available in the browser build" } }),
     },
 
     quickCss: {

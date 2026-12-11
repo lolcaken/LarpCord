@@ -8,7 +8,7 @@ import "./messageLogger.css";
 
 import { findGroupChildrenByChildId, NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { updateMessage } from "@api/MessageUpdater";
-import { definePluginSettings } from "@api/Settings";
+import { definePluginSettings, migrateRemovedPlugin } from "@api/Settings";
 import { disableStyle, enableStyle } from "@api/Styles";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Message } from "@larpcord/discord-types";
@@ -24,6 +24,9 @@ import { ChannelStore, FluxDispatcher, Menu, MessageStore, Parser, SelectedChann
 import overlayStyle from "./deleteStyleOverlay.css?managed";
 import textStyle from "./deleteStyleText.css?managed";
 import { openHistoryModal } from "./HistoryModal";
+
+// MessageLoggerEnhanced was removed in the v4.2.1 debloat; its settings carry over to its successor here
+migrateRemovedPlugin("MessageLogger", "MessageLoggerEnhanced");
 
 interface MLMessage extends Message {
     deleted?: boolean;
@@ -436,8 +439,15 @@ export default definePlugin({
             find: "#{intl::REMOVE_ATTACHMENT_TOOLTIP_TEXT}",
             replacement: [
                 {
-                    match: /\.SPOILER,(?=\[\i\.\i\]:)/,
-                    replace: '$&"messagelogger-deleted-attachment":arguments[0]?.item?.originalItem?.deleted,'
+                    // The wrapped function is not an arrow, so arguments[0] is not the render props there;
+                    // capture the attachment item from the object being built instead (aligned with Equicord)
+                    match: /\.SPOILER,(?=\[\i\.\i\]:)(?<=item:(\i),.{0,200}?)/,
+                    replace: '$&"messagelogger-deleted-attachment": $1?.originalItem?.deleted,'
+                },
+                {
+                    // Don't allow removing attachments from deleted messages
+                    match: /(?<=\{let\{[^}]*?item:(\i),autoPlayGif:\i,)canRemoveItem:(\i)(?=,onRemoveItem:)/,
+                    replace: "_canRemoveItem:$2 = arguments[0].canRemoveItem && !$1?.originalItem?.deleted",
                 }
             ]
         },

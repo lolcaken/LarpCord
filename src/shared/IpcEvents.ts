@@ -28,6 +28,7 @@ export const enum IpcEvents {
     GET_REPO = "LarpCordGetRepo",
     UPDATE = "LarpCordUpdate",
     BUILD = "LarpCordBuild",
+    RESTART_UPDATE = "LarpCordRestartUpdate",
     CONFIRM_UPDATE = "LarpCordConfirmUpdate",
     GET_UPDATE_TRUST = "LarpCordGetUpdateTrust",
     TAKE_ROLLBACK_NOTICE = "LarpCordTakeRollbackNotice",

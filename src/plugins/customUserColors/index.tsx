@@ -101,7 +101,7 @@ const settings = definePluginSettings({
 
 export default definePlugin({
     name: "CustomUserColors",
-    description: "Give any user a custom name color, everywhere. Works best with TypingTweaks and RoleColorEverywhere",
+    description: "Give any user a custom name color, everywhere. Works best with TypingTweaks",
     tags: ["Appearance", "Customisation", "Chat"],
     authors: [Devs.rootpoi, Devs.kraethis, Devs.ewlle],
     contextMenus: {
@@ -121,7 +121,8 @@ export default definePlugin({
                 match: /(?<=colorString:\i,colorStrings:\i,colorRoleName:\i.*?}=)(\i),/,
                 replace: "$self.wrapMessageColorProps($1, arguments[0]),"
             },
-            predicate: () => !Settings.plugins.IrcColors.enabled,
+            // IrcColors (the plugin this used to defer to) was removed in the v4.2.1 debloat
+            predicate: () => !Settings.plugins.IrcColors?.enabled,
             noWarn: true
         },
         {

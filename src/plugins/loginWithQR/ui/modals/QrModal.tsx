@@ -5,7 +5,7 @@
  */
 
 import { BaseText } from "@components/BaseText";
-import { QrCodeIcon } from "@components/Icons";
+import { QrCodeIcon } from "@components/pluginIcons";
 import { wrapTab } from "@components/settings";
 import loginWithQR from "@plugins/loginWithQR";
 import { images } from "@plugins/loginWithQR/images";

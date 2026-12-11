@@ -6,8 +6,9 @@
 
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Flex } from "@components/Flex";
-import { CopyIdIcon, InfoIcon, OwnerCrownIcon } from "@components/Icons";
+import { CopyIdIcon, InfoIcon } from "@components/Icons";
 import { LarpCordModal } from "@components/LarpCordModal";
+import { OwnerCrownIcon } from "@components/pluginIcons";
 import { Guild, RenderModalProps, Role, RoleOrUserPermission, UnicodeEmoji, User } from "@larpcord/discord-types";
 import { PermissionOverwriteType } from "@larpcord/discord-types/enums";
 import { buildExtraRoleContextMenuItems } from "@plugins/betterRoleContext";

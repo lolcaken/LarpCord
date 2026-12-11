@@ -101,21 +101,6 @@ export const AppsIcon = pixelIcon([
     </g>
 ));
 
-export const DropletIcon = pixelIcon([
-    "....##....",
-    "....##....",
-    "...####...",
-    "..######..",
-    ".##+#####.",
-    ".#+######.",
-    ".#+######.",
-    ".##+#####.",
-    "..######..",
-    "...####..."
-], () => (
-    <path d="M12 3s6.5 6.6 6.5 11.2a6.5 6.5 0 0 1-13 0C5.5 9.6 12 3 12 3Z" fill="currentColor" stroke="none" />
-));
-
 export const PulseIcon = pixelIcon([
     "..........",
     "...#......",
@@ -339,25 +324,6 @@ export const SleepIcon = pixelIcon([
     <>
         <path d="M12 4h8l-8 8h8" />
         <path d="M4 14h5l-5 5h5" opacity={SOFT} />
-    </>
-));
-
-// Corner icon, stepped in pixel style and rounded otherwise. Used for the pixel style setting
-export const CornerIcon = pixelIcon([
-    "......####",
-    "......####",
-    "....##....",
-    "....##....",
-    "..##......",
-    "..##......",
-    "##........",
-    "##........",
-    "##........",
-    "##........"
-], () => (
-    <>
-        <path d="M4 20v-6a10 10 0 0 1 10-10h6" />
-        <path d="M9 20v-3a6 6 0 0 1 6-6h5" opacity={SOFT} />
     </>
 ));
 
